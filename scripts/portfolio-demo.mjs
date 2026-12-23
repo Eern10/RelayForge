@@ -16,7 +16,7 @@ try{
  await p.goto(url+'/#builder');await button('New workflow').click();await hold(600);
  for(const name of ['Transform data','Human approval','Record result']){await p.getByLabel('Search node types').fill(name);await button('Add & connect').click();await hold(900);}
  await button('Fit view').click();await button('Save workflow').click();await button('▶ Run saved graph').click();await button('Approve human step').waitFor();
- const snap=async()=> (await (await p.request.get(url+'/api/dag')).json()).runs[0];let run=await snap();assert.equal(run.status,'waiting_approval');assert.equal(run.effects.length,0);await hold(2500);
+ const snap=async()=> (await (await p.request.get(url+'/api/dag')).json()).runs[0];let run=await snap();assert.equal(run.status,'waiting_approval');assert.equal(run.effects.length,0);await p.screenshot({path:dir+'/workflow-preview.png'});await hold(2500);
  p.once('dialog',d=>d.accept());await button('Approve human step').click();await p.getByText('succeeded · 1 simulated effects recorded',{exact:true}).waitFor();run=await snap();assert.equal(run.status,'succeeded');assert.equal(run.effects.length,1);await hold(2400);
  await button('Executions').click();await hold(1700);const video=p.video();await p.close();await video.saveAs(dir+'/workflow-editor.webm');console.log('Verified live isolated local execution; video saved.');
 }finally{await browser?.close();if(server.exitCode===null){server.kill();await once(server,'exit');}}

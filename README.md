@@ -16,16 +16,16 @@ The Workshop theme uses paper, ink, clay and olive to distinguish editing, autho
 
 ### See it work
 
-[![Human approval pause in the previous editor theme — click for video](docs/media/workflow-preview.png)](docs/media/workflow-editor.webm)
+[![Actual human approval pause in the current editor — click for video](docs/media/workflow-preview.png)](docs/media/workflow-editor.webm)
 
-- [Editor execution recording](docs/media/workflow-editor.webm) — an isolated local workflow pauses for human authorization, then completes. Recorded before the Workshop redesign.
+- [Editor execution recording](docs/media/workflow-editor.webm) — an isolated local workflow pauses for human authorization, then completes. Recorded with the current gradient-free Workshop UI.
 - [Inbox intelligence recording](docs/media/inbox-intelligence.webm) — six synthetic scenarios exercise routing, review and quarantine.
 - [Live Gmail evidence and limitations](docs/portfolio-evidence.md) — sanitized provider results, separate from simulations.
 - [Historical public prototype release](RELEASE-1.md) — earlier ChatGPT-hosted lab, not the current local Command Centre.
 
 ### Agent team · animated mission handoff
 
-The same eleven-character canvas supports two solid-colour modes. Use the moon/sun control in any workspace header or the instance launcher; the browser remembers the selection.
+The same eleven-character canvas supports the light Workshop and a pitch-black dark mode. Use the moon/sun control in any workspace header or the instance launcher; the browser remembers the selection.
 
 | Light Workshop | Night Workshop |
 | --- | --- |
@@ -34,7 +34,9 @@ The same eleven-character canvas supports two solid-colour modes. Use the moon/s
 Both screenshots use an isolated fixture. Portraits, connections and illustrative choreography are retained in each mode. [Editable Figma theme board](https://www.figma.com/design/i9A7YGaYyhaxc94fwROtX9?node-id=11-231) (access subject to existing file permissions).
 
 
-![RelayForge eleven-agent roster — captured mid-animation in the running application](docs/media/agent-mission.png)
+[![RelayForge eleven-agent roster — current light-mode animation capture](docs/media/agent-mission.png)](docs/media/agent-roster.webm)
+
+[Watch the live theme switch and all eleven illustrative handoffs](docs/media/agent-roster.webm).
 
 Six lead roles and five standby routes, shown in the existing character-inspired animation. This is the private design illustration, not eleven independent AI models. The backend separately verifies worker-level primary/reserve failover through durable execution events.
 

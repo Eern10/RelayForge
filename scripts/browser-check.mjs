@@ -43,7 +43,7 @@ try {
     assert.equal(await p.locator('body').evaluate(e=>e.classList.contains('rf-dark')),true);
     await p.reload();
     await p.getByRole('button',{name:'Switch to light mode',exact:true}).waitFor();
-    assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 35, 31)');
+    assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
     await p.getByRole('button',{name:'Switch to light mode',exact:true}).click();
     assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(243, 240, 233)');
   }
@@ -277,7 +277,7 @@ try {
     await capture("agents");
     if(!readonly){
       await p.getByRole('button',{name:'Switch to dark mode',exact:true}).click();
-      assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 35, 31)');
+      assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
       assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
       assert.equal(await p.locator('.character-portrait svg:visible').count(),11);
       if(process.env.RF_WORKSHOP_DARK_SHOT){
