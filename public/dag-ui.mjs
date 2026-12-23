@@ -456,6 +456,32 @@ export async function mountDag(content) {
       if (n.type === 'gmail') {
         field('target', 'Recipient', 'person@example.com');
         field('subject', 'Subject', 'Weekly report');
+        const attachmentRow=el(inspector,'div',undefined,'action-field');
+        el(attachmentRow,'span',n.requireAttachment?'Required local photo attachment':'Optional local photo attachment');
+        const attachmentSelect=dropdown(attachmentRow,[['','No photo']],'Gmail attachment');
+        const load=async()=>{
+          try{
+            const data=await api('/api/mail-attachments');
+            if(!attachmentSelect.isConnected)return;
+            attachmentSelect.replaceChildren();
+            const none=el(attachmentSelect,'option','No photo');none.value='';
+            for(const ref of data.attachments){
+              const o=el(attachmentSelect,'option',ref.name+' · '+Math.ceil(ref.size/1024)+' KB · '+ref.sha256.slice(0,10));o.value=ref.sha256;
+            }
+            attachmentSelect.value=n.attachment?.sha256||'';
+            attachmentSelect.onchange=()=>{
+              const ref=data.attachments.find(a=>a.sha256===attachmentSelect.value);
+              if(ref)n.attachment=ref;else delete n.attachment;
+              markDirty();
+            };
+          }catch{attachmentSelect.disabled=true;}
+        };
+        el(attachmentRow,'small','Import a JPEG or PNG in the local terminal: npm run attachment:import -- /path/to/photo.jpg. Choose the photo here; every send requires approval.','muted');
+        const requireLabel=el(attachmentRow,'label',' Require photo for this message','dag-checkbox');
+        const requirePhoto=el(requireLabel,'input');requirePhoto.type='checkbox';requirePhoto.checked=n.requireAttachment===true;
+        requirePhoto.onchange=()=>{n.requireAttachment=requirePhoto.checked;markDirty();};
+        control(attachmentRow,'Refresh attachments',load);
+        load();
       } else if (n.type === 'slack') field('target', 'Channel ID', 'C0123456789');
       else {
         field('target', 'Spreadsheet ID', 'ID from the spreadsheet URL');
@@ -981,6 +1007,16 @@ export async function mountDag(content) {
     paintInspector();
     paintRuns();
   });
+  control(templates,'Review prepared email',async()=>{
+    if(dirty)throw Error('Save or discard edits before opening the private draft.');
+    const {draft}=await api('/api/local-mail-draft');
+    if(!draft)throw Error('No prepared local draft.');
+    graph=structuredClone(draft);
+    selected=graph.nodes.find(n=>n.type==='gmail')?.id;
+    markDirty();paint();paintInspector();paintRuns();updateToolbar();
+    notice.textContent='Review-only email draft · required photo must be selected before saving';
+    root.scrollIntoView({block:'start'});
+  });
   control(templates,'Gmail automation',()=>{
     if(dirty)throw Error('Save or discard edits before loading a template.');
     graph={nodes:[
@@ -1044,6 +1080,7 @@ export async function mountDag(content) {
     'Save workflow',
     async () => {
       validateDag(graph);
+      if(graph.nodes.some(n=>n.requireAttachment&&!n.attachment))throw Error('Choose the required photo attachment before saving.');
       const saved = await api('/api/dag/graph', { graph, base });
       base = saved.id;
       dirty = JSON.stringify(saved.graph) !== JSON.stringify(graph);

@@ -9,6 +9,7 @@ import { initialPolicyState, activeRevision, proposeRevision, promoteRevision, r
 import { monitor, prometheus, canary } from './monitor.mjs';
 import { accessPolicy } from './access.mjs';
 import { dispatcher } from './outbox.mjs';
+import {listAttachments,validateMailAttachments,prepareMailReview} from './attachments.mjs';
 import { providers, vault } from './providers.mjs';
 import { workerServer } from './transport.mjs';
 import { fork } from 'node:child_process';
@@ -17,7 +18,7 @@ import { configureSchedule, scheduler, queue } from './queue.mjs';
 import { workflowStore } from './versions.mjs';
 import { createServer } from 'node:http';
 import { httpOptions, responseHeaders, checkDeclaredSize, readJson, InputError, ingressLimiter } from './http-security.mjs';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync, lstatSync } from 'node:fs';
 import { database } from './database.mjs';
 import {
   BASE_GRAPH,
@@ -353,6 +354,20 @@ const server = createServer(httpOptions, async (req, res) => {
       await tx(()=>record('credential.'+action,provider));
       return json(res,200,result);
     }
+    if(req.method==='GET'&&path==='/api/local-mail-draft'){
+      if(actor.role!=='owner'||!localAuth&&!disposable)return json(res,403,{error:'Local Owner only'});
+      if(disposable)return json(res,200,{draft:null});
+      const file=new URL('../data/mail-review-draft.json',import.meta.url);
+      if(!existsSync(file))return json(res,200,{draft:null});
+      const st=lstatSync(file);
+      if(!st.isFile()||st.mode&0o077||st.size>16000)return json(res,403,{error:'Private draft file unavailable'});
+      const draft=JSON.parse(readFileSync(file,'utf8'));
+      return json(res,200,{draft});
+    }
+    if(req.method==='GET'&&path==='/api/mail-attachments'){
+      if(actor.role!=='owner'||!localAuth&&!disposable)return json(res,403,{error:'Local Owner only'});
+      return json(res,200,{attachments:disposable?[]:listAttachments()});
+    }
     if (req.method === 'GET' && path === '/api/connections') {
       return json(res,200,{localAuth,services:await connectionStatus(store),pending:pendingAuth?.provider});
     }
@@ -441,6 +456,10 @@ const server = createServer(httpOptions, async (req, res) => {
     if (req.method === 'POST' && path === '/api/dag/graph') {
       const { graph, base } = await body(req);
       validateDag(graph);
+      if(graph.nodes.some(n=>n.attachment!==undefined||n.requireAttachment!==undefined)){
+        if(!localAuth||actor.role!=='owner')return json(res,403,{error:'Local Owner only for attachments'});
+        validateMailAttachments(graph);
+      }
       const saved = await tx(async () => {
         verifyAgentPins(graph,await get('agent_library',[]));
         const result = await versions.save(graph, base);
@@ -455,7 +474,9 @@ const server = createServer(httpOptions, async (req, res) => {
       if (typeof enabled !== 'boolean') throw Error('Choose publish or disable.');
       await tx(async () => {
         await versions.check(base);
-        if(enabled)validateDag((await versions.read(base)).graph);
+        if(enabled){const graph=(await versions.read(base)).graph;validateDag(graph);
+          if(graph.nodes.some(n=>n.attachment!==undefined||n.requireAttachment))throw Error('Private photo workflows cannot be published. Run manually for review.');
+        }
         const previous=await get('published',null);
         if(previous)await record('workflow.publish',String(previous));
         await put('published', enabled ? base : null);
@@ -626,7 +647,7 @@ async function tick() {
         for (let i = 0; i < 32; i++) {
           const next = stepDag(r, now);
           if (next === r) break;
-          r = next;
+          r = prepareMailReview(next,now);
           if (r.status !== 'queued') break;
         }
         await saveDag(r);

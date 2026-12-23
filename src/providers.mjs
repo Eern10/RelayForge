@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import {loadAttachment} from './attachments.mjs';
 
 export const providers = {
   gmail: { scope: 'https://www.googleapis.com/auth/gmail.send' },
@@ -168,21 +169,21 @@ export async function vault(db, env = process.env, request = fetch) {
   };
 }
 
-export function payload(a) {
+export function payload(a,readAttachment=loadAttachment) {
   if (a.type === 'gmail') {
     const subject = '=?UTF-8?B?' + Buffer.from(a.subject).toString('base64') + '?=';
-    const message = [
-      'To: ' + a.target,
-      'Subject: ' + subject,
-      'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: base64',
-      '',
-      Buffer.from(a.text)
-        .toString('base64')
-        .match(/.{1,76}/g)
-        .join('\r\n'),
-    ].join('\r\n');
+    const b64=value=>Buffer.from(value).toString('base64').match(/.{1,76}/g)?.join('\r\n')||'';
+    const headers=['To: '+a.target,'Subject: '+subject,'MIME-Version: 1.0'];
+    const plain=['Content-Type: text/plain; charset=utf-8','Content-Transfer-Encoding: base64','',b64(a.text)];
+    let message;
+    if(a.attachment){
+      const bytes=readAttachment(a.attachment), boundary='relayforge_'+randomBytes(20).toString('hex');
+      message=[...headers,'Content-Type: multipart/mixed; boundary="'+boundary+'"','',
+        '--'+boundary,...plain,'--'+boundary,
+        'Content-Type: '+a.attachment.mediaType+'; name="'+a.attachment.name+'"',
+        'Content-Disposition: attachment; filename="'+a.attachment.name+'"',
+        'Content-Transfer-Encoding: base64','',b64(bytes),'--'+boundary+'--',''].join('\r\n');
+    }else message=[...headers,...plain].join('\r\n');
     return [
       'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
       { raw: Buffer.from(message).toString('base64url') },
@@ -212,7 +213,7 @@ export function payload(a) {
   throw Error('Unknown write');
 }
 export async function deliver(action, access, request = fetch) {
-  const [url, body] = payload(action);
+  let url,body;try{[url,body]=payload(action)}catch{return {status:'failed'}}
   const res = await request(url, {
     method: 'POST',
     redirect: 'error',
