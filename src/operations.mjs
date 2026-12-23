@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {audit} from './governance.mjs';
 
 export function operationalLog(event,run,kind){
@@ -27,14 +28,16 @@ export async function cancel({db,findDag,saveDag},id,actor,now){
   return {id,status:run.status};
 }
 // Explicitly exclude idempotency targets and any workflow involving external effects.
-export async function retention(db,days,now,apply=false){
+export async function retention(db,days,now,apply=false,expected){
   if(!Number.isSafeInteger(days)||days<7||days>3650)throw Error('Choose 7–3650 days.');
   const rows=await db.prepare(`SELECT id,state FROM dag_runs WHERE created<?
     AND json_extract(state,'$.status') IN ('succeeded','failed','cancelled')
     AND NOT EXISTS (SELECT 1 FROM deliveries WHERE run=dag_runs.id)
     AND NOT EXISTS (SELECT 1 FROM rf_effects WHERE run=dag_runs.id)
-    ORDER BY created LIMIT 500`).all(now-days*86400000);
+    ORDER BY created,id LIMIT 500`).all(now-days*86400000);
   const eligible=rows.filter(row=>!JSON.parse(row.state).graph.nodes.some(n=>['gmail','slack','sheets'].includes(n.type)));
+  const batch=createHash('sha256').update(JSON.stringify([days,eligible])).digest('hex');
+  if(apply && batch!==expected)throw Error('Cleanup changed. Preview the batch again.');
   if(apply)for(const row of eligible)await db.prepare('DELETE FROM dag_runs WHERE id=? AND state=?').run(row.id,row.state);
-  return {eligible:eligible.length,days,applied:apply};
+  return {batch,eligible:eligible.length,days,applied:apply};
 }

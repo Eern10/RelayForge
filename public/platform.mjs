@@ -163,7 +163,7 @@ export async function platform(root,view,user,api,navigate){
           result.textContent=preview.eligible+' eligible runs older than '+period+' days in the next batch.';
           if(preview.eligible)action(result,'Remove eligible runs',async()=>{
             if(!confirm('Permanently remove eligible runs older than '+period+' days?'))return 'No changes made.';
-            const data=await api('/api/admin/retention','POST',{days:period,confirm:true});
+            const data=await api('/api/admin/retention','POST',{days:period,confirm:true,batch:preview.batch});
             result.textContent=data.eligible+' runs removed.';
           });
         });

@@ -44,11 +44,24 @@ test('cancel fences jobs, retention excludes deduplicated records, readiness sig
  await cancel(f,r.id,'owner',10);
  assert.equal(f.db.prepare('SELECT count(*) n FROM leases').get().n,0);
  await assert.rejects(retention(f.db,0,Date.now(),true));
- assert.equal((await retention(f.db,7,Date.now())).eligible,1);
+ const preview=await retention(f.db,7,Date.now());
+ assert.equal(preview.eligible,1);
+ await assert.rejects(retention(f.db,7,Date.now(),true),/Preview/);
  f.db.prepare('INSERT INTO deliveries VALUES(?,?)').run('id',r.id);
- assert.equal((await retention(f.db,7,Date.now(),true)).eligible,0);
+ await assert.rejects(retention(f.db,7,Date.now(),true,preview.batch),/Preview/);
+ assert.equal((await retention(f.db,7,Date.now())).eligible,0);
  assert.equal(f.findDag(r.id).status,'cancelled');
  assert.equal(readiness({leader:true,storage:true,workers:0,waiting:true}).ready,false);
  assert.equal(readiness({leader:true,storage:true,workers:1,waiting:true}).ready,true);
  assert.equal(readiness({leader:true,storage:false,workers:1}).ready,false);f.db.close();
+});
+
+test('cleanup removes only the reviewed batch',async()=>{
+ const f=await fixture();
+ const r=createDagRun(DEFAULT_DAG,{priority:'urgent',timeout:false});
+ r.created=1;r.status='succeeded';f.saveDag(r);
+ const {batch}=await retention(f.db,7,Date.now());
+ assert.equal((await retention(f.db,7,Date.now(),true,batch)).eligible,1);
+ assert.equal((await retention(f.db,7,Date.now())).eligible,0);
+ f.db.close();
 });

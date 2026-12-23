@@ -36,6 +36,11 @@ const stage=settings(process.env);
 const allows = accessPolicy(process.env);
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
 const { db, tx, writable = async () => true, lead, clock, owns, instance, mode, health } = await database();
+if(mode==='sqlite' && db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='revisions'").get()
+    && !db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='rf_space'").get()){
+  db.close();
+  throw Error('Existing workspace. Stop all writers, run npm run backup and then npm run schema:apply before startup.');
+}
 const workspace=await install({db,tx});
 const members=governance({db,tx},workspace);
 const disposable=process.env.PORT==='0' && !process.env.RELAY_PUBLIC_ORIGIN &&
@@ -258,9 +263,9 @@ const server = createServer(async (req, res) => {
       return json(res,200,await tx(async()=>cancel({db,findDag,saveDag},stopRun[1],actor.name,await clock())));
     }
     if(req.method==='POST'&&path==='/api/admin/retention'){
-      const {days,confirm}=await body(req);
+      const {days,confirm,batch}=await body(req);
       const result=await tx(async()=>{
-        const result=await retention(db,days,await clock(),confirm===true);
+        const result=await retention(db,days,await clock(),confirm===true,batch);
         if(result.applied)await audit(db,actor.name,'retention.apply',String(result.eligible));
         return result;
       });
