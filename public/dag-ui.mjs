@@ -1190,7 +1190,7 @@ export async function mountDag(content) {
   check.type = 'checkbox';
   check.checked = timeout;
   check.onchange = () => (timeout = check.checked);
-  let pendingAdmission;
+  let pendingAdmission, lastAdmission;
   runButton = control(
     runbar,
     '▶ Run saved graph',
@@ -1200,7 +1200,12 @@ export async function mountDag(content) {
       if (pendingAdmission?.signature!==signature) pendingAdmission={signature,key:crypto.randomUUID()};
       runButton.disabled=true;
       let r;
-      try { r=await api('/api/dag/run',input,pendingAdmission.key); pendingAdmission=null; }
+      try {
+        r=await api('/api/dag/run',input,pendingAdmission.key);
+        lastAdmission={input:structuredClone(input),key:pendingAdmission.key,id:r.id};
+        pendingAdmission=null; replayButton.disabled=false;
+        replayStatus.textContent='Original run '+r.id.slice(0,8)+' · 1 admitted';
+      }
       finally { updateToolbar(); }
       selectedRun = r.id;
       showPreview = false;
@@ -1210,6 +1215,23 @@ export async function mountDag(content) {
     },
     'primary',
   );
+  const replayStatus=el(runbar,'span','Replay reuses an identical event ID.', 'muted');
+  const replayButton=control(runbar,'Replay last event ×4',async()=>{
+    if(!lastAdmission)throw Error('Run a saved graph first.');
+    const event=lastAdmission;
+    replayButton.disabled=true;
+    let matched=0;
+    try{
+      for(let i=0;i<4;i++){
+        const result=await api('/api/dag/run',event.input,event.key);
+        if(result.id!==event.id)throw Error('Idempotency mismatch: stop replaying; inspect runs.');
+        replayStatus.textContent='Original run '+event.id.slice(0,8)+' · '+(++matched)+'/4 duplicates matched';
+      }
+      selectedRun=event.id;showPreview=false;await poll();paint();paintDependencies();
+      replayStatus.textContent='1 admitted · 4 duplicate events blocked · same run '+event.id.slice(0,8);
+    }finally{replayButton.disabled=false;}
+  });
+  replayButton.disabled=true;
   // Keep frequently used node and run controls above the canvas; secondary
   // tools sit after the working graph and remain reachable by named controls.
   root.append(templatePanel,copilot);
