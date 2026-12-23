@@ -53,7 +53,7 @@ test('cancelled and expired callbacks do not store grants',async()=>{
 
 test('isolated OAuth callbacks, real worker, three separate approvals and one mock receipt each', {timeout:35000},async t=>{
   const home=mkdtempSync(join(tmpdir(),'relay-oauth-'));
-  const env={...fixture(),HOME:home,PATH:process.env.PATH,PORT:'0',RELAY_WORKERS:'2',RELAY_DB:join(home,'private.sqlite')};
+  const env={...fixture(),HOME:home,PATH:process.env.PATH,PORT:'0',RELAY_FIXTURE:'1',RELAY_WORKERS:'2',RELAY_DB:join(home,'private.sqlite')};
   const {db,tx}=await database(env);
   const store=await vault(db,env);
   let child;

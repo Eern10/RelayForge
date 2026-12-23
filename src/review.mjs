@@ -1,3 +1,4 @@
+import {audit} from './governance.mjs';
 import { database } from './database.mjs';
 import { createInterface } from 'node:readline/promises';
 import { decideWrite } from './outbox.mjs';
@@ -48,6 +49,7 @@ const status = await tx(async () => {
     throw Error('Run or account changed. Review again.');
   const result = decideWrite(run, decision, binding, await clock());
   await db.prepare('UPDATE dag_runs SET state=? WHERE id=?').run(JSON.stringify(result), id);
+  await audit(db,'terminal','delivery.'+decision,id);
   return result.status;
 });
 console.log('Recorded:', status);

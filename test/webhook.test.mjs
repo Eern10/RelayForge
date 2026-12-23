@@ -11,7 +11,7 @@ test('publish, edit draft, restart and redeliver without duplicating a run', asy
   let server, url;
   async function start() {
     server = spawn(process.execPath, ['src/server.mjs'], {
-      env: { HOME: dir, PATH: process.env.PATH, PORT: '0', RELAY_DB: join(dir, 'test.sqlite') },
+      env: { HOME: dir, PATH: process.env.PATH, PORT:'0',RELAY_FIXTURE:'1', RELAY_DB: join(dir, 'test.sqlite') },
     });
     const [line] = await once(server.stdout, 'data');
     url = line.toString().trim().split(' ').at(-1);

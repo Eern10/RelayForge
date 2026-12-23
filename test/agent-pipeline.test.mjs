@@ -15,7 +15,7 @@ test('isolated coordinator and two workers hand off all five roles, restart at a
   let child, url;
   async function start(){
     child=spawn(process.execPath,['src/server.mjs'],{stdio:['ignore','pipe','inherit'],env:{
-      HOME:dir, PATH:process.env.PATH, PORT:'0', RELAY_WORKERS:'2', RELAY_DB:join(dir,'runs.sqlite'),
+      HOME:dir, PATH:process.env.PATH, PORT:'0',RELAY_FIXTURE:'1', RELAY_WORKERS:'2', RELAY_DB:join(dir,'runs.sqlite'),
       RELAY_TEST_PROVIDER:'1', RELAY_TEST_PRIMARY_FAILURE:'1'
     }});
     const [line]=await once(child.stdout,'data',{signal:AbortSignal.timeout(8000)});

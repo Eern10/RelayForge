@@ -1,3 +1,4 @@
+import {install,governance,permitted,audit} from './governance.mjs';
 import { beginOAuth, connectionStatus } from './oauth.mjs';
 import { initialPolicyState, activeRevision, proposeRevision, promoteRevision, rollbackRevision } from './improvement.mjs';
 import { monitor, prometheus, canary } from './monitor.mjs';
@@ -30,6 +31,11 @@ process.umask(0o077);
 const allows = accessPolicy(process.env);
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
 const { db, tx, writable = async () => true, lead, clock, owns, instance, mode, health } = await database();
+const workspace=await install({db,tx});
+const members=governance({db,tx},workspace);
+const disposable=process.env.PORT==='0' && !process.env.RELAY_PUBLIC_ORIGIN &&
+  (process.env.RELAY_ISOLATED_TEST==='1'||(process.env.RELAY_FIXTURE==='1' && process.env.RELAY_DB?.startsWith(process.env.HOME+'/')));
+const managed=mode==='sqlite' && !process.env.RELAY_ADMIN_PASSWORD && (!disposable || process.env.RELAY_MANAGED==='1');
 await tx(() =>
   db.exec(
     'CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, state TEXT NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dag_runs(id TEXT PRIMARY KEY, state TEXT NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS prefs(key TEXT PRIMARY KEY, value TEXT NOT NULL);',
@@ -123,6 +129,7 @@ const files = {
   '/monitor.mjs': ['monitor.mjs', 'text/javascript; charset=utf-8'],
   '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
   '/core.mjs': ['core.mjs', 'text/javascript; charset=utf-8'],
+  '/platform.mjs': ['platform.mjs','text/javascript; charset=utf-8'],
   '/connections.mjs': ['connections.mjs','text/javascript; charset=utf-8'],
   '/team.mjs': ['team.mjs', 'text/javascript; charset=utf-8'],
   '/dag.mjs': ['dag.mjs', 'text/javascript; charset=utf-8'],
@@ -193,6 +200,26 @@ const server = createServer(async (req, res) => {
     )
       return json(res, 403, { error: 'Local requests only' });
     const path = new URL(req.url, 'http://127.0.0.1').pathname;
+    const machine=path==='/hooks/admissions'||path.startsWith('/api/canary');
+    const localOrigin=req.headers.origin==='http://'+req.headers.host;
+    if(managed && machine && path==='/hooks/admissions' && !process.env.RELAY_WEBHOOK_TOKEN)
+      return json(res,403,{error:'Configure a webhook token first'});
+    if(managed && req.method==='GET' && Object.hasOwn(files,path)){
+      const [file,type]=files[path];
+      res.writeHead(200,{...headers,'Content-Type':type});
+      return res.end(readFileSync(new URL('../public/'+file,import.meta.url)));
+    }
+    let actor={name:'owner',role:'owner'};
+    if(managed && !machine){
+      if(req.method!=='GET' && (!localOrigin || req.headers['content-type']?.split(';')[0]!=='application/json'))
+        return json(res,403,{error:'Same-origin JSON request required'});
+      actor=await members.session(req);
+      if(!actor && path==='/api/pair' && req.method==='POST')return json(res,200,await members.challenge(req,res));
+      if(!actor && path==='/api/session' && req.method==='GET')return json(res,200,{paired:false});
+      if(!actor)return json(res,401,{error:'Approve this local browser first'});
+      if((req.headers['x-relay-workspace'] && req.headers['x-relay-workspace']!==workspace)|| !permitted(actor.role,req.method,path))
+        return json(res,403,{error:'Workspace permission denied'});
+    }
     if (req.method === 'GET' && path === '/api/health' && allows(path, req.headers.authorization)) {
       const counts = await db
         .prepare(
@@ -213,6 +240,15 @@ const server = createServer(async (req, res) => {
       if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
       return json(res, 401, { error: 'Authentication required' });
     }
+    if(req.method==='GET'&&path==='/api/session')return json(res,200,{paired:true,managed,workspace,...actor});
+    if(req.method==='POST'&&path==='/api/logout'&&managed){await members.logout(req,res);return json(res,200,{ok:true})}
+    if(req.method==='GET'&&path==='/api/admin')return json(res,200,await members.list());
+    if(req.method==='POST'&&path==='/api/admin/member'){
+      if(!managed)return json(res,403,{error:'Browser roles require managed local mode'});
+      const {name,role}=await body(req);await members.change(name,role,actor.name);
+      return json(res,200,{ok:true});
+    }
+    const record=(action,subject='')=>audit(db,actor.name,action,subject);
     if (req.method==='GET' && path==='/api/instance'){
       const m=await snapshot();
       const services=await connectionStatus(store);
@@ -224,7 +260,9 @@ const server = createServer(async (req, res) => {
       if(!localAuth || req.headers.origin !== 'http://'+req.headers.host)return json(res,403,{error:'Local operator required'});
       const {provider,reference,action,confirm}=await body(req);
       if(action!=='test' && confirm!==true)throw Error('Confirmation required');
-      return json(res,200,await store.manage(provider,reference,action));
+      const result=await store.manage(provider,reference,action);
+      await tx(()=>record('credential.'+action,provider));
+      return json(res,200,result);
     }
     if (req.method === 'GET' && path === '/api/connections') {
       return json(res,200,{localAuth,services:await connectionStatus(store),pending:pendingAuth?.provider});
@@ -239,7 +277,7 @@ const server = createServer(async (req, res) => {
       try {
         const auth=await beginOAuth(provider,store);
         pendingAuth.close=auth.close;
-        auth.done.then(()=>{pendingAuth=undefined});
+        auth.done.then(result=>{pendingAuth=undefined;return tx(()=>record('credential.'+result,provider))}).catch(()=>console.error('Credential audit unavailable'));
         return json(res,200,{url:auth.url});
       } catch {
         pendingAuth=undefined;
@@ -284,9 +322,9 @@ const server = createServer(async (req, res) => {
       const { id, graph } = await versions.read();
       return json(res, 200, {
         securedHook: !!process.env.RELAY_WEBHOOK_TOKEN,
-        connections: (await db.prepare('SELECT provider FROM oauth ORDER BY provider').all()).map(
+        connections: actor.role==='owner'?(await db.prepare('SELECT provider FROM oauth ORDER BY provider').all()).map(
           (x) => x.provider,
-        ),
+        ):[],
         schedule: await get('schedule', null),
         workers: await jobs.online(await clock()),
         mode,
@@ -307,6 +345,7 @@ const server = createServer(async (req, res) => {
       const saved = await tx(async () => {
         const result = await versions.save(graph, base);
         await put('dag_graph', graph);
+        await record('workflow.draft',String(result.id));
         return result;
       });
       return json(res, 200, saved);
@@ -317,6 +356,7 @@ const server = createServer(async (req, res) => {
       await tx(async () => {
         await versions.check(base);
         await put('published', enabled ? base : null);
+        await record(enabled?'workflow.publish':'workflow.unpublish',String(base));
       });
       return json(res, 200, { published: enabled ? base : null });
     }
@@ -368,6 +408,7 @@ const server = createServer(async (req, res) => {
         const x = await findDag(dm[1]);
         if (!x) throw Error('Run not found');
         const y = decideDag(x, approve);
+        await record(approve?'approval.accept':'approval.decline',x.id);
         await saveDag(y);
         return y;
       });
@@ -382,7 +423,7 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/graph') {
       const { graph } = await body(req);
       validateGraph(graph);
-      await put('graph', graph);
+      await tx(async()=>{await put('graph',graph);await record('studio.save')});
       return json(res, 200, { graph });
     }
     if (req.method === 'POST' && path === '/api/run') {

@@ -8,7 +8,7 @@ import {join} from 'node:path';
 
 test('policy revision API rejects stale approval and persists approval and rollback across process restart',async t=>{
  const dir=mkdtempSync(join(tmpdir(),'relay-policy-'));let server,url;
- async function start(){server=spawn(process.execPath,['src/server.mjs'],{env:{HOME:dir,PATH:process.env.PATH,PORT:'0',RELAY_WORKERS:'0',RELAY_DB:join(dir,'test.sqlite')}});const [line]=await once(server.stdout,'data');url=line.toString().trim().split(' ').at(-1);}
+ async function start(){server=spawn(process.execPath,['src/server.mjs'],{env:{HOME:dir,PATH:process.env.PATH,PORT:'0',RELAY_FIXTURE:'1',RELAY_WORKERS:'0',RELAY_DB:join(dir,'test.sqlite')}});const [line]=await once(server.stdout,'data');url=line.toString().trim().split(' ').at(-1);}
  async function stop(){if(server?.exitCode===null){server.kill();await once(server,'exit');}}
  t.after(async()=>{await stop();rmSync(dir,{recursive:true,force:true});});await start();
  async function req(path,data,status=200){const res=await fetch(url+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const value=await res.json();assert.equal(res.status,status,value.error);return value;}
