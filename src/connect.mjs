@@ -12,6 +12,7 @@ try{
   if(provider!=='status')await install({db,tx});
   const store=await vault(db);
   if(provider==='status'){
+    for(const p of Object.keys(mailScopes))console.log(p,(await store.inspect(p)).status||'No grant');
     for(const {provider,linked,mode,issue} of await connectionStatus(store))
       console.log(provider,mode,linked?'Grant stored':'No grant',issue||'Configuration present');
   }else if(action==='disconnect'){

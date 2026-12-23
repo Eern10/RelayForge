@@ -51,18 +51,26 @@ async function setup(){
   if(!process.stdin.isTTY)throw Error('Run in the VS Code terminal.');
   const rl=createInterface({input:process.stdin,output:process.stdout});
   try{
-    const which=await rl.question('Configure google or slack? ');
+    const which=await rl.question('Configure google, gmail_read or slack? ');
     let settings;
-    if(which.trim()==='google'){
+    if(['google','gmail_read'].includes(which.trim())){
       const raw=(await rl.question('Path to the downloaded Google client JSON, outside this project: ')).trim();
       const path=resolve(raw.replace(/^["']|["']$/g,'').replace(/^~\//,homedir()+'/'));
       const rel=relative(process.cwd(),path);
       if(!rel.startsWith('../')&&!isAbsolute(rel))throw Error('Keep the credentials file outside the project.');
       if(!existsSync(path)||!lstatSync(path).isFile()||lstatSync(path).size>65536)throw Error('Choose a small regular client JSON file.');
       settings=googleSettings(readFileSync(path,'utf8'));
+      if(which.trim()==='gmail_read'){
+        const account=(await rl.question('Dedicated test address: ')).trim().toLowerCase();
+        const label=(await rl.question('Existing dedicated test label ID (Label_ followed by digits): ')).trim();
+        if(!/^[\w.+-]+@[\w.-]+\.[a-z]+$/.test(account)||!/^Label_\d+$/.test(label))throw Error('Invalid pilot address or label ID');
+        const current=parseEnv(readFileSync('.env','utf8'));
+        if([current.GOOGLE_CLIENT_ID,current.GOOGLE_LABELS_CLIENT_ID].includes(settings.GOOGLE_CLIENT_ID))throw Error('Create an independent read client first.');
+        settings={GOOGLE_READ_CLIENT_ID:settings.GOOGLE_CLIENT_ID,GOOGLE_READ_CLIENT_SECRET:settings.GOOGLE_CLIENT_SECRET,RELAY_MAIL_ACCOUNT:account,RELAY_MAIL_LABEL:label};
+      }
     }else if(which.trim()==='slack'){
       settings=slackSettings((await rl.question('Slack desktop PKCE Client ID only (future posts as you): ')).trim());
-    }else throw Error('Choose google or slack.');
+    }else throw Error('Choose google, gmail_read or slack.');
     if(await rl.question('Save these settings to the private local .env? Type yes: ')!=='yes')return;
     saveSettings('.env',settings);
     console.log('Settings saved. Restart the local coordinator to use the buttons, or use npm run connect from this terminal.');

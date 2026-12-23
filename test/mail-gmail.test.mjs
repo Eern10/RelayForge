@@ -130,3 +130,25 @@ test("dedicated label, history page, MIME provenance, stale cursor and approved 
   });
   assert.ok((await parseThread({ id: "a", messages: [m] }, api)).risk);
 });
+
+test('read callback requires the dedicated account and label, preserves the send binding',async t=>{
+ const {database}=await import('../src/database.mjs');
+ const {vault}=await import('../src/providers.mjs');
+ const {beginOAuth}=await import('../src/oauth.mjs');
+ const {db}=await database({RELAY_DB:':memory:'});t.after(()=>db.close());
+ const env={RELAY_VAULT_KEY:'12'.repeat(32),GOOGLE_READ_CLIENT_ID:'reader',GOOGLE_READ_CLIENT_SECRET:'mock',RELAY_MAIL_ACCOUNT:'test@example.invalid',RELAY_MAIL_LABEL:'Label_123'};
+ const store=await vault(db,env);
+ const original=await store.connect('gmail',{access:'fixture'});
+ for(const mismatch of ['profile','label','scope','none']){
+ const request=async url=>{
+ if(String(url).endsWith('/profile'))return Response.json({emailAddress:mismatch==='profile'?'other@example.invalid':env.RELAY_MAIL_ACCOUNT});
+ if(String(url).endsWith('/labels/Label_123'))return Response.json({type:mismatch==='label'?'system':'user',id:'Label_123'});
+ return Response.json({access_token:'mock',expires_in:3600,scope:config('gmail_read',env).scope+(mismatch==='scope'?' other':'')})
+ };
+ const auth=await beginOAuth('gmail_read',store,{env,request,port:0,ttl:3000});
+ const state=new URL(auth.url).searchParams.get('state');
+ await fetch('http://127.0.0.1:'+auth.port+'/oauth/callback?code=unit&state='+state);
+ assert.equal(await auth.done,mismatch==='none'?'connected':'failed');
+ assert.equal(await store.binding('gmail'),original)
+ }
+})
