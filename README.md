@@ -1,18 +1,28 @@
-# RelayForge 1.2 · Command Centre
+# RelayForge 1.3.0 · Command Centre
 
 [Open the local Command Centre](http://127.0.0.1:4173/) · [Monitor](http://127.0.0.1:4173/#monitor) · [OAuth and review](LIVE.md) · [Operations](OPERATIONS.md)
 
 The local Command Centre is the product. It retains Mission control, Workflow studio, execution history, the eleven-portrait roster, Mail operations, MCP registry, Intelligence lab, Improvement lab, Live monitor and Architecture. The original 1.0 release notes and earlier deployment reports describe previous builds.
 
-## New in 1.2
+## Local platform release
+
+[Start, pair, upgrade and recover](OPERATIONS-1.3.md) · [Validation and limitations](VERIFICATION-1.3.md)
+
+The existing Node.js coordinator serves the launcher and browser modules. SQLite or PostgreSQL stores revisions, execution snapshots, approvals, leases, credentials and effects. The default local SQLite profile now requires terminal approval for a browser. In the project folder run the exact pairing command displayed by your own browser. For a legacy workspace back up first and explicitly run `npm run schema:apply` before starting 1.3.
+
+Connections checks provider state. Administration manages local roles and audit history. Operations summarizes persisted events and exposes cancellation and delivery records. Settings compares and releases revisions and previews bounded cleanup. A reservation that loses its acknowledgement goes to operator reconciliation. The deterministic test adapter demonstrates execution on Linux. A reserve worker still shares the same model provider.
+
+Verification on this Mac covered 69 regression tests, both installed and isolated Chrome checks, 13 Linux VM tests, a 100-run local PostgreSQL load and a 40-run database recovery drill. Live OAuth, provider writes, production traffic and multi-host deployment remain unverified.
+
+## Historical 1.2 changes
 
 [Create the Google and Slack OAuth apps and connect them locally](OAUTH.md). The original Mail operations view and Mission control both show per-provider setup, grant status and consent controls. VS Code tasks include Set up OAuth, Check OAuth status and Isolated OAuth regression. The setup helper imports only the expected settings into a private .env. No client secrets are collected in the editor. The terminal review gate remains mandatory.
 
-The 1.2 baseline was 54 tests. All 58 tests now pass, including a worker-backed sequence with three mocked provider receipts, state and PKCE validation, cancellation, expiry and safe settings import. No live accounts were connected and no live test writes were authorized. The workload, Apple and Linux results below are historical 1.1 evidence.
+The 1.2 baseline was 54 tests. All 58 tests passed, including a worker-backed sequence with three mocked provider receipts, state and PKCE validation, cancellation, expiry and safe settings import. No live accounts were connected and no live test writes were authorized. The workload, Apple and Linux results below are historical 1.1 evidence.
 
 ## Run and explore
 
-Use Node 24 or newer. With dependencies installed, start the coordinator with `npm start`. For a clean source checkout install with `npm ci` first. Keep the default single-user server on loopback. Local processes can access it. Do not tunnel the operator console or commit the data directory, vault key or environment files.
+Use Node 24 or newer. With dependencies installed, start the coordinator with `npm start`. For a clean source checkout install with `npm ci` first. Keep the paired workspace on loopback. Trust only local processes you control. Do not tunnel the operator console or commit the data directory, vault key or environment files.
 
 - Run `npm run test:centre` for a disposable instance of the same UI and engine. Open the printed loopback URL. Two temporary workers deliberately fail primary **test** attempts. No .env, Apple executable, private database or live network tools are loaded. Stop the launcher to discard its database.
 - In **Mission control**, select **Agent team**. Inspect the provider, instructions, primary and reserve, evidence and memory. Saving creates a new draft revision. Use the disposable instance to avoid changing the current draft. Run the saved graph and inspect the claims before approving the simulated result. The template never sends a provider message.
@@ -62,6 +72,6 @@ Repeat the bounded workload with `RUNS=150 CONCURRENCY=10 npm run local:load` an
 
 The separate historical community checkout contains the earlier public lab and its own Git history. It is excluded from the application image. Its shared graph file was synchronized locally for the existing parity test. Keep that checkout alongside the main source for the legacy tests. The prior lab's HTTP smoke test passed, but the last browser approval check there timed out. It has not been republished or certified as the Command Centre. Future hosting requires review of the exact host, access controls, original public branding and data isolation. Keep private portraits and workflows local. No new cloud resources were provisioned.
 
-The pre-upgrade local Git checkpoint is 7f67104. The path in `.local/latest-checkpoint` contains a source archive, Git bundles, SQLite online backups and baseline test output. Keep backups private and preserve the original vault key separately. Restore into a fresh directory and verify integrity before switching paths. Never overwrite a running database or mix its WAL files with an older backup.
+The older 1.1 checkpoint is 7f67104. The 1.3 upgrade starts from 229863b and uses `.local/ops-path`. The path in `.local/latest-checkpoint` contains a source archive, Git bundles, SQLite online backups and baseline test output. Keep backups private and preserve the original vault key separately. Restore into a fresh directory and verify integrity before switching paths. Never overwrite a running database or mix its WAL files with an older backup.
 
 For deployment preparation see [cluster operations](CLUSTER.md), [the offline AWS plan](AWS-LOCAL.md) and [the local guide](GUIDE.md). Pending work includes approved live OAuth acceptance, production identity and access controls, real host-failure drills, backup restoration on a target cluster and approved production traffic testing.
