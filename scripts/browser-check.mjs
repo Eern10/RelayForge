@@ -44,6 +44,18 @@ try {
   await button('Agent team').click();
   const cards=p.locator('.dag-in-canvas-deps .dag-dependency-card');
   await cards.first().waitFor();
+  const pulse=p.locator('.dag-flow-preview').first();
+  const moving=()=>pulse.evaluate(el=>el.getAnimations().some(a=>a.effect.getTiming().iterations===Infinity));
+  assert.equal(await moving(),false);
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.waitForFunction(()=>document.querySelector('.dag-flow-preview')?.getAnimations().some(a=>a.playState==='running'));
+  assert.equal(await moving(),true);
+  await button('Pause motion').click();
+  assert.equal(await pulse.count(),0);
+  await button('Play motion').click();
+  await p.emulateMedia({reducedMotion:'reduce'});
+  const nodes=await p.locator('.dag-node:visible').count();
+  assert.ok(nodes>4);
   await capture('mission');
   const positions=()=>cards.evaluateAll(items=>items.map(e=>[e.style.left,e.style.top]));
   const wires=()=>p.locator('.dag-in-canvas-deps path').evaluateAll(items=>items.map(e=>e.getAttribute('d')));
@@ -59,6 +71,7 @@ try {
     assert.notDeepEqual(after[i],before[i]);
     assert.notDeepEqual(await wires(),paths);
     for(let j=0;j<4;j++)if(j!==i)assert.deepEqual(after[j],before[j]);
+    assert.equal(await p.locator('.dag-node:visible').count(),nodes);
     assert.equal(await p.locator('.dag-in-canvas-deps .dag-dependency-card:visible').count(),4);
     await current.press('ArrowUp');
     assert.notDeepEqual((await positions())[i],after[i]);
@@ -93,6 +106,14 @@ try {
     if(['ops','admin','connections','settings'].includes(v)){
       await p.locator('.rf-platform > [role=status]').filter({hasText:/Updated/}).waitFor();
       if(v==='connections')await p.locator('.oauth-card').last().waitFor();
+      if(v==='settings'){
+        await button('Compare with draft').click();
+        await p.getByText('No records in this view.',{exact:true}).first().waitFor();
+        if(!readonly){
+          await button('Preview cleanup').click();
+          await p.getByText(/^0 eligible runs/).waitFor();
+        }
+      }
       await capture(v);
     }
     await p.waitForFunction(()=>document.querySelector('article').innerText.length>30);
