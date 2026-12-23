@@ -176,3 +176,156 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command .oauth-card p{margin:0}.command .oauth-card code,.command .oauth-card a{color:#82e6d8}
 .command .oauth-card small{color:#f2ca84}.command .oauth-card a{margin-top:auto;padding:6px 0}
 .command .oauth-card button{width:100%}.command .oauth-card button:disabled{opacity:.65}
+
+/* rf-hybrid-canvas: 4K Figma Mission Control hybrid design, local-only frontend. */
+.command .dag-workspace .dag-canvas{border-radius:12px;background:#111e2b;box-shadow:0 12px 30px #0003}
+.command .dag-workspace .dag-strip{background:#142332;padding:10px;gap:8px}
+.command .dag-workspace .dag-board{background:radial-gradient(#304256 1px,transparent 1px) 0 0/22px 22px,#0c1521}
+.command .dag-workspace .dag-viewport{background:#0c1521;min-height:400px}
+.command .dag-workspace .dag-node{background:#142332;border-color:#405569;border-radius:10px;box-shadow:0 6px 15px #0004}
+.command .dag-workspace .dag-node.picked{border-color:#75dcea;box-shadow:0 0 0 2px #75dcea38}
+.command .dag-workspace .dag-agent{border-color:#bc82ac;padding-bottom:17px}
+.command .dag-workspace .dag-agent.picked{border-color:#f49ac0;box-shadow:0 0 0 2px #f49ac045}
+.dag-agent-ports{position:absolute;bottom:0;left:5px;right:5px;display:flex;justify-content:space-between;gap:1px;pointer-events:none}
+.dag-agent-ports span{font-size:6.6px;color:#a4b8c7;white-space:nowrap;line-height:13px}
+.dag-agent-ports span::before{content:"";position:absolute;top:-3px;width:4px;height:4px;background:#abccda;border-radius:50%}
+.dag-agent-ports span:last-child{color:#f2b0ce}
+.command .dag-workspace .dag-edge{stroke:#6bbfd0;stroke-width:2.2;stroke-dasharray:none;animation:none;filter:none}
+.command .dag-workspace .dag-edge.branch-true{stroke:#88dfb5}
+.command .dag-workspace .dag-edge.branch-false{stroke:#b6a581}
+.command .dag-workspace .dag-edge.edge-completed{stroke:#82eab7;stroke-width:2.8}
+.command .dag-workspace .dag-edge.edge-skipped{stroke:#536474;opacity:.48}
+.command .dag-workspace .dag-edge.edge-active{stroke:#9ce9fb;stroke-dasharray:9 5;animation:signal 1.2s linear infinite}
+.dag-port{fill:#a1c1ce;stroke:#152b37;stroke-width:1px}
+.dag-canvas-legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;font-size:11px;color:#9bb4c6;background:#111e2c;border-top:1px solid #304759}
+.dag-canvas-legend span:first-child{color:#82eab7}.dag-canvas-legend span:nth-child(2){color:#9ce9fb}
+.dag-dependency-dock{padding:12px;background:#111e2c;border-top:1px solid #304759}
+.dag-dependency-dock[hidden]{display:none}
+.dag-dependency-head{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dag-dependency-head strong{font-size:13px;color:#f1bfd6}
+.dag-dependency-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.dag-dependency-card{border:1px dashed #54758b;border-radius:8px;background:#132437;padding:8px;display:grid;gap:4px;min-width:0}
+.dag-dependency-card small{font-size:10px;font-weight:700;color:#8db4c9}
+.dag-dependency-card strong{font-size:12px;color:#e0f0fb;overflow-wrap:anywhere}
+.dag-dependency-card:last-child{border-color:#c3996c;color:#f0d1a9}
+.dag-dependency-card:last-child small{color:#f0c991}
+.command .dag-workspace .inspector{background:#111e2c;border:1px solid #364b5d;border-radius:12px}
+@media(prefers-reduced-motion:reduce){.command .dag-workspace .dag-edge.edge-active{animation:none}}
+
+/* rf-fidelity-v2: tighter Figma canvas layout, real configured connections. */
+.command .dag-workspace .dag-toolbar{border-radius:9px;background:#101b28;border-color:#26384a}
+.command .dag-workspace .dag-strip{border-bottom:1px solid #304759}
+.command .dag-workspace .dag-layout{gap:10px}
+@media(min-width:1120px){.command .dag-workspace .dag-layout{grid-template-columns:minmax(0,1fr) minmax(240px,295px)}}
+.command .dag-workspace .dag-node .dag-icon{border-radius:8px}
+.command .dag-workspace .dag-node-text strong{font-size:12px;font-weight:700}
+.command .dag-workspace .dag-agent-ports{left:6px;right:6px}
+.dag-agent-ports span{font-size:7px}
+.dag-in-canvas-deps{position:absolute;z-index:1;pointer-events:none}
+.dag-in-canvas-deps>svg{width:100%;height:66px;display:block;overflow:visible}
+.dag-in-canvas-deps>svg path{stroke:#7a93a6;fill:none;stroke-width:1.8;stroke-dasharray:6 5}
+.dag-in-canvas-deps>svg path.dag-reserve-wire{stroke:#d9a675}
+.dag-canvas-capabilities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dag-canvas-capabilities .dag-dependency-card{border-style:solid;min-height:58px}
+.dag-canvas-capabilities .dag-dependency-card small{color:#abcdde}
+.dag-canvas-capabilities .dag-dependency-card strong{font-size:12px}
+.dag-canvas-capabilities .dag-dependency-card:last-child{border-color:#c3996c}
+.dag-inspector-agent{display:flex;gap:10px;align-items:center;padding:7px 0}
+.dag-inspector-agent h2{margin:0!important;color:#f5c4da;font-size:18px}
+.dag-inspector-agent small{display:block;font-size:11px;margin-top:2px}
+.command .dag-workspace>.title h1{font-size:clamp(24px,3vw,32px)}
+.command .dag-workspace .dag-canvas-capabilities .dag-dependency-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+
+/* Keep portrait vector fills independent from the connection layer. */
+.command .dag-workspace .dag-canvas-capabilities .dag-dependency-card:last-child{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:7px;row-gap:2px}
+.dag-canvas-capabilities .dag-dependency-card:last-child>svg{width:40px;height:40px;grid-row:1/3;grid-column:1;flex-shrink:0}
+.dag-canvas-capabilities .dag-dependency-card:last-child>small,.dag-canvas-capabilities .dag-dependency-card:last-child>strong{grid-column:2}
+.dag-canvas-capabilities .dag-dependency-card:last-child>strong{font-size:11px;line-height:1.2}
+/* Match the Figma capability cards: discrete icon, primary title, state caption. */
+.command .dag-workspace .dag-canvas-capabilities .dag-dependency-card{
+ display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:1fr;gap:7px;align-items:center;min-height:72px;padding:8px;background:#142332;border-color:#405569}
+.command .dag-workspace .dag-canvas-capabilities .dag-dependency-card:last-child{grid-template-columns:33px minmax(0,1fr);grid-template-rows:1fr;border-color:#c3996c;background:#202b35}
+.dag-capability-icon{width:31px;height:36px;border-radius:7px;background:#1a3447;color:#8ee8f2;display:grid;place-items:center;font:700 24px/1 system-ui,sans-serif;flex-shrink:0}
+.dag-capability-icon.cap-3{background:transparent;width:33px;height:40px}
+.dag-capability-icon.cap-3>svg{width:33px;height:40px;display:block}
+.dag-capability-info{display:grid;gap:4px;min-width:0}
+.command .dag-canvas-capabilities .dag-capability-info strong{font-size:12px;font-weight:720;line-height:1.2;color:#e9f6ff;overflow-wrap:normal}
+.command .dag-canvas-capabilities .dag-capability-info small{font-size:9px;line-height:1.15;color:#a3b9c8;overflow-wrap:anywhere}
+.command .dag-canvas-capabilities .dag-dependency-card:last-child .dag-capability-info strong{color:#f0d1a9}
+.command .dag-canvas-capabilities .dag-dependency-card:last-child .dag-capability-info small{color:#dfb688}
+
+/* Continuous preview signals: a decorative overlay, never execution telemetry. */
+.command .dag-workspace .dag-flow-preview{fill:none;stroke:#a7edfb;stroke-width:2.7;stroke-linecap:round;stroke-dasharray:3 15;opacity:.95;animation:rfFlowPreview 1.65s linear infinite;pointer-events:none;filter:drop-shadow(0 0 3px #72ddea)}
+.command .dag-workspace .dag-flow-preview.branch-true{stroke:#a5f3c9}
+.command .dag-workspace .dag-flow-preview.branch-false{stroke:#f0c58f}
+@keyframes rfFlowPreview{to{stroke-dashoffset:-36}}
+.dag-preview-motion .dag-in-canvas-deps>svg path{animation:rfFlowPreview 3s linear infinite;stroke-dasharray:5 7}
+.dag-preview-motion .dag-in-canvas-deps>svg path.dag-reserve-wire{animation-duration:4.5s}
+.dag-preview-motion .dag-node.picked{animation:rfPreviewGlow 2.8s ease-in-out infinite alternate}
+@keyframes rfPreviewGlow{from{filter:drop-shadow(0 0 1px #75dcea40)}to{filter:drop-shadow(0 0 5px #75dcea76)}}
+.command .dag-motion-label{color:#b5cbd8;background:#142936;border-color:#365362;font-size:10px}
+@media(prefers-reduced-motion:reduce){.command .dag-workspace .dag-flow-preview,.dag-preview-motion .dag-in-canvas-deps>svg path,.dag-preview-motion .dag-node.picked{animation:none!important;filter:none}}
+
+/* Tactile card depth; coordinates and graph wire anchors remain unchanged. */
+.command .dag-workspace .dag-node{transition:box-shadow .2s ease,border-color .2s ease,background .2s ease;background:linear-gradient(145deg,#1c3043,#122231 58%,#10202d);box-shadow:inset 0 1px 0 #ffffff13,0 4px 0 #0b1521,0 8px 18px #0005}
+.command .dag-workspace .dag-node:hover,.command .dag-workspace .dag-node:focus-visible{border-color:#a4e6f3;box-shadow:inset 0 1px 0 #ffffff20,0 6px 0 #0b1521,0 12px 24px #0008}
+.command .dag-workspace .dag-node.dragging{z-index:4;box-shadow:inset 0 1px 0 #ffffff22,0 10px 0 #0b1521,0 16px 30px #0008;cursor:grabbing;transform:perspective(800px) rotateX(5deg) scale(1.025)!important}
+.command .dag-workspace .dag-node.picked{box-shadow:inset 0 1px 0 #ffffff1a,0 4px 0 #0b1521,0 0 0 2px #75dcea2b,0 10px 24px #0007}
+.command .dag-workspace .dag-agent.picked{box-shadow:inset 0 1px 0 #ffffff1a,0 4px 0 #0b1521,0 0 0 2px #f49ac030,0 10px 24px #0007}
+.command .dag-canvas-capabilities .dag-dependency-card{background:linear-gradient(145deg,#1b3042,#132437);box-shadow:inset 0 1px 0 #ffffff12,0 4px 0 #0b1623,0 8px 15px #0005}
+@media(prefers-reduced-motion:reduce){.command .dag-workspace .dag-node{transition:none}.command .dag-workspace .dag-node.dragging{transform:none!important}}
+
+/* Independently movable visual capability cards with live attached wires. */
+.command .dag-canvas-capabilities.movable-capabilities{position:absolute;inset:0;display:block;pointer-events:none}
+.command .dag-canvas-capabilities.movable-capabilities .dag-dependency-card{position:absolute;width:138px;height:74px;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;z-index:2}
+.command .dag-canvas-capabilities.movable-capabilities .dag-dependency-card:focus-visible,.command .dag-canvas-capabilities.movable-capabilities .dag-dependency-card:hover{outline:1px solid #96e3ec;outline-offset:2px}
+.command .dag-canvas-capabilities.movable-capabilities .dag-dependency-card.dragging{cursor:grabbing;z-index:5;transform:perspective(750px) rotateX(5deg) scale(1.035);box-shadow:0 10px 0 #09141e,0 18px 30px #0009}
+@media(prefers-reduced-motion:reduce){.command .dag-canvas-capabilities.movable-capabilities .dag-dependency-card.dragging{transform:none}}
+
+/* RelayForge local instance launcher — native product entry, not a cloud service. */
+.command.rf-home-mode{background:#0b1521}
+.command.rf-home-mode .shell{display:block;min-height:100vh}
+.command.rf-home-mode .shell>aside,.command.rf-home-mode main>header{display:none}
+.command.rf-home-mode main{width:100%;max-width:none;padding:0}
+.rf-launch{min-height:100vh;background:radial-gradient(#314457 1px,transparent 1px) 0 0/24px 24px,radial-gradient(ellipse at 50% 35%,#183041,#0b1521 65%);padding:25px clamp(20px,5vw,72px) 20px;display:flex;flex-direction:column;gap:22px}
+.command .rf-launch .rf-launch-top{display:flex;position:static;padding:0 0 16px;border-bottom:1px solid #2c485a;align-items:center;justify-content:space-between}
+.rf-launch-brand{display:flex;gap:13px;align-items:center}
+.rf-launch-logo{width:46px;height:46px;display:grid;place-items:center;background:linear-gradient(130deg,#28596c,#7ce4ef);color:#061e29;border:1px solid #8aebf4;border-radius:12px;font-weight:800;box-shadow:0 0 26px #62dbeb3b}
+.rf-launch-brand strong{display:block;color:#f0f7ff;font-size:22px;line-height:1.1}
+.rf-launch-brand small{display:block;color:#94c2d5;letter-spacing:1.1px;font-size:10px;margin-top:6px}
+.rf-launch-status{border:1px solid #376e5f;color:#9be6bd;background:#112e2a;font-size:12px;padding:8px 13px;border-radius:99px}
+.rf-launch-hero{text-align:center;margin:14px auto 4px;max-width:800px}
+.rf-launch-kicker{font-size:11px;font-weight:700;letter-spacing:1.8px;color:#75dcea!important;margin:0 0 12px}
+.rf-launch-hero h1{font-size:clamp(36px,6vw,76px);letter-spacing:-.06em;line-height:1.08;color:#effaff;margin:8px 0 13px}
+.rf-launch-hero p:last-child{color:#afc9d9;font-size:clamp(14px,1.7vw,19px);margin:0}
+.rf-launch-grid{display:grid;grid-template-columns:minmax(0,570px) minmax(35px,100px) 165px;align-items:center;justify-content:center;margin:auto auto 0;width:min(100%,880px)}
+.rf-launch-card{background:linear-gradient(145deg,#162a3c,#101d2b);border:1px solid #456377;border-radius:22px;padding:clamp(20px,3vw,37px);box-shadow:0 22px 70px #0007,inset 0 1px 0 #ffffff12;position:relative}
+.rf-launch-card:before,.rf-launch-card:after{content:"";position:absolute;width:9px;height:9px;border:1px solid #89dbe6;background:#17384b;border-radius:3px;top:50%}
+.rf-launch-card:before{left:-5px}.rf-launch-card:after{right:-5px}
+.rf-launch-card h2{font-size:clamp(24px,3.2vw,37px);letter-spacing:-.035em;line-height:1.1;color:#eef8ff;margin:0 0 10px}
+.rf-launch-muted{color:#9eb8c9;font-size:14px;line-height:1.5}
+.rf-launch-card form label{display:block;color:#d3e8ef;font-size:13px;font-weight:650;margin:26px 0 8px}
+.rf-instance-input{display:flex;gap:10px;align-items:center;padding:12px;background:#0b1724;border:1px solid #517385;border-radius:12px}
+.rf-instance-input:focus-within{border-color:#75dcea;box-shadow:0 0 0 3px #75dcea22}
+.rf-input-icon{display:grid;place-items:center;border:1px dashed #6c95aa;border-radius:9px;width:43px;height:43px;color:#75dcea;font:700 14px system-ui}
+.command .rf-instance-input input{min-width:0;flex:1;border:0;background:transparent;padding:7px 0;font-size:20px;color:#e9f6ff;outline:none;box-shadow:none}
+.rf-instance-suffix{font-size:11px;font-weight:700;color:#89c2d5;background:#183849;border-radius:6px;padding:5px 8px}
+.rf-launch-validation{min-height:1em;margin:0 0 7px;font-size:13px;color:#ff9ab6}
+.command .rf-launch-card .rf-open-instance{width:100%;display:block;border-radius:11px;padding:14px 18px;font-size:16px;font-weight:780}
+.rf-launch-connector{height:4px;background:#456674;position:relative;overflow:hidden}
+.rf-launch-connector span{display:block;width:24%;height:100%;background:#99f1fc;box-shadow:0 0 12px #99f1fc;animation:rfLauncherSignal 2.8s linear infinite}
+@keyframes rfLauncherSignal{from{transform:translateX(-110%)}to{transform:translateX(480%)}}
+.rf-launch-instance{display:grid;justify-items:center;gap:8px;text-align:center}
+.rf-instance-symbol{position:relative;width:105px;height:105px;display:grid;place-items:center;background:linear-gradient(145deg,#1c3a50,#132434);border:1px dashed #7adbe8;border-radius:17px;font:800 30px system-ui;color:#9ce8f4;box-shadow:0 12px 24px #0005}
+.rf-instance-dot{position:absolute;top:8px;right:10px;color:#8ce6b8;font-size:13px}
+.rf-launch-instance strong{font-size:17px;color:#eef8ff}.rf-launch-instance small{font-size:10px;letter-spacing:1.1px;color:#a7c5d6}
+.rf-launch-ready{font-size:11px;border-radius:99px;background:#16352b;color:#82deb1;padding:5px 10px}
+.rf-launch-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,570px);margin:0 auto}
+.command .rf-launch-actions .rf-launch-tile{display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left;border-radius:13px;background:#132638;border:1px solid #355366;box-shadow:0 6px 18px #0003}
+.command .rf-launch-actions .rf-launch-tile:hover{border-color:#83ddeb;background:#1c3749}
+.rf-tile-icon{display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:10px;background:#214257;color:#99ebf6;font-size:21px}
+.rf-launch-tile strong,.rf-launch-tile small{display:block}.rf-launch-tile small{font-size:11px;color:#9fbaca;margin-top:4px}.rf-tile-arrow{margin-left:auto;color:#75dcea}
+.rf-launch-footer{text-align:center;font-size:11px;color:#9cb7c8;margin:auto auto 5px;padding-top:10px}
+.command nav button[data-view=home]::before{content:'⚿'}
+@media(max-width:650px){.rf-launch-grid{display:block}.rf-launch-connector,.rf-launch-instance{display:none}.rf-launch-actions{grid-template-columns:1fr}.rf-launch-status{font-size:10px}.rf-launch{gap:18px}}
+@media(prefers-reduced-motion:reduce){.rf-launch-connector span{animation:none}}
