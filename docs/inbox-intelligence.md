@@ -1,5 +1,7 @@
 # Inbox intelligence — milestone 1 (RelayForge)
  
+Historical baseline. See [current mail operations](mail-operations.md) for subsequent changes.
+
 ```mermaid
 flowchart LR
   I[Supplied ordered conversation] --> V[Bounded validation]

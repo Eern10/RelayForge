@@ -1,5 +1,7 @@
 # RelayForge 1.3.0 · Command Centre
 
+[Inbox Intelligence operator guide, architecture, pilot setup and test results](docs/mail-operations.md)
+
 [Open the local Command Centre](http://127.0.0.1:4173/) · [Monitor](http://127.0.0.1:4173/#monitor) · [OAuth and review](LIVE.md) · [Operations](OPERATIONS.md)
 
 The local Command Centre is the product. It retains Mission control, Workflow studio, execution history, the eleven-portrait roster, Mail operations, MCP registry, Intelligence lab, Improvement lab, Live monitor and Architecture. The original 1.0 release notes and earlier deployment reports describe previous builds.

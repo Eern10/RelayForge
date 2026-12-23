@@ -314,6 +314,15 @@ export async function analyze(thread, useModel, infer = inferMail) {
       spans: spans(thread),
     });
 }
+export const response = z.object({
+  target: z.string().min(1),
+  subject: z.string(),
+  text: z.string().min(1),
+  threadId: z.string().min(1),
+  inReplyTo: z.string(),
+  attachments: z.tuple([]),
+}).strict();
+
 export function draft(record) {
   const { thread, decision: r, cites } = record,
     m = thread.messages.at(-1);
@@ -332,12 +341,12 @@ export function draft(record) {
   const body = [lead, context, topic, cites[0].pageContent]
     .filter(Boolean)
     .join("\n\n");
-  return {
+  return response.parse({
     target: m.from,
     subject: m.subject,
     text: body,
     threadId: thread.id,
     inReplyTo: record.ref,
     attachments: [],
-  };
+  });
 }
