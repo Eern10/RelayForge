@@ -1,3 +1,4 @@
+import {compareGraphs,release,settings} from './release.mjs';
 import {cancel,retention,readiness,operationalLog} from './operations.mjs';
 import {install,governance,permitted,audit} from './governance.mjs';
 import { beginOAuth, connectionStatus } from './oauth.mjs';
@@ -29,6 +30,7 @@ import {
 } from '../public/core.mjs';
 import { DEFAULT_DAG, validateDag, createDagRun, stepDag, decideDag } from '../public/dag.mjs';
 process.umask(0o077);
+const stage=settings(process.env);
 const allows = accessPolicy(process.env);
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
 const { db, tx, writable = async () => true, lead, clock, owns, instance, mode, health } = await database();
@@ -272,7 +274,7 @@ const server = createServer(async (req, res) => {
       const services=await connectionStatus(store);
       return json(res,200,{version:JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version,
         mode,workers:m.workers.length,alerts:m.alerts,storage:m.database.readonly==='off'?'writable':'read-only',
-        providers:services.map(({provider,status})=>({provider,status})),environment:process.env.NODE_ENV||'development'});
+        providers:services.map(({provider,status})=>({provider,status})),environment:stage});
     }
     if(req.method==='POST' && path==='/api/connections/manage'){
       if(!localAuth || req.headers.origin !== 'http://'+req.headers.host)return json(res,403,{error:'Local operator required'});
@@ -355,6 +357,15 @@ const server = createServer(async (req, res) => {
         runs: await listDag(),
       });
     }
+    const diff = path.match(/^\/api\/dag\/diff\/(\d+)$/);
+    if(req.method==='GET'&&diff){
+      const from=await versions.read(Number(diff[1])),to=await versions.read();
+      return json(res,200,{from:from.id,to:to.id,changes:compareGraphs(from.graph,to.graph)});
+    }
+    if(req.method==='POST' && path==='/api/admin/release'){
+      const input=await body(req);
+      return json(res,200,await tx(()=>release({db,versions,get,put},input,actor.name)));
+    }
     const revision = path.match(/^\/api\/dag\/versions\/(\d+)$/);
     if (req.method === 'GET' && revision) return json(res, 200, await versions.read(Number(revision[1])));
     if (req.method === 'POST' && path === '/api/dag/graph') {
@@ -373,6 +384,9 @@ const server = createServer(async (req, res) => {
       if (typeof enabled !== 'boolean') throw Error('Choose publish or disable.');
       await tx(async () => {
         await versions.check(base);
+        if(enabled)validateDag((await versions.read(base)).graph);
+        const previous=await get('published',null);
+        if(previous)await record('workflow.publish',String(previous));
         await put('published', enabled ? base : null);
         await record(enabled?'workflow.publish':'workflow.unpublish',String(base));
       });

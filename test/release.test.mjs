@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {database} from '../src/database.mjs';
+import {install} from '../src/governance.mjs';
+import {settings,compareGraphs,release} from '../src/release.mjs';
+import {DEFAULT_DAG} from '../public/dag.mjs';
+import {workflowStore} from '../src/versions.mjs';
+import {vault} from '../src/providers.mjs';
+import {copyDatabase} from '../src/backup.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+
+test('guarded promotion, stale publication, rollback, diff and draft restore',async t=>{
+ const d=await database({RELAY_DB:':memory:'});t.after(()=>d.db.close());await install(d);
+ const versions=await workflowStore(d.db,DEFAULT_DAG);
+ let published=null;
+ const ctx={db:d.db,versions,get:async()=>published,put:async(k,v)=>{published=v}};
+ const change=(action,base,target,expected=published)=>d.tx(()=>release(ctx,{action,base,target,published:expected,confirm:true},'owner'));
+ await change('promote',1,1);
+ const graph=structuredClone(DEFAULT_DAG);graph.nodes[0].label='sensitive example';
+ await versions.save(graph,1);
+ const diff=compareGraphs(DEFAULT_DAG,graph);
+ assert.deepEqual(diff[0].fields,['label']);assert.doesNotMatch(JSON.stringify(diff),/sensitive/);
+ await assert.rejects(change('promote',1,1),/changed/);
+ await assert.rejects(change('promote',2,2,null),/changed/);
+ await change('promote',2,2);await change('rollback',2,1);
+ assert.equal(published,1);
+ const result=await change('restore-draft',2,1);
+ assert.equal(result.draft,3);
+ assert.deepEqual((await versions.read(2)).graph,graph);
+});
+test('online copy and isolated restore preserve credentials and permissions without copying sessions',async t=>{
+ const folder=mkdtempSync(join(tmpdir(),'rf-restore-'));t.after(()=>rmSync(folder,{recursive:true,force:true}));
+ const path=join(folder,'input'),snapshot=join(folder,'snapshot'),restore=join(folder,'restored');
+ const env={RELAY_DB:path,RELAY_VAULT_KEY:'ef'.repeat(32)};
+ const d=await database(env);t.after(()=>d.db.close());await install(d);
+ await workflowStore(d.db,DEFAULT_DAG);
+ d.db.exec("CREATE TABLE runs(state TEXT);CREATE TABLE dag_runs(state TEXT);CREATE TABLE prefs(key TEXT);INSERT INTO rf_sessions VALUES('temporary','code','owner',1)");
+ const store=await vault(d.db,env);
+ await store.connect('gmail',{access:'private-token'});
+ await copyDatabase(path,snapshot,env);
+ assert.equal(readFileSync(snapshot).includes('private-token'),false);
+ await assert.rejects(copyDatabase(path,snapshot,env),/EEXIST/);
+ await assert.rejects(copyDatabase(snapshot,restore,{},true),/Credential integrity/);
+ const report=await copyDatabase(snapshot,restore,env,true);
+ assert.equal(report.grants,1);assert.equal(report.revisions,1);
+ const restored=new DatabaseSync(restore);
+ assert.equal(restored.prepare('SELECT count(*) n FROM rf_sessions').get().n,0);
+ assert.equal(restored.prepare('SELECT role FROM rf_members').get().role,'owner');
+ restored.close();
+ await assert.rejects(database({RELAY_DB:restore}),/quarantined/);
+});
+test('invalid environments and limits fail closed',()=>{
+ for(const env of [{RELAY_STAGE:'live'},{NODE_ENV:'production',RELAY_STAGE:'test'},{RELAY_STAGE:'staging'},{RELAY_WORKERS:'17'},{PORT:'abc'}])assert.throws(()=>settings(env));
+ assert.equal(settings({RELAY_STAGE:'staging',RELAY_WORKSPACE:'demo',RELAY_DB:'qa.staging.sqlite'}),'staging');
+});

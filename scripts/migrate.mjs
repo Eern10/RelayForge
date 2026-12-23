@@ -16,6 +16,15 @@ try {
     dag_runs: 'id TEXT PRIMARY KEY,state TEXT NOT NULL,created BIGINT NOT NULL',
     oauth: 'provider TEXT PRIMARY KEY,binding TEXT,secret TEXT',
   };
+  if(source.prepare("SELECT name FROM sqlite_master WHERE name='rf_space'").get()){
+    if(source.prepare("SELECT version FROM rf_space WHERE slot=1").get()?.version!==1)throw Error('Unsupported source schema');
+    Object.assign(tables,{
+      rf_space:'slot INTEGER PRIMARY KEY,workspace TEXT NOT NULL,version INTEGER NOT NULL',
+      rf_members:'name TEXT PRIMARY KEY,role TEXT NOT NULL',
+      rf_audit:'event TEXT PRIMARY KEY,at BIGINT NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,subject TEXT NOT NULL',
+      rf_effects:'item TEXT PRIMARY KEY,run TEXT NOT NULL,node TEXT NOT NULL,status TEXT NOT NULL,updated BIGINT NOT NULL'
+    });
+  }
   const counts = await tx(async () => {
     const result = {};
     for (const [table, columns] of Object.entries(tables)) {
@@ -26,7 +35,7 @@ try {
       for (const row of source.prepare('SELECT ' + names.join(',') + ' FROM ' + table).iterate()) {
         if (table === 'dag_runs') {
           const r = JSON.parse(row.state);
-          if (!['succeeded', 'failed', 'waiting_review', 'waiting_approval', 'uncertain'].includes(r.status))
+          if (!['succeeded', 'failed', 'waiting_review', 'waiting_approval', 'uncertain', 'cancelled'].includes(r.status))
             throw Error('Drain active jobs and reconcile authorized writes before migration');
         }
         if (table === 'prefs' && ['schedule', 'published'].includes(row.key)) row.value = 'null';

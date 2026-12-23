@@ -38,6 +38,9 @@ export async function database(env = process.env) {
     const db = new DatabaseSync(
       env.RELAY_DB || new URL('../data/relayforge.sqlite', import.meta.url).pathname,
     );
+    if(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='rf_quarantine'").get()){
+      db.close();throw Error('Restored database is quarantined. Verify offline before cutover.');
+    }
     db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000');
     let tail = Promise.resolve();
     function tx(fn) {
