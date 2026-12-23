@@ -169,3 +169,10 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command .command-management .dag-toolbar{margin:8px 0;padding:10px}
 .command .dag-strip{background:#122a37;border-bottom:1px solid #304c5a}
 @media(max-width:760px){.command .dag-viewport{min-height:270px}.command .command-management{padding:10px}}
+.command .oauth-panel{margin:16px 0}
+.command .oauth-panel h2{margin:0 auto 0 0}
+.command .oauth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px;margin:15px 0}
+.command .oauth-card{display:flex;flex-direction:column;align-items:start;gap:9px;min-width:0;background:#102632;border:1px solid #345562;border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.command .oauth-card p{margin:0}.command .oauth-card code,.command .oauth-card a{color:#82e6d8}
+.command .oauth-card small{color:#f2ca84}.command .oauth-card a{margin-top:auto;padding:6px 0}
+.command .oauth-card button{width:100%}.command .oauth-card button:disabled{opacity:.65}

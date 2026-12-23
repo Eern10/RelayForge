@@ -14,6 +14,8 @@ Payloads are fixed in the saved graph. Agent text and webhook inputs cannot sile
 
 ## Connect accounts
 
+For the 1.2 guided setup and the optional Slack localhost user flow see [OAUTH.md](OAUTH.md). The Slack procedure below describes the HTTPS bot option.
+
 Edit the local .env in VS Code. Keep real secrets out of .env.example, prompts, workflow fields and chat. Restart the coordinator after changing environment settings. Run connection commands from the same project with the same database and secret configuration. Open the printed authorization link yourself. Each link expires after five minutes. Run only one connection command at a time.
 
 **Google** • Enable the Gmail and Sheets APIs in Google Cloud, configure the consent screen and create a web application OAuth client. Register exactly http://127.0.0.1:4175/oauth/callback and set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Use a test user if the consent screen is in testing. Connect each grant separately.

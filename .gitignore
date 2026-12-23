@@ -12,3 +12,7 @@ node_modules/
 /community/
 .env.*
 !.env.example
+
+# Downloaded OAuth client credentials
+client_secret*.json
+credentials.json

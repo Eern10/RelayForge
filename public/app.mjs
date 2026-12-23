@@ -1,3 +1,4 @@
+import {mountConnections} from '/connections.mjs';
 import {mountMonitor} from '/monitor.mjs';
 import {mountDag} from '/dag-ui.mjs';
 import {TYPES,EVIDENCE} from '/core.mjs';
@@ -148,7 +149,7 @@ const title=(t,s)=>{add(content,'h1',t,'title');add(content,'p',s,'subtitle')};c
 const button=(p,label,fn,cls)=>{const b=add(p,'button',label,cls);b.type='button';b.onclick=async()=>{try{$('error').textContent='';await fn()}catch(e){$('error').textContent=e.message||String(e)}};return b};
 const select=(p,entries)=>{const s=add(p,'select');for(const [v,label]of entries){let o=add(s,'option',label);o.value=v}return s};
 async function api(path,method='GET',value){const r=await fetch(path,{method,...(method==='POST'?{headers:{'Content-Type':'application/json'},body:JSON.stringify(value??{})}:{})});const v=await r.json();if(!r.ok)throw Error(v.error||'Request failed');return v}
-async function refresh(renderNow=true){state=await api('/api/state');$('health').textContent='RelayForge 1.1 · '+state.policy;if(!dirty)draft=structuredClone(state.graph);if(renderNow)render()}
+async function refresh(renderNow=true){state=await api('/api/state');$('health').textContent='RelayForge 1.2 · '+state.policy;if(!dirty)draft=structuredClone(state.graph);if(renderNow)render()}
 function stats(parent,arr){const g=add(parent,'div',undefined,'statgrid');for(const [k,v]of arr){const d=add(g,'div',undefined,'metric');add(d,'label',k);add(d,'strong',String(v));}}
 function table(parent,heads,rows){const w=add(parent,'div',undefined,'table-wrap'),t=add(w,'table'),h=add(add(t,'thead'),'tr');heads.forEach(x=>add(h,'th',x));const b=add(t,'tbody');for(const row of rows){const r=add(b,'tr');row.forEach(c=>add(r,'td',String(c)))}}
 function inspect(parent,r){if(!r){add(parent,'p','Choose a run to view its evidence and checkpoints.');return}add(parent,'strong',r.status.replace('_',' '),r.status);add(parent,'p',r.effects.length+' simulated effects recorded; policy '+r.policy);for(const v of r.events){const row=add(parent,'div',undefined,'row'),a=add(row,'div');add(a,'strong',v.agent);add(a,'div',v.kind+' · '+(v.attempt??'operator'),'code '+v.kind);const b=add(row,'div');add(b,'strong',v.message);if(v.source)add(b,'p','Evidence: '+v.source,'muted');if(v.packet||v.response||v.idempotencyKey)add(b,'pre',JSON.stringify(v.packet||v.response||{idempotencyKey:v.idempotencyKey},null,2));}if(r.status==='failed'&&r.scenario==='configuration'&&!r.repaired)button(parent,'Approve simulated repair',async()=>{await api('/api/run/'+r.id+'/repair','POST',{});await refresh()},'primary');}
@@ -235,6 +236,7 @@ async function mailOps(){
  const flow=add(hero,'div',undefined,'mail-live-flow');
  for(const [k,v,d] of [['01 / INPUT','Trigger','Existing manual/webhook event'],['02 / MODEL','Agent / summary','Configure supported processing nodes'],['03 / REVIEW','Human approval','Exact proposed write must be reviewed'],['04 / DELIVERY','Send Gmail','Connector required · explicit approval']]){const card=add(flow,'div',undefined,'mail-live-step');add(card,'span',k,'eyebrow');add(card,'strong',v);add(card,'small',d);}
  const toolbar=add(hero,'div',undefined,'controls');button(toolbar,'Open workflow builder',()=>{view='builder';window.history.replaceState(null,'',location.pathname);return render()},'primary');
+ mountConnections(content);
  const status=panel(content,'Mail connector status','Loading actual connection details…');const endpoint=await api('/api/dag');if(!status.isConnected)return;status.replaceChildren();add(status,'h2','Mail connector status');
  const connected=(endpoint.connections||[]).includes('gmail');stats(status,[['Gmail connection',connected?'Linked':'Not linked'],['Gmail nodes',endpoint.graph.nodes.filter(n=>n.type==='gmail').length],['Published workflow',endpoint.published?'v'+endpoint.published:'Not published'],['Workflow version','v'+endpoint.version]]);
  add(status,'p',connected?'The account has a stored provider connection. Each live delivery still requires explicit human review.':'Gmail is not linked. Configure the OAuth client using the setup guide, then connect through the existing builder setup. Nothing will be sent here.');

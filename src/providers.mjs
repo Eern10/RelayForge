@@ -9,10 +9,15 @@ export function config(type, env = process.env) {
   if (!Object.hasOwn(providers, type)) throw Error('Choose gmail, sheets or slack');
   const slack = type === 'slack',
     prefix = slack ? 'SLACK' : 'GOOGLE';
+  const desktop = slack && env.SLACK_OAUTH_MODE === 'desktop';
+  if (slack && !['desktop','bot'].includes(env.SLACK_OAUTH_MODE || 'bot')) throw Error('Invalid Slack OAuth mode');
   const client_id = env[prefix + '_CLIENT_ID'],
-    client_secret = env[prefix + '_CLIENT_SECRET'];
-  const redirect_uri = env[prefix + '_REDIRECT_URI'] || 'http://127.0.0.1:4175/oauth/callback';
-  if (!client_id || !client_secret)
+    client_secret = desktop ? undefined : env[prefix + '_CLIENT_SECRET'];
+  const localSlack = 'http://localhost:4175/oauth/callback';
+  const redirect_uri = env[prefix + '_REDIRECT_URI'] || (desktop ? localSlack : 'http://127.0.0.1:4175/oauth/callback');
+  if (desktop && redirect_uri !== localSlack) throw Error('Desktop Slack requires the exact localhost callback');
+  if (desktop && !client_id) throw Error('Set SLACK_CLIENT_ID');
+  if (!client_id || (!desktop && !client_secret))
     throw Error('Set ' + prefix + '_CLIENT_ID and ' + prefix + '_CLIENT_SECRET');
   const u = new URL(redirect_uri);
   if (
@@ -21,11 +26,12 @@ export function config(type, env = process.env) {
     u.hash ||
     u.username ||
     u.password ||
-    (u.protocol !== 'https:' && (slack || redirect_uri !== 'http://127.0.0.1:4175/oauth/callback'))
+    (!desktop && u.protocol !== 'https:' && (slack || redirect_uri !== 'http://127.0.0.1:4175/oauth/callback'))
   )
     throw Error('Use an HTTPS /oauth/callback URL or the default Google loopback URL');
   return {
     client_id,
+    desktop,
     client_secret,
     redirect_uri,
     scope: providers[type].scope,
@@ -41,15 +47,18 @@ export async function exchange(cfg, grant, request = fetch) {
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(15000),
-    body: new URLSearchParams({ client_id, client_secret, ...grant }),
+    body: new URLSearchParams({ ...grant, client_id, ...(cfg.desktop ? {} : {client_secret}) }),
   });
   if (!res.ok) throw Error('OAuth exchange rejected');
-  const data = await res.json();
-  if (data.ok === false || typeof data.access_token !== 'string' || !data.access_token.trim() ||
+  const response = await res.json();
+  if (response.ok === false) throw Error('OAuth grant rejected');
+  const data = cfg.desktop && grant.grant_type === 'authorization_code' ? response.authed_user : response;
+  if (!data || (cfg.desktop && data.token_type && data.token_type !== 'user') || typeof data.access_token !== 'string' || !data.access_token.trim() ||
       (data.expires_in !== undefined && (!Number.isSafeInteger(Number(data.expires_in)) || Number(data.expires_in)<=0)))
     throw Error('OAuth grant rejected');
   if (grant.grant_type === 'authorization_code' && !data.scope) throw Error('Required scope missing');
-  if (data.scope && !data.scope.split(/[ ,]+/).includes(cfg.scope)) throw Error('Required scope missing');
+  if (data.scope && (typeof data.scope !== 'string' || !data.scope.split(/[ ,]+/).includes(cfg.scope)))
+    throw Error('Required scope missing');
   return {
     access: data.access_token,
     refresh: data.refresh_token ?? grant.refresh_token,

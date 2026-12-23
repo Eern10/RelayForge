@@ -1,3 +1,4 @@
+import {mountConnections} from '/connections.mjs';
 import { teamWorkflow } from '/team.mjs';
 import { writes, DAG_TYPES, WATCH_DAG, DEFAULT_DAG, validateDag, previewNode, AGENT_ROUTES, agentRoute } from '/dag.mjs';
 const aliases = {
@@ -545,7 +546,7 @@ export async function mountDag(content) {
     }
   }
   el(root, 'h1', 'Mission control', 'title');
-  el(root, 'p', 'v1.1 · Read APIs, analyze data and review every live write before delivery.', 'subtitle');
+  el(root, 'p', 'v1.2 · Read APIs, analyze data and review every live write before delivery.', 'subtitle');
   const versions = el(root, 'div', undefined, 'dag-toolbar');
   const runtime = el(root, 'div', undefined, 'dag-toolbar');
   const health = el(runtime, 'strong');
@@ -611,10 +612,11 @@ export async function mountDag(content) {
     summary.textContent = 'OAuth connections · ' + (model.connections.join(', ') || 'No accounts linked');
   }
   connectionStatus();
+  integrations.addEventListener('toggle',()=>{if(integrations.open) mountConnections(integrations);},{once:true});
   el(
     integrations,
     'p',
-    'Configure your OAuth clients in .env using the setup guide, then run the matching command in the VS Code terminal. Each provider has one connection.',
+    'Connect below or use the VS Code terminal commands. Each service has one connection.',
   );
   for (const type of writes) el(integrations, 'pre', 'npm run connect -- ' + type, 'node-preview');
   el(

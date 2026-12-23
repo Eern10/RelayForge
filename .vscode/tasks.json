@@ -68,6 +68,24 @@
       "type": "npm",
       "script": "test:browser",
       "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Set up OAuth",
+      "type": "npm",
+      "script": "oauth:setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Check OAuth status",
+      "type": "npm",
+      "script": "oauth:status",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Isolated OAuth regression",
+      "type": "npm",
+      "script": "test:oauth",
+      "problemMatcher": []
     }
   ]
 }

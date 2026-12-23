@@ -52,6 +52,15 @@ try {
   for(const v of views){
     await view(v);
     await p.waitForFunction(()=>document.querySelector('article').innerText.length>30);
+    if(v==='mail'){
+      await p.locator('.oauth-card').first().waitFor();
+      assert.equal(await p.locator('.oauth-card:visible').count(),3);
+      const cards=await p.locator('.oauth-card strong').allTextContents();
+      assert.deepEqual(cards.sort(),['Gmail','Google Sheets','Slack']);
+      await button('Refresh status').click();
+      await p.locator('.oauth-card').last().waitFor();
+      if(!readonly)assert.equal(await p.locator('.oauth-card button:disabled').count(),3);
+    }
     if(v!=='agents') continue;
     await p.locator('#handoff-full').waitFor();
     assert.equal(await p.locator('.character-portrait svg:visible').count(),11);
@@ -63,8 +72,13 @@ try {
       assert.match(await p.locator('article').innerText(),/reserve worker/);
     }
   }
+  await view('builder');
+  await p.locator('.command-management > summary').click();
+  await p.getByText(/^OAuth connections ·/).click();
+  await p.locator('.oauth-card').last().waitFor();
+  assert.equal(await p.locator('.oauth-card:visible').count(),3);
   assert.deepEqual(errors,[]);
-  console.log('10 views, 11 visible portraits and 5 standby slots verified.',readonly?'Read-only check.':'Test-provider pipeline, five failovers, approval and animation verified.');
+  console.log('Both OAuth panels, 10 views, 11 visible portraits and 5 standby slots verified.',readonly?'Read-only check.':'Test-provider pipeline, five failovers, approval and animation verified.');
 }finally{
   await browser?.close();
   if(server?.exitCode===null){ server.kill(); await once(server,'exit'); }

@@ -1,3 +1,4 @@
+import { beginOAuth, connectionStatus } from './oauth.mjs';
 import { initialPolicyState, activeRevision, proposeRevision, promoteRevision, rollbackRevision } from './improvement.mjs';
 import { monitor, prometheus, canary } from './monitor.mjs';
 import { accessPolicy } from './access.mjs';
@@ -122,6 +123,7 @@ const files = {
   '/monitor.mjs': ['monitor.mjs', 'text/javascript; charset=utf-8'],
   '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
   '/core.mjs': ['core.mjs', 'text/javascript; charset=utf-8'],
+  '/connections.mjs': ['connections.mjs','text/javascript; charset=utf-8'],
   '/team.mjs': ['team.mjs', 'text/javascript; charset=utf-8'],
   '/dag.mjs': ['dag.mjs', 'text/javascript; charset=utf-8'],
   '/dag-ui.mjs': ['dag-ui.mjs', 'text/javascript; charset=utf-8'],
@@ -157,6 +159,8 @@ if (
     !process.env.RELAY_ADMIN_PASSWORD)
 )
   throw Error('Use a protected HTTPS origin');
+let pendingAuth;
+const localAuth = !publicOrigin && mode === 'sqlite' && process.env.RELAY_ISOLATED_TEST !== '1';
 const server = createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && req.url === '/livez') return json(res, 200, { live: true });
@@ -208,6 +212,26 @@ const server = createServer(async (req, res) => {
     if (!allows(path, req.headers.authorization)) {
       if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
       return json(res, 401, { error: 'Authentication required' });
+    }
+    if (req.method === 'GET' && path === '/api/connections') {
+      return json(res,200,{localAuth,services:await connectionStatus(store),pending:pendingAuth?.provider});
+    }
+    if (req.method === 'POST' && path === '/api/connections/start') {
+      if (!localAuth || stopping || req.headers.origin !== 'http://' + req.headers.host)
+        return json(res,403,{error:'Start from the local Command Centre.'});
+      const {provider}=await body(req);
+      if (!Object.hasOwn(providers,provider)) throw Error('Unknown connection');
+      if (pendingAuth) return json(res,409,{error:'Finish the current connection or wait five minutes.'});
+      pendingAuth={provider};
+      try {
+        const auth=await beginOAuth(provider,store);
+        pendingAuth.close=auth.close;
+        auth.done.then(()=>{pendingAuth=undefined});
+        return json(res,200,{url:auth.url});
+      } catch {
+        pendingAuth=undefined;
+        throw Error('Check the OAuth settings and ensure port 4175 is free.');
+      }
     }
     if (req.method === 'GET' && path === '/api/monitor') return json(res, 200, await snapshot());
     if (req.method === 'POST' && path === '/api/canary') {
@@ -481,6 +505,7 @@ pool.listen(Number(process.env.RELAY_POOL_PORT ?? (process.env.PORT === '0' ? 0 
 async function shutdown() {
   if (stopping) return;
   stopping = true;
+  pendingAuth?.close?.();
   clearInterval(timer);
   clearInterval(deliveryTimer);
   for (const child of workers) child.kill();

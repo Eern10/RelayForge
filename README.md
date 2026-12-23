@@ -1,8 +1,14 @@
-# RelayForge 1.1 · Command Centre
+# RelayForge 1.2 · Command Centre
 
 [Open the local Command Centre](http://127.0.0.1:4173/) · [Monitor](http://127.0.0.1:4173/#monitor) · [OAuth and review](LIVE.md) · [Operations](OPERATIONS.md)
 
 The local Command Centre is the product. It retains Mission control, Workflow studio, execution history, the eleven-portrait roster, Mail operations, MCP registry, Intelligence lab, Improvement lab, Live monitor and Architecture. The original 1.0 release notes and earlier deployment reports describe previous builds.
+
+## New in 1.2
+
+[Create the Google and Slack OAuth apps and connect them locally](OAUTH.md). The original Mail operations view and Mission control both show per-provider setup, grant status and consent controls. VS Code tasks include Set up OAuth, Check OAuth status and Isolated OAuth regression. The setup helper imports only the expected settings into a private .env. No client secrets are collected in the editor. The terminal review gate remains mandatory.
+
+The 1.2 baseline was 54 tests. All 58 tests now pass, including a worker-backed sequence with three mocked provider receipts, state and PKCE validation, cancellation, expiry and safe settings import. No live accounts were connected and no live test writes were authorized. The workload, Apple and Linux results below are historical 1.1 evidence.
 
 ## Run and explore
 
@@ -26,7 +32,7 @@ The browser uses native JavaScript modules, CSS, SVG and the Web Animations API.
 
 ## OAuth and operator boundaries
 
-See [LIVE.md](LIVE.md) for client registration and callback details. Use a unique 32-byte hex RELAY_VAULT_KEY in the private environment. OAuth grants are encrypted with AES-GCM. Google uses state and PKCE. Slack requires an approved HTTPS callback. Initial exchanges must return the requested scope. Each provider has one local connection. No real provider account was linked during verification.
+See [LIVE.md](LIVE.md) for client registration and callback details. Use a unique 32-byte hex RELAY_VAULT_KEY in the private environment. OAuth grants are encrypted with AES-GCM. Google uses state and PKCE. Slack desktop PKCE uses a localhost callback and user scope. The bot option requires an approved HTTPS callback. Initial exchanges must return the requested scope. Each provider has one local connection. No real provider account was linked during verification.
 
 | Action | Scope | After explicit account authorization |
 |---|---|---|
@@ -36,7 +42,7 @@ See [LIVE.md](LIVE.md) for client registration and callback details. Use a uniqu
 
 Google scopes use the https://www.googleapis.com/auth/ prefix. The spreadsheets scope covers accessible spreadsheets. Restrict the connected account accordingly. Approval of a simulated result cannot authorize a real write. Use a coordinated worker upgrade because completion requests now require worker identity and lease.
 
-## Verification on this Mac
+## Historical 1.1 verification on this Mac
 
 | Check | Observed result |
 |---|---|

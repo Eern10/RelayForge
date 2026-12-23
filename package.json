@@ -1,6 +1,6 @@
 {
   "name": "relayforge",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -27,7 +27,10 @@
     "hosts:plan": "node scripts/host-plan.mjs",
     "public:check": "node scripts/public-smoke.mjs",
     "test:centre": "node scripts/isolated-centre.mjs",
-    "test:browser": "node scripts/browser-check.mjs"
+    "test:browser": "node scripts/browser-check.mjs",
+    "oauth:status": "node --env-file-if-exists=.env src/connect.mjs status",
+    "oauth:setup": "node scripts/oauth-setup.mjs",
+    "test:oauth": "node --test test/oauth-flow.test.mjs test/writes.test.mjs"
   },
   "dependencies": {
     "pg": "8.23.1"
