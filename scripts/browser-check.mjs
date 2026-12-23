@@ -191,6 +191,18 @@ try {
     }
     await p.waitForFunction(()=>document.querySelector('article').innerText.length>30);
     if(v==='mail'){
+      await p.getByRole('heading',{name:'Inbox intelligence · first milestone'}).waitFor();
+      if(!readonly){
+        await button('Analyze supplied thread').click();
+        await p.getByText('90/100',{exact:true}).waitFor();
+        await p.getByText('Local triage queue',{exact:true}).waitFor();
+        await button('Analyze supplied thread').click();
+        await p.getByText(/Duplicate event: existing decision reused/).waitFor();
+        await button('Run 100 synthetic cases').click();
+        await p.getByText('Synthetic cases',{exact:true}).waitFor();
+        assert.equal(await p.locator('table').filter({hasText:'fixture-new-'}).locator('tbody tr').count(),100);
+      }
+
       await p.locator('.oauth-card').first().waitFor();
       assert.equal(await p.locator('.oauth-card:visible').count(),3);
       const cards=await p.locator('.oauth-card strong').allTextContents();

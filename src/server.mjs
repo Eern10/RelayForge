@@ -1,3 +1,5 @@
+import {initInbox,ingestThread,inboxResults} from './inbox-triage.mjs';
+import {fixtures as inboxFixtures} from './inbox-fixtures.mjs';
 import {changeAgent,publishAgent,chatAgent,publishedReleases,verifyAgentPins,evaluateCandidate,promoteEvaluated} from './agent-library.mjs';
 import {summarize} from './analytics.mjs';
 import {adapters} from './models.mjs';
@@ -54,6 +56,7 @@ await tx(() =>
     'CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, state TEXT NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dag_runs(id TEXT PRIMARY KEY, state TEXT NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS prefs(key TEXT PRIMARY KEY, value TEXT NOT NULL);',
   ),
 );
+await tx(()=>initInbox(db));
 const get = async (key, fallback) => {
   const x = await db.prepare('SELECT value FROM prefs WHERE key=?').get(key);
   return x ? JSON.parse(x.value) : fallback;
@@ -367,6 +370,25 @@ const server = createServer(httpOptions, async (req, res) => {
     if(req.method==='GET'&&path==='/api/mail-attachments'){
       if(actor.role!=='owner'||!localAuth&&!disposable)return json(res,403,{error:'Local Owner only'});
       return json(res,200,{attachments:disposable?[]:listAttachments()});
+    }
+    if(path.startsWith('/api/inbox-triage')){
+      if(actor.role!=='owner'||(!localAuth&&!disposable))return json(res,403,{error:'Local Owner only'});
+      if(req.method==='GET'&&path==='/api/inbox-triage')return json(res,200,{results:await inboxResults(db),liveInbox:false});
+      if(req.method==='POST'&&path==='/api/inbox-triage/analyze'){
+        if(!limitRequest(req,res,agentChatLimit))return;
+        const input=await body(req);
+        if(agentChatBusy)return json(res,429,{error:'Another local model test is running'});
+        agentChatBusy=true;
+        try{return json(res,200,await ingestThread({db,tx},input.thread,{useModel:input.useModel===true},actor.name));}
+        finally{agentChatBusy=false;}
+      }
+      if(req.method==='POST'&&path==='/api/inbox-triage/benchmark'){
+        if(!limitRequest(req,res,agentChatLimit))return;
+        const {baseline}=await import('./inbox-triage.mjs');
+        const results=inboxFixtures.map(({thread,expected})=>{const r=baseline(thread);return {id:r.messageId,category:r.category,department:r.department,priority:r.priority,status:r.status,passed:r.category===expected.category&&r.priority>=expected.minPriority&&(!expected.intent||r.intent===expected.intent)};});
+        return json(res,200,{total:results.length,passed:results.filter(r=>r.passed).length,results,synthetic:true});
+      }
+      return json(res,404,{error:'Unknown inbox triage route'});
     }
     if (req.method === 'GET' && path === '/api/connections') {
       return json(res,200,{localAuth,services:await connectionStatus(store),pending:pendingAuth?.provider});

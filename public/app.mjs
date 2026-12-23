@@ -234,9 +234,43 @@ async function agents(){
  const p=panel(content,'Actual agent message trace','Recorded typed packets from the local execution engine, not the animated design.');const messages=state.runs.flatMap(r=>r.events.filter(e=>e.packet).map(e=>e.packet)).slice(0,10);add(p,'pre',JSON.stringify(messages.length?messages:{message:'No agent handoffs recorded yet'},null,2));
  const live=panel(content,'Recorded primary / reserve routing','Actual agent job claims and completion events. A backup must use a different compatible worker.');const dag=await api('/api/dag');if(!live.isConnected)return;const traces=dag.runs.flatMap(r=>r.events.filter(e=>e.agent).map(e=>[r.id.slice(0,8),e.agent,e.worker||'—',e.kind,e.message])).slice(0,40);if(traces.length)table(live,['Run','Agent','Worker','Event','Details'],traces);else add(live,'p','No named agent jobs recorded yet. Select an AI Agent node in Mission Control and execute a saved workflow.');
 }
+async function mountInboxTriage(parent){
+ const p=panel(parent,'Inbox intelligence · first milestone','Analyze a supplied conversation. No Gmail inbox is read, no mail is sent, and no labels are changed. The existing Gmail send-only grant stays unchanged.');
+ const grid=add(p,'div',undefined,'mail-live-flow');
+ for(const [k,v,d] of [['01 / CONTEXT','Thread understanding','Latest message plus prior conversation'],['02 / CLASSIFY','Classification','Category, intent and sentiment'],['03 / EXTRACT','Entity extraction','Source-grounded names, emails, dates, amounts, references'],['04 / SCORE','Priority 0–100','Deadline, impact and frustration'],['05 / ROUTE','Department','Local queue or security quarantine']]){
+  const c=add(grid,'div',undefined,'mail-live-step');add(c,'span',k,'eyebrow');add(c,'strong',v);add(c,'small',d);
+ }
+ const form=add(p,'div',undefined,'controls');
+ const label=(name,value)=>{const l=add(form,'label',name);const i=add(l,'input');i.value=value;return i;};
+ const id=label('Message ID','manual-'+Date.now()),sender=label('Sender','customer@example.invalid'),subject=label('Subject','Payment issue');
+ const fields=add(p,'div',undefined,'grid');const h=add(fields,'label','Earlier conversation (optional)');const history=add(h,'textarea');history.rows=4;history.value='Earlier response: We are checking your payment issue.';
+ const l=add(fields,'label','Latest inbound email');const body=add(l,'textarea');body.rows=4;body.value='I contacted you three times. Nobody resolved my payment issue. I need this fixed today.';
+ const model=add(p,'label');const check=add(model,'input');check.type='checkbox';add(model,'span',' Use local Apple Intelligence with strict validated output (optional)');
+ const out=add(p,'div');const controls=add(p,'div',undefined,'controls');
+ button(controls,'Analyze supplied thread',async()=>{
+  out.replaceChildren();add(out,'p','Analyzing…');
+  const messages=[];if(history.value.trim())messages.push({id:id.value+'-history',at:1,direction:'outbound',from:'support@example.invalid',subject:'Prior conversation',body:history.value});
+  messages.push({id:id.value,at:2,direction:'inbound',from:sender.value,subject:subject.value,body:body.value});
+  const r=await api('/api/inbox-triage/analyze','POST',{thread:{id:'thread-'+id.value,messages},useModel:check.checked});
+  out.replaceChildren();if(r.conflict){add(out,'p','Conflicting message ID held; choose a new ID for genuinely new content.');return;}
+  const x=r.result;stats(out,[['Priority',x.priority+'/100'],['Department',x.department],['Category',x.category],['Status',x.status]]);
+  add(out,'p',(r.duplicate?'Duplicate event: existing decision reused. ':'')+x.source+' · '+x.intent+' · '+x.sentiment+' · '+x.historyCount+' earlier messages');
+  add(out,'pre',JSON.stringify({reasons:x.reasons,entities:x.entities,latestEntities:x.latestEntities,security:x.security,modelStatus:x.modelStatus},null,2));
+  await refreshQueue();
+ },'primary');
+ button(controls,'Run 100 synthetic cases',async()=>{
+  out.replaceChildren();add(out,'p','Running synthetic benchmark…');const r=await api('/api/inbox-triage/benchmark','POST',{});
+  out.replaceChildren();stats(out,[['Synthetic cases',r.total],['Passed',r.passed],['Failed',r.total-r.passed],['Live inbox','Not accessed']]);
+  table(out,['Case','Category','Route','Priority','Outcome'],r.results.map(x=>[x.id,x.category,x.department,x.priority,x.passed?'Pass':'Fail']));
+ });
+ const q=panel(parent,'Local triage queue','Only derived classifications are stored. Email bodies are not retained by this module.');
+ async function refreshQueue(){const r=await api('/api/inbox-triage');if(!q.isConnected)return;q.replaceChildren();add(q,'h2','Local triage queue');if(!r.results.length)add(q,'p','No supplied threads analyzed yet.');else table(q,['Message','Category','Department','Priority','Status'],r.results.map(x=>[x.messageId,x.category,x.department,x.priority,x.status]));}
+ await refreshQueue();
+}
 async function mailOps(){
  title('Mail operations','Configure and inspect approval-gated Gmail delivery through the actual workflow builder.');
- const hero=panel(content,'Correspondence command','Gmail delivery is a provider-backed write node. Incoming-mail capture and autonomous email summarization remain design goals; use the existing agent and data nodes to construct an approved workflow.');
+ if(principal.role==='owner')await mountInboxTriage(content);
+ const hero=panel(content,'Correspondence command','Gmail delivery is a verified provider-backed write node. Inbox triage above handles supplied threads; live Gmail reading and autonomous replies are not enabled.');
  const flow=add(hero,'div',undefined,'mail-live-flow');
  for(const [k,v,d] of [['01 / INPUT','Trigger','Existing manual/webhook event'],['02 / MODEL','Agent / summary','Configure supported processing nodes'],['03 / REVIEW','Human approval','Exact proposed write must be reviewed'],['04 / DELIVERY','Send Gmail','Connector required · explicit approval']]){const card=add(flow,'div',undefined,'mail-live-step');add(card,'span',k,'eyebrow');add(card,'strong',v);add(card,'small',d);}
  const toolbar=add(hero,'div',undefined,'controls');button(toolbar,'Open workflow builder',()=>{view='builder';window.history.replaceState(null,'',location.pathname);return render()},'primary');
