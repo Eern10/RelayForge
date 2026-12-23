@@ -1,5 +1,5 @@
 import {mountConnections} from '/connections.mjs';
-import { teamWorkflow } from '/team.mjs';
+import { teamWorkflow, planWorkflow } from '/team.mjs';
 import { writes, DAG_TYPES, WATCH_DAG, DEFAULT_DAG, validateDag, previewNode, AGENT_ROUTES, agentRoute } from '/dag.mjs';
 const aliases = {
   summary: 'Worker pool',
@@ -922,6 +922,37 @@ export async function mountDag(content) {
     'primary',
   );
   notice = el(top, 'span', undefined, 'muted');
+  const copilot=el(root,'details',undefined,'panel rf-copilot');
+  el(copilot,'summary','Workflow draft assistant · local rules');
+  el(copilot,'p','Describe a supported task. Preview a proposed graph; nothing is saved, published or run automatically. Do not enter secrets or private customer data.','muted');
+  const draftControls=el(copilot,'div',undefined,'controls');
+  const prompt=el(draftControls,'input');
+  prompt.placeholder='e.g. summarize support tickets for review';
+  prompt.maxLength=400;prompt.setAttribute('aria-label','Describe a workflow');
+  const preview=el(copilot,'div',undefined,'muted');
+  let planned;
+  const apply=control(draftControls,'Apply draft',()=>{
+    if(dirty)throw Error('Save or discard current edits first.');
+    if(!planned?.supported)throw Error('Generate a supported draft first.');
+    graph=structuredClone(planned.graph);selected=graph.nodes[0].id;
+    markDirty();paint();paintInspector();paintRuns();updateToolbar();
+    notice.textContent='Unsaved assistant draft · '+(planned.missing.length?'configure missing fields before saving':'review before saving and running');
+    planned=undefined;apply.disabled=true;prompt.value='';preview.textContent='Review the graph in Mission Control.';
+  },'primary');
+  apply.disabled=true;
+  prompt.addEventListener('input',()=>{planned=undefined;apply.disabled=true;preview.textContent=''});
+  control(draftControls,'Preview workflow',()=>{
+    planned=undefined;apply.disabled=true;preview.replaceChildren();
+    const hasTest=model.workers.some(w=>w.capabilities.includes('agent-test'));
+    planned=planWorkflow(prompt.value,hasTest?'deterministic-test':'apple');
+    if(!planned.supported){preview.textContent=planned.reason;return;}
+    el(preview,'strong',planned.title);
+    el(preview,'p',planned.graph.nodes.map(n=>n.label||DAG_TYPES[n.type].title).join(' → '));
+    el(preview,'p',planned.missing.length?'Required before saving: '+planned.missing.join('; '):'Draft graph validated against supported nodes.');
+    el(preview,'p',planned.method+' · '+planned.safe);
+    apply.disabled=false;
+  });
+
   const layout = el(root, 'div', undefined, 'dag-layout'),
     canvas = el(layout, 'section', undefined, 'dag-canvas');
   const strip = el(canvas, 'div', undefined, 'dag-strip');

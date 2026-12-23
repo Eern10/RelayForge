@@ -41,6 +41,19 @@ try {
   await p.waitForFunction(()=>!document.querySelector('.rf-launch-status').textContent.includes('Checking'));
   await capture('launcher');
   await p.locator('.rf-open-instance').click();
+  if(!readonly){
+    const before=await p.evaluate(async()=>{const x=await (await fetch('/api/dag')).json();return {graph:x.graph,version:x.version,runs:x.runs.length}});
+    await p.locator('.rf-copilot summary').click();
+    await p.getByLabel('Describe a workflow').fill('send an email and post to Slack');
+    await button('Preview workflow').click();
+    assert.match(await p.locator('.rf-copilot').innerText(),/Required before saving: gmail destination and content; slack destination and content/);
+    await button('Apply draft').click();
+    assert.equal(await button('▶ Run saved graph').isDisabled(),true);
+    assert.equal(await button('Save workflow').isEnabled(),true);
+    const after=await p.evaluate(async()=>{const x=await (await fetch('/api/dag')).json();return {graph:x.graph,version:x.version,runs:x.runs.length}});
+    assert.deepEqual(after,before);
+    await p.reload();
+  }
   await button('Agent team').click();
   const cards=p.locator('.dag-in-canvas-deps .dag-dependency-card');
   await cards.first().waitFor();
