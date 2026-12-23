@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {BASE_GRAPH,newRun,advance,repair,validateGraph,ground,benchmark,proposal,envelope,mcp,distill} from '../public/core.mjs';
+function finish(r){for(let i=0;i<30&&['queued','retry_wait'].includes(r.status);i++)r=advance(r,Date.now()+10000+i*2000);return r}
+test('retry never repeats prior effects',()=>{const r=finish(newRun(BASE_GRAPH,'timeout','v1'));assert.equal(r.status,'succeeded');assert.equal(r.effects.length,1);assert.equal(r.events.filter(x=>x.kind==='retry').length,1);assert.equal(advance(r),r)});
+test('invalid configuration requires explicit repair',()=>{let r=finish(newRun(BASE_GRAPH,'configuration','v1'));assert.equal(r.status,'failed');assert.equal(r.effects.length,0);r=finish(repair(r));assert.equal(r.status,'succeeded');assert.equal(r.effects.length,1)});
+test('validate approval and abstain',()=>{assert.throws(()=>validateGraph(BASE_GRAPH.filter(n=>n.type!=='approval')));assert.equal(ground('UNKNOWN').decision,'abstain');assert.equal(benchmark().unsupportedClaims,0)});
+test('candidate improves without regression',()=>{assert.equal(proposal().eligible,true);assert.ok(benchmark('v2').passed>benchmark('v1').passed)});
+test('MCP and A2A schemas reject unauthorized tool',()=>{assert.throws(()=>envelope('external','Orchestrator','id','OK'));assert.equal(mcp({jsonrpc:'2.0',id:1,method:'tools/list'}).result.tools.length,1);assert.equal(mcp({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'shell'}}).error.code,-32601)});
+test('synthetic distillation validation is separate',()=>{const r=distill();assert.equal(r.training,10);assert.equal(r.validation,7);assert.ok(r.accuracy>=.85)});

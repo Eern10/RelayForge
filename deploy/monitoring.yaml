@@ -1,0 +1,49 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: relayforge
+spec:
+  selector:
+    matchLabels: {app: relayforge}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      authorization:
+        type: Bearer
+        credentials:
+          name: relayforge-metrics
+          key: token
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: relayforge
+spec:
+  groups:
+    - name: relayforge
+      rules:
+        - alert: RelayForgeMissingLeader
+          expr: sum by (namespace) (relayforge_leader) != 1
+          for: 1m
+          labels: {severity: critical}
+          annotations: {summary: "RelayForge does not have exactly one active leader"}
+        - alert: RelayForgeMonitoringDown
+          expr: absent_over_time(relayforge_leader[2m])
+          labels: {severity: critical}
+          annotations: {summary: "No RelayForge metrics received in two minutes"}
+        - alert: RelayForgeReplicaLoss
+          expr: max by (namespace) (relayforge_streaming_replicas) < 1
+          for: 1m
+          labels: {severity: critical}
+          annotations: {summary: "No streaming PostgreSQL replica reported"}
+        - alert: RelayForgeDeliveryUncertain
+          expr: relayforge_uncertain > 0
+          for: 1m
+          labels: {severity: warning}
+          annotations: {summary: "Reconcile provider delivery before replaying a run"}
+        - alert: RelayForgeWorkersOffline
+          expr: max by (namespace) (relayforge_workers) == 0
+          for: 1m
+          labels: {severity: critical}
+          annotations: {summary: "No worker heartbeat"}

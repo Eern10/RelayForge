@@ -1,0 +1,61 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "RelayForge · Local server",
+      "type": "npm",
+      "script": "start",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Start local registry",
+      "type": "npm",
+      "script": "registry",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Build local Linux image",
+      "type": "npm",
+      "script": "image",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Check AWS plan offline",
+      "type": "npm",
+      "script": "aws:plan",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "RelayForge · Test isolated workflows",
+      "type": "npm",
+      "script": "test",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "RelayForge · PostgreSQL recovery drill",
+      "type": "npm",
+      "script": "db-drill",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Local coordinator failover test",
+      "type": "npm",
+      "script": "local:load",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Offline three-host plan",
+      "type": "npm",
+      "script": "hosts:plan",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Check public lab",
+      "type": "npm",
+      "script": "public:check",
+      "problemMatcher": []
+    }
+  ]
+}

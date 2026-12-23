@@ -1,0 +1,31 @@
+{
+  "version": "0.9.0",
+  "scope": "Offline validation only",
+  "localHostname": "http://relayforge.localhost:4173",
+  "registry": "127.0.0.1:5509/relayforge:0.9.0",
+  "digest": "sha256:b57e419b45d086f8d24771d363b25054157206dbde99feb120b6d10f5e471295",
+  "platform": "linux/amd64",
+  "region": "us-east-1",
+  "awsResourcesCreated": 0,
+  "proposedZones": [
+    "us-east-1a",
+    "us-east-1b",
+    "us-east-1c"
+  ],
+  "postgresInstances": 3,
+  "deployments": [
+    [
+      "relayforge-coordinator",
+      2
+    ],
+    [
+      "relayforge-worker",
+      4
+    ]
+  ],
+  "tools": {
+    "aws": "aws-cli/2.44.7 Python/3.14.10 Darwin/25.5.0 exe/arm64",
+    "eksctl": "0.234.0",
+    "kubectl": "v1.38.0"
+  }
+}

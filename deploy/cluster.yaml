@@ -1,0 +1,151 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: relayforge
+  labels: {app: relayforge}
+spec:
+  selector: {app: relayforge, role: coordinator}
+  ports:
+    - {name: http, port: 4173, targetPort: 4173}
+    - {name: mtls, port: 4443, targetPort: 4443}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relayforge-coordinator
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: relayforge, role: coordinator}
+  template:
+    metadata:
+      labels: {app: relayforge, role: coordinator}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          minDomains: 2
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels: {app: relayforge, role: coordinator}
+      containers:
+        - name: coordinator
+          image: registry.example.com/relayforge:1.1.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          envFrom:
+            - secretRef: {name: relayforge-coordinator}
+          env:
+            - {name: NODE_ENV, value: production}
+            - {name: RELAY_CLUSTER, value: "1"}
+            - {name: RELAY_WORKERS, value: "0"}
+            - {name: RELAY_TLS_HOST, value: "0.0.0.0"}
+            - {name: RELAY_TLS_PORT, value: "4443"}
+            - {name: RELAY_CA, value: /certs/ca.crt}
+            - {name: RELAY_KEY, value: /certs/tls.key}
+            - {name: RELAY_CERT, value: /certs/tls.crt}
+            - {name: RELAY_PG_CA, value: /postgres/ca.crt}
+            - name: RELAY_WORKER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: relayforge-worker, key: RELAY_WORKER_TOKEN}
+          ports:
+            - {name: http, containerPort: 4173}
+            - {name: mtls, containerPort: 4443}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          volumeMounts:
+            - {name: tls, mountPath: /certs, readOnly: true}
+            - {name: postgres, mountPath: /postgres, readOnly: true}
+      volumes:
+        - name: tls
+          secret: {secretName: relayforge-server-tls, defaultMode: 288}
+        - name: postgres
+          secret: {secretName: relayforge-pg-ca, defaultMode: 288}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relayforge-worker
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: relayforge, role: worker}
+  template:
+    metadata:
+      labels: {app: relayforge, role: worker}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          minDomains: 2
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels: {app: relayforge, role: worker}
+      containers:
+        - name: worker
+          image: registry.example.com/relayforge:1.1.0
+          command: ["node","src/worker.mjs"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          envFrom:
+            - secretRef: {name: relayforge-worker}
+          env:
+            - {name: RELAY_COORDINATOR, value: "https://relayforge:4443"}
+            - {name: RELAY_CA, value: /certs/ca.crt}
+            - {name: RELAY_KEY, value: /certs/tls.key}
+            - {name: RELAY_CERT, value: /certs/tls.crt}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: tls, mountPath: /certs, readOnly: true}
+      volumes:
+        - name: tls
+          secret: {secretName: relayforge-worker-tls, defaultMode: 288}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: relayforge-coordinator
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: relayforge, role: coordinator}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: relayforge-worker
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: {app: relayforge, role: worker}

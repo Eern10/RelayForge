@@ -1,0 +1,12 @@
+{
+  "postgresql": "synchronous streaming",
+  "nodeEnv": "production",
+  "promotionMs": 134,
+  "resumedMs": 193,
+  "acceptedBeforeCrash": 12,
+  "total": 40,
+  "succeeded": 40,
+  "missing": 0,
+  "replayDeduplicated": true,
+  "appRestarted": false
+}

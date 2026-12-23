@@ -1,0 +1,75 @@
+import { createServer as httpServer } from 'node:http';
+import { createServer as httpsServer, request } from 'node:https';
+import { readFileSync } from 'node:fs';
+import { timingSafeEqual } from 'node:crypto';
+
+function tls() {
+  const { RELAY_CA, RELAY_CERT, RELAY_KEY } = process.env;
+  if (!RELAY_CA || !RELAY_CERT || !RELAY_KEY)
+    throw Error('Mutual TLS needs RELAY_CA, RELAY_CERT and RELAY_KEY paths');
+  return {
+    ca: readFileSync(RELAY_CA),
+    cert: readFileSync(RELAY_CERT),
+    key: readFileSync(RELAY_KEY),
+    minVersion: 'TLSv1.3',
+    rejectUnauthorized: true,
+  };
+}
+
+export function workerServer({ jobs, token, body, json, tx, clock = Date.now, secure = false }) {
+  const expected = Buffer.from('Bearer ' + token);
+  async function handler(req, res) {
+    try {
+      const given = Buffer.from(req.headers.authorization || '');
+      if (req.headers.origin || given.length !== expected.length || !timingSafeEqual(given, expected))
+        return json(res, 403, { error: 'Worker authentication required' });
+      if (
+        req.method !== 'POST' ||
+        !['/internal/claim', '/internal/complete', '/internal/renew'].includes(req.url)
+      )
+        return json(res, 404, { error: 'Unknown operation' });
+      const data = await body(req);
+      return json(res, 200, await tx(async () => jobs[req.url.slice(10)](data, await clock())));
+    } catch {
+      return json(res, 400, { error: 'Invalid request or expired lease' });
+    }
+  }
+  return secure ? httpsServer({ ...tls(), requestCert: true }, handler) : httpServer(handler);
+}
+
+export function remoteClient(endpoint, token) {
+  const url = new URL(endpoint);
+  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/')
+    throw Error('Use an HTTPS coordinator origin');
+  const options = tls();
+  return (path, data) =>
+    new Promise((resolve, reject) => {
+      const req = request(
+        new URL('/internal/' + path, url),
+        {
+          ...options,
+          method: 'POST',
+          signal: AbortSignal.timeout(8000),
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        },
+        (res) => {
+          let result = '';
+          res.on('error', reject);
+          res.on('data', (chunk) => {
+            result += chunk;
+            if (result.length > 65536) res.destroy(Error('Response too large'));
+          });
+          res.on('end', () => {
+            if (res.statusCode !== 200) return reject(Error('Rejected'));
+            try {
+              resolve(JSON.parse(result));
+            } catch (e) {
+              reject(e);
+            }
+          });
+        },
+      );
+      req.on('error', reject);
+      req.end(JSON.stringify(data));
+    });
+}

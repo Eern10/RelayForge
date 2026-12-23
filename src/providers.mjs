@@ -1,0 +1,176 @@
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+
+export const providers = {
+  gmail: { scope: 'https://www.googleapis.com/auth/gmail.send' },
+  sheets: { scope: 'https://www.googleapis.com/auth/spreadsheets' },
+  slack: { scope: 'chat:write' },
+};
+export function config(type, env = process.env) {
+  if (!Object.hasOwn(providers, type)) throw Error('Choose gmail, sheets or slack');
+  const slack = type === 'slack',
+    prefix = slack ? 'SLACK' : 'GOOGLE';
+  const client_id = env[prefix + '_CLIENT_ID'],
+    client_secret = env[prefix + '_CLIENT_SECRET'];
+  const redirect_uri = env[prefix + '_REDIRECT_URI'] || 'http://127.0.0.1:4175/oauth/callback';
+  if (!client_id || !client_secret)
+    throw Error('Set ' + prefix + '_CLIENT_ID and ' + prefix + '_CLIENT_SECRET');
+  const u = new URL(redirect_uri);
+  if (
+    u.pathname !== '/oauth/callback' ||
+    u.search ||
+    u.hash ||
+    u.username ||
+    u.password ||
+    (u.protocol !== 'https:' && (slack || redirect_uri !== 'http://127.0.0.1:4175/oauth/callback'))
+  )
+    throw Error('Use an HTTPS /oauth/callback URL or the default Google loopback URL');
+  return {
+    client_id,
+    client_secret,
+    redirect_uri,
+    scope: providers[type].scope,
+    authorize: slack
+      ? 'https://slack.com/oauth/v2/authorize'
+      : 'https://accounts.google.com/o/oauth2/v2/auth',
+    endpoint: slack ? 'https://slack.com/api/oauth.v2.access' : 'https://oauth2.googleapis.com/token',
+  };
+}
+export async function exchange(cfg, grant, request = fetch) {
+  const { endpoint, client_id, client_secret } = cfg;
+  const res = await request(endpoint, {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
+    body: new URLSearchParams({ client_id, client_secret, ...grant }),
+  });
+  if (!res.ok) throw Error('OAuth exchange rejected');
+  const data = await res.json();
+  if (data.ok === false || !data.access_token) throw Error('OAuth grant rejected');
+  if (data.scope && !data.scope.split(/[ ,]+/).includes(cfg.scope)) throw Error('Required scope missing');
+  return {
+    access: data.access_token,
+    refresh: data.refresh_token ?? grant.refresh_token,
+    expires: data.expires_in ? Date.now() + Number(data.expires_in) * 1000 : null,
+  };
+}
+export async function vault(db, env = process.env, request = fetch) {
+  await db.exec('CREATE TABLE IF NOT EXISTS oauth(provider TEXT PRIMARY KEY,binding TEXT,secret TEXT)');
+  const read = (p) => db.prepare('SELECT * FROM oauth WHERE provider=?').get(p);
+  function key() {
+    if (!/^[a-fA-F0-9]{64}$/.test(env.RELAY_VAULT_KEY || ''))
+      throw Error('Set a 32-byte hexadecimal RELAY_VAULT_KEY');
+    return Buffer.from(env.RELAY_VAULT_KEY, 'hex');
+  }
+  function seal(p, b, t) {
+    const iv = randomBytes(12),
+      cipher = createCipheriv('aes-256-gcm', key(), iv);
+    cipher.setAAD(Buffer.from(p + ':' + b));
+    return Buffer.concat([
+      iv,
+      cipher.update(JSON.stringify(t)),
+      cipher.final(),
+      cipher.getAuthTag(),
+    ]).toString('base64');
+  }
+  return {
+    check: key,
+    binding: async (p) => (await read(p))?.binding,
+    remove: (p) => db.prepare('DELETE FROM oauth WHERE provider=?').run(p),
+    async connect(p, t) {
+      const b = crypto.randomUUID();
+      await db
+        .prepare(
+          'INSERT INTO oauth VALUES(?,?,?) ON CONFLICT(provider) DO UPDATE SET binding=excluded.binding,secret=excluded.secret',
+        )
+        .run(p, b, seal(p, b, t));
+      return b;
+    },
+    async access(p, b) {
+      const row = await read(p);
+      if (!row || row.binding !== b) throw Error('Connection changed');
+      const raw = Buffer.from(row.secret, 'base64'),
+        cipher = createDecipheriv('aes-256-gcm', key(), raw.subarray(0, 12));
+      cipher.setAAD(Buffer.from(p + ':' + b));
+      cipher.setAuthTag(raw.subarray(-16));
+      const t = JSON.parse(Buffer.concat([cipher.update(raw.subarray(12, -16)), cipher.final()]));
+      if (!t.expires || t.expires > Date.now() + 60000) return t.access;
+      if (!t.refresh) throw Error('Reconnect account');
+      const next = await exchange(
+        config(p, env),
+        { grant_type: 'refresh_token', refresh_token: t.refresh },
+        request,
+      );
+      if (
+        !(
+          await db
+            .prepare('UPDATE oauth SET secret=? WHERE provider=? AND binding=? AND secret=?')
+            .run(seal(p, b, next), p, b, row.secret)
+        ).changes
+      )
+        throw Error('Connection changed');
+      return next.access;
+    },
+  };
+}
+
+export function payload(a) {
+  if (a.type === 'gmail') {
+    const subject = '=?UTF-8?B?' + Buffer.from(a.subject).toString('base64') + '?=';
+    const message = [
+      'To: ' + a.target,
+      'Subject: ' + subject,
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset=utf-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      Buffer.from(a.text)
+        .toString('base64')
+        .match(/.{1,76}/g)
+        .join('\r\n'),
+    ].join('\r\n');
+    return [
+      'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+      { raw: Buffer.from(message).toString('base64url') },
+    ];
+  }
+  if (a.type === 'slack')
+    return [
+      'https://slack.com/api/chat.postMessage',
+      {
+        channel: a.target,
+        text: a.text,
+        mrkdwn: false,
+        unfurl_links: false,
+        unfurl_media: false,
+        parse: 'none',
+      },
+    ];
+  if (a.type === 'sheets')
+    return [
+      'https://sheets.googleapis.com/v4/spreadsheets/' +
+        a.target +
+        '/values/' +
+        encodeURIComponent(a.range) +
+        ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',
+      { values: [a.cells] },
+    ];
+  throw Error('Unknown write');
+}
+export async function deliver(action, access, request = fetch) {
+  const [url, body] = payload(action);
+  const res = await request(url, {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(20000),
+    headers: { Authorization: 'Bearer ' + access, 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) return { status: [400, 401, 403, 404, 429].includes(res.status) ? 'failed' : 'uncertain' };
+  const data = await res.json();
+  if (action.type === 'slack' && data.ok === false) return { status: 'failed' };
+  const receipt =
+    action.type === 'slack' ? data.ts : action.type === 'gmail' ? data.id : data.updates?.updatedRange;
+  return typeof receipt === 'string' && receipt
+    ? { status: 'succeeded', receipt: receipt.slice(0, 200) }
+    : { status: 'uncertain' };
+}

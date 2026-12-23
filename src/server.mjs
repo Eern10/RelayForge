@@ -1,0 +1,486 @@
+import { initialPolicyState, activeRevision, proposeRevision, promoteRevision, rollbackRevision } from './improvement.mjs';
+import { monitor, prometheus, canary } from './monitor.mjs';
+import { accessPolicy } from './access.mjs';
+import { dispatcher } from './outbox.mjs';
+import { providers, vault } from './providers.mjs';
+import { workerServer } from './transport.mjs';
+import { fork } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { configureSchedule, scheduler, queue } from './queue.mjs';
+import { workflowStore } from './versions.mjs';
+import { createServer } from 'node:http';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { database } from './database.mjs';
+import {
+  BASE_GRAPH,
+  newRun,
+  advance,
+  repair,
+  validateGraph,
+  benchmark,
+  proposal,
+  distill,
+  ground,
+  infer,
+  mcp,
+} from '../public/core.mjs';
+import { DEFAULT_DAG, validateDag, createDagRun, stepDag, decideDag } from '../public/dag.mjs';
+process.umask(0o077);
+const allows = accessPolicy(process.env);
+mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
+const { db, tx, writable = async () => true, lead, clock, owns, instance, mode, health } = await database();
+await tx(() =>
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, state TEXT NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dag_runs(id TEXT PRIMARY KEY, state TEXT NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS prefs(key TEXT PRIMARY KEY, value TEXT NOT NULL);',
+  ),
+);
+const get = async (key, fallback) => {
+  const x = await db.prepare('SELECT value FROM prefs WHERE key=?').get(key);
+  return x ? JSON.parse(x.value) : fallback;
+};
+const put = (key, value) =>
+  db
+    .prepare('INSERT INTO prefs VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
+    .run(key, JSON.stringify(value));
+const loadPolicy = async () => {
+  const rows=await db.prepare("SELECT key,value FROM prefs WHERE key IN ('policy_history','policy')").all();
+  const values=Object.fromEntries(rows.map(r=>[r.key,JSON.parse(r.value)]));
+  return values.policy_history || initialPolicyState(values.policy||'v1');
+};
+const savePolicy = async (state) => { await put('policy_history',state); await put('policy',state.active); return state; };
+const save = (r) =>
+  db
+    .prepare('INSERT INTO runs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state')
+    .run(r.id, JSON.stringify(r), r.created);
+const list = async () =>
+  (await db.prepare('SELECT state FROM runs ORDER BY created DESC LIMIT 100').all()).map((x) =>
+    JSON.parse(x.state),
+  );
+const find = async (id) => {
+  const x = await db.prepare('SELECT state FROM runs WHERE id=?').get(id);
+  return x && JSON.parse(x.state);
+};
+const saveDag = (r) =>
+  db
+    .prepare('INSERT INTO dag_runs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state')
+    .run(r.id, JSON.stringify(r), r.created);
+const listDag = async () =>
+  (await db.prepare('SELECT state FROM dag_runs ORDER BY created DESC LIMIT 50').all()).map((x) =>
+    JSON.parse(x.state),
+  );
+const findDag = async (id) => {
+  const x = await db.prepare('SELECT state FROM dag_runs WHERE id=?').get(id);
+  return x && JSON.parse(x.state);
+};
+const { versions, store, jobs } = await tx(async () => {
+  const versions = await workflowStore(db, await get('dag_graph', DEFAULT_DAG));
+  await db.exec("CREATE INDEX IF NOT EXISTS run_status ON dag_runs(json_extract(state,'$.status'),created)");
+  await db.exec(
+    "CREATE INDEX IF NOT EXISTS active_runs ON dag_runs(created) WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded')",
+  );
+  return { versions, store: await vault(db), jobs: await queue({ db, saveDag, findDag }) };
+});
+const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns });
+const active = db.prepare(
+  "SELECT count(*) AS n FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded')",
+);
+const capacity = Number(process.env.RELAY_MAX_ACTIVE || 500);
+if (!Number.isSafeInteger(capacity) || capacity < 1) throw Error('Invalid queue limit');
+
+await tx(() => db.exec('CREATE INDEX IF NOT EXISTS dag_recent ON dag_runs(created)'));
+const snapshot = monitor({ db, mode, instance, clock, health, jobs, capacity });
+const workerToken = process.env.RELAY_WORKER_TOKEN || randomBytes(32).toString('hex');
+const count = Number(process.env.RELAY_WORKERS ?? 2);
+if (workerToken.length < 32 || !Number.isInteger(count) || count < 0 || count > 16)
+  throw Error('Use a worker token of at least 32 characters and 0–16 workers');
+const workers = new Set();
+let stopping = false;
+function launch() {
+  if (stopping) return;
+  const env = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME,
+    RELAY_PORT: String(pool.address().port),
+    RELAY_WORKER_TOKEN: workerToken,
+  };
+  if (process.env.RELAY_GITHUB_TOKEN) env.RELAY_GITHUB_TOKEN = process.env.RELAY_GITHUB_TOKEN;
+  const child = fork(new URL('./worker.mjs', import.meta.url), [], { env, execArgv: [] });
+  workers.add(child);
+  child.on('exit', () => {
+    workers.delete(child);
+    if (!stopping) setTimeout(launch, 2000);
+  });
+}
+const files = {
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/monitor.mjs': ['monitor.mjs', 'text/javascript; charset=utf-8'],
+  '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
+  '/core.mjs': ['core.mjs', 'text/javascript; charset=utf-8'],
+  '/dag.mjs': ['dag.mjs', 'text/javascript; charset=utf-8'],
+  '/dag-ui.mjs': ['dag-ui.mjs', 'text/javascript; charset=utf-8'],
+};
+const headers = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+};
+function json(res, status, v) {
+  res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(v));
+}
+async function body(req) {
+  if (!req.headers['content-type']?.startsWith('application/json')) throw Error('JSON required');
+  const parts = [];
+  let size = 0;
+  for await (const b of req) {
+    size += b.length;
+    if (size > 65536) throw Error('Payload too large');
+    parts.push(b);
+  }
+  return JSON.parse(Buffer.concat(parts).toString() || '{}');
+}
+const publicOrigin = process.env.RELAY_PUBLIC_ORIGIN;
+if (process.env.RELAY_CLUSTER === '1' && process.env.NODE_ENV === 'production' && !publicOrigin)
+  throw Error('Set RELAY_PUBLIC_ORIGIN for the cluster ingress');
+if (
+  publicOrigin &&
+  (!publicOrigin.startsWith('https://') ||
+    new URL(publicOrigin).origin !== publicOrigin ||
+    !process.env.RELAY_ADMIN_PASSWORD)
+)
+  throw Error('Use a protected HTTPS origin');
+const server = createServer(async (req, res) => {
+  try {
+    if (req.method === 'GET' && req.url === '/livez') return json(res, 200, { live: true });
+    if (req.method === 'GET' && req.url === '/readyz') {
+      try {
+        if (!(await writable())) return json(res, 503, { ready: false });
+        await health();
+        return json(res, stopping ? 503 : 200, { ready: !stopping });
+      } catch {
+        return json(res, 503, { ready: false });
+      }
+    }
+    if (req.method === 'GET' && req.url === '/metrics') {
+      if (!allows('/metrics', req.headers.authorization))
+        return json(res, 401, { error: 'Metrics token required' });
+      const text = prometheus(await snapshot());
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' });
+      return res.end(text);
+    }
+    if (
+      publicOrigin
+        ? ![new URL(publicOrigin).host, '127.0.0.1:' + server.address().port].includes(req.headers.host) ||
+          (req.headers.origin && req.headers.origin !== publicOrigin)
+        : ![
+            '127.0.0.1:' + server.address().port,
+            'localhost:' + server.address().port,
+            'relayforge.localhost:' + server.address().port,
+          ].includes(req.headers.host) ||
+          (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)
+    )
+      return json(res, 403, { error: 'Local requests only' });
+    const path = new URL(req.url, 'http://127.0.0.1').pathname;
+    if (req.method === 'GET' && path === '/api/health' && allows(path, req.headers.authorization)) {
+      const counts = await db
+        .prepare(
+          "SELECT json_extract(state,'$.status') AS status,count(*) AS total FROM dag_runs GROUP BY status",
+        )
+        .all();
+      return json(res, 200, {
+        mode,
+        instance,
+        ...(await health()),
+        workers: (await jobs.online(await clock())).length,
+        capacity,
+        active: (await active.get()).n,
+        counts,
+      });
+    }
+    if (!allows(path, req.headers.authorization)) {
+      if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
+      return json(res, 401, { error: 'Authentication required' });
+    }
+    if (req.method === 'GET' && path === '/api/monitor') return json(res, 200, await snapshot());
+    if (req.method === 'POST' && path === '/api/canary') {
+      const key = req.headers['idempotency-key'];
+      if (!key || !/^[a-z0-9-]{12,64}$/.test(key)) throw Error('Invalid probe identifier');
+      const result = await tx(async () => {
+        const prior = await versions.prior('probe:' + key);
+        if (prior) return { id: prior, duplicate: true };
+        if ((await active.get()).n >= Math.ceil(capacity * 0.75)) throw Error('Run capacity reached');
+        const r = canary(await clock());
+        await saveDag(r);
+        await versions.remember('probe:' + key, r.id);
+        return { id: r.id, duplicate: false };
+      });
+      return json(res, result.duplicate ? 200 : 201, result);
+    }
+    if (req.method === 'GET' && /^\/api\/canary\/[a-f0-9-]{36}$/.test(path)) {
+      const r = await findDag(path.split('/').pop());
+      if (r?.source !== 'canary') return json(res, 404, { error: 'Probe not found' });
+      return json(res, 200, { id: r.id, status: r.status });
+    }
+    if (req.method === 'POST' && path === '/api/dag/schedule') {
+      const input = await body(req);
+      const schedule = await tx(async () => {
+        const value = await configureSchedule(input, versions, await clock());
+        await put('schedule', value);
+        return value;
+      });
+      return json(res, 200, { schedule });
+    }
+    if (req.method === 'GET' && Object.hasOwn(files, path)) {
+      const [file, type] = files[path];
+      res.writeHead(200, { ...headers, 'Content-Type': type });
+      return res.end(readFileSync(new URL('../public/' + file, import.meta.url)));
+    }
+    if (req.method === 'GET' && path === '/api/dag') {
+      const { id, graph } = await versions.read();
+      return json(res, 200, {
+        securedHook: !!process.env.RELAY_WEBHOOK_TOKEN,
+        connections: (await db.prepare('SELECT provider FROM oauth ORDER BY provider').all()).map(
+          (x) => x.provider,
+        ),
+        schedule: await get('schedule', null),
+        workers: await jobs.online(await clock()),
+        mode,
+        instance,
+        ...(await health()),
+        version: id,
+        graph,
+        history: await versions.history(),
+        published: await get('published', null),
+        runs: await listDag(),
+      });
+    }
+    const revision = path.match(/^\/api\/dag\/versions\/(\d+)$/);
+    if (req.method === 'GET' && revision) return json(res, 200, await versions.read(Number(revision[1])));
+    if (req.method === 'POST' && path === '/api/dag/graph') {
+      const { graph, base } = await body(req);
+      validateDag(graph);
+      const saved = await tx(async () => {
+        const result = await versions.save(graph, base);
+        await put('dag_graph', graph);
+        return result;
+      });
+      return json(res, 200, saved);
+    }
+    if (req.method === 'POST' && path === '/api/dag/publish') {
+      const { base, enabled } = await body(req);
+      if (typeof enabled !== 'boolean') throw Error('Choose publish or disable.');
+      await tx(async () => {
+        await versions.check(base);
+        await put('published', enabled ? base : null);
+      });
+      return json(res, 200, { published: enabled ? base : null });
+    }
+    if (req.method === 'POST' && (path === '/api/dag/run' || path === '/hooks/admissions')) {
+      const input = await body(req);
+      const hook = path === '/hooks/admissions';
+      const event = req.headers['idempotency-key'];
+      if (hook && (!event || !/^[a-zA-Z0-9._-]{1,100}$/.test(event)))
+        throw Error(
+          'Supply an Idempotency-Key header (1–100 letters, digits, dots, underscores or hyphens).',
+        );
+      const result = await tx(async () => {
+        const version = hook ? await get('published', null) : input.base;
+        if (hook && !version) throw Error('Webhook disabled');
+        if (!hook && version !== undefined) await versions.check(version);
+        const previous = hook && (await versions.prior(event));
+        if (previous) {
+          const old = await findDag(previous);
+          if (old.input.priority !== input.priority || old.input.timeout !== (input.timeout ?? false))
+            throw Error('Event key already used with different input');
+          return { run: old, duplicate: true };
+        }
+        if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
+        const snapshot = await versions.read(version);
+        const run = createDagRun(
+          snapshot.graph,
+          hook ? { ...input, timeout: input.timeout ?? false } : input,
+        );
+        run.created = await clock();
+        run.version = snapshot.id;
+        run.source = hook ? 'webhook' : 'manual';
+        await saveDag(run);
+        if (hook) await versions.remember(event, run.id);
+        return { run, duplicate: false };
+      });
+      const { run, duplicate } = result;
+      return json(
+        res,
+        duplicate ? 200 : 201,
+        hook ? { id: run.id, version: run.version, status: run.status, duplicate } : run,
+      );
+    }
+    const dm = path.match(/^\/api\/dag\/run\/([a-f0-9-]+)\/decide$/);
+    if (req.method === 'POST' && dm) {
+      const { approve } = await body(req);
+      const r = await tx(async () => {
+        const x = await findDag(dm[1]);
+        if (!x) throw Error('Run not found');
+        const y = decideDag(x, approve);
+        await saveDag(y);
+        return y;
+      });
+      return json(res, 200, r);
+    }
+    if (req.method === 'GET' && path === '/api/state')
+      return json(res, 200, {
+        graph: await get('graph', BASE_GRAPH),
+        policy: await get('policy', 'v1'),
+        runs: await list(),
+      });
+    if (req.method === 'POST' && path === '/api/graph') {
+      const { graph } = await body(req);
+      validateGraph(graph);
+      await put('graph', graph);
+      return json(res, 200, { graph });
+    }
+    if (req.method === 'POST' && path === '/api/run') {
+      const { scenario } = await body(req);
+      const r = await tx(async () => {
+        const policy=activeRevision(await loadPolicy());
+        const run=newRun(await get('graph', BASE_GRAPH), scenario,policy.id,policy.rules);
+        await save(run); return run;
+      });
+      return json(res, 201, r);
+    }
+    const match = path.match(/^\/api\/run\/([a-f0-9-]+)\/repair$/);
+    if (req.method === 'POST' && match) {
+      await body(req);
+      const r = await tx(async () => {
+        const x = await find(match[1]);
+        if (!x) throw Error('Run not found');
+        const y = repair(x);
+        await save(y);
+        return y;
+      });
+      return json(res, 200, r);
+    }
+    if (req.method === 'GET' && path === '/api/improvement') return json(res,200,proposeRevision(await loadPolicy()));
+    if (req.method === 'POST' && path === '/api/improvement/promote') {
+      const {token,approve}=await body(req);
+      const state=await tx(async()=>savePolicy(promoteRevision(await loadPolicy(),token,approve)));
+      return json(res,200,proposeRevision(state));
+    }
+    if (req.method === 'POST' && path === '/api/improvement/rollback') {
+      const {target,approve}=await body(req);
+      const state=await tx(async()=>savePolicy(rollbackRevision(await loadPolicy(),target,approve)));
+      return json(res,200,proposeRevision(state));
+    }
+    if (req.method === 'GET' && path === '/api/benchmark') return json(res, 200, proposal());
+    if (req.method === 'POST' && path === '/api/promote') {
+      const { approve } = await body(req);
+      if (approve !== true || !proposal().eligible)
+        throw Error('Explicit approval and improved benchmark required.');
+      await tx(async()=>{const state=await loadPolicy();if(state.active!=='v1'||state.audit.length) throw Error('Use versioned improvement lab');await savePolicy({...state,active:'v2',audit:[{at:Date.now(),action:'promote',from:'v1',to:'v2'}]});});
+      return json(res, 200, { policy: 'v2' });
+    }
+    if (req.method === 'POST' && path === '/api/infer') {
+      const { text } = await body(req);
+      const policy=activeRevision(await loadPolicy());
+      const code = infer(text,policy.id,policy.rules);
+      return json(res, 200, { code, ...ground(code) });
+    }
+    if (req.method === 'GET' && path === '/api/distill') return json(res, 200, distill());
+    if (req.method === 'POST' && path === '/api/mcp') return json(res, 200, mcp(await body(req)));
+    return json(res, 404, { error: 'Not found' });
+  } catch (e) {
+    if (e.code || e.severity) return json(res, 503, { error: 'Storage temporarily unavailable' });
+    return json(res, e.message === 'Run capacity reached' ? 429 : 400, {
+      error: e instanceof SyntaxError ? 'Invalid JSON' : e.message,
+    });
+  }
+});
+const pending = db.prepare(
+  "SELECT state FROM dag_runs WHERE json_extract(state,'$.status') IN ('queued','retry_wait') AND json_extract(state,'$.due')<=? ORDER BY created,id LIMIT 32",
+);
+let ticking = false,
+  leader = false,
+  lastSchedule = 0,
+  lastCleanup = 0;
+async function tick() {
+  if (ticking || stopping) return;
+  ticking = true;
+  try {
+    leader = await tx(async () => {
+      if (!(await lead())) return false;
+      const now = await clock();
+      if (now - lastCleanup > 60000) {
+        await db.prepare('DELETE FROM worker_presence WHERE seen<?').run(now - 300000);
+        lastCleanup = now;
+      }
+      if (now - lastSchedule >= 500) {
+        await jobs.reap(now);
+        if ((await active.get()).n < capacity) await scheduler({ get, put, versions, saveDag }, now);
+        const r = (await list()).find((x) => ['queued', 'retry_wait'].includes(x.status) && x.due <= now);
+        if (r) await save(advance(r));
+        lastSchedule = now;
+      }
+      for (const row of await pending.all(now)) {
+        let r = JSON.parse(row.state);
+        for (let i = 0; i < 32; i++) {
+          const next = stepDag(r, now);
+          if (next === r) break;
+          r = next;
+          if (r.status !== 'queued') break;
+        }
+        await saveDag(r);
+      }
+      return true;
+    });
+  } catch {
+    leader = false;
+    console.error('Coordinator tick failed');
+  } finally {
+    ticking = false;
+  }
+}
+const timer = setInterval(tick, 150);
+
+const pool = workerServer({ jobs, token: workerToken, body, json, tx, clock });
+const remote = process.env.RELAY_TLS_PORT
+  ? workerServer({ jobs, token: workerToken, body, json, tx, clock, secure: true })
+  : null;
+if (remote && !process.env.RELAY_WORKER_TOKEN)
+  throw Error('Provision RELAY_WORKER_TOKEN for remote execution');
+const listeners = [server, pool];
+if (remote) {
+  listeners.push(remote);
+  remote.listen(Number(process.env.RELAY_TLS_PORT), process.env.RELAY_TLS_HOST || '127.0.0.1');
+}
+let sending;
+const deliveryTimer = setInterval(() => {
+  if (!leader || sending || stopping) return;
+  sending = Promise.resolve(clock())
+    .then(dispatch)
+    .catch(() => console.error('Outbox unavailable'))
+    .finally(() => {
+      sending = null;
+    });
+}, 750);
+pool.listen(Number(process.env.RELAY_POOL_PORT ?? (process.env.PORT === '0' ? 0 : 4174)), '127.0.0.1', () => {
+  server.listen(Number(process.env.PORT || 4173), publicOrigin ? '0.0.0.0' : '127.0.0.1', () => {
+    console.log('RelayForge Studio: http://127.0.0.1:' + server.address().port);
+    tick();
+    for (let i = 0; i < count; i++) launch();
+  });
+});
+async function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  clearInterval(timer);
+  clearInterval(deliveryTimer);
+  for (const child of workers) child.kill();
+  const until = Date.now() + 100000;
+  while ((workers.size || ticking || sending) && Date.now() < until)
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  await Promise.all(listeners.map((s) => new Promise((resolve) => s.close(resolve))));
+  await db.close();
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

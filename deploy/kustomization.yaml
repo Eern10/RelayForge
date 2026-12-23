@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cluster.yaml
+  - postgres.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: relayforge-coordinator
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: relayforge-coordinator
+      spec:
+        template:
+          spec:
+            containers:
+              - name: coordinator
+                env:
+                  - name: RELAY_PG_HOST
+                    value: relayforge-db-rw
+                  - name: RELAY_PG_DATABASE
+                    value: relayforge
+                  - name: RELAY_PG_USER
+                    valueFrom:
+                      secretKeyRef: {name: relayforge-db-app, key: username}
+                  - name: RELAY_PG_PASSWORD
+                    valueFrom:
+                      secretKeyRef: {name: relayforge-db-app, key: password}
+            volumes:
+              - name: postgres
+                secret:
+                  secretName: relayforge-db-ca
+                  defaultMode: 288

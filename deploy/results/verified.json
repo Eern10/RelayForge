@@ -1,0 +1,19 @@
+{
+  "runs": 1000,
+  "concurrency": 32,
+  "workerProcesses": 4,
+  "coordinators": 2,
+  "initialEpoch": 1,
+  "recoveredEpoch": 2,
+  "failoverMs": 5185,
+  "submissionP50Ms": 358,
+  "submissionP95Ms": 912,
+  "submissionP99Ms": 990,
+  "totalMs": 19050,
+  "runsPerSecond": 52.49,
+  "resumedLeaderFenced": true,
+  "catchupRuns": 1,
+  "failed": 0,
+  "duplicateCompletions": 0,
+  "replayDeduplicated": true
+}
