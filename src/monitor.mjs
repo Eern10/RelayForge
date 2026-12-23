@@ -56,7 +56,8 @@ export function monitor({ db, mode, instance, clock, health, jobs, capacity }) {
     const counts = await live.all(),
       workers = await jobs.online(now),
       election = await health();
-    const active = counts.reduce((n, c) => n + c.n, 0);
+    const legacyActive=Number((await db.prepare("SELECT count(*) AS n FROM runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')").get()).n);
+    const active = counts.reduce((n, c) => n + Number(c.n), 0)+legacyActive;
     const alerts = [];
     if (database.replica || database.readonly !== 'off') alerts.push('Database is read-only');
     if (election.elected === false) alerts.push('No elected coordinator');
@@ -71,6 +72,7 @@ export function monitor({ db, mode, instance, clock, health, jobs, capacity }) {
       now,
       capacity,
       active,
+      legacyActive,
       counts,
       workers,
       database,

@@ -101,7 +101,7 @@ const { versions, store, jobs } = await tx(async () => {
 });
 const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns });
 const active = db.prepare(
-  "SELECT count(*) AS n FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')",
+  "SELECT (SELECT count(*) FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')) + (SELECT count(*) FROM runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')) AS n",
 );
 const capacity = Number(process.env.RELAY_MAX_ACTIVE || 500);
 if (!Number.isSafeInteger(capacity) || capacity < 1) throw Error('Invalid queue limit');
@@ -226,7 +226,10 @@ const server = createServer(httpOptions, async (req, res) => {
       if(req.method!=='GET' && (!localOrigin || req.headers['content-type']?.split(';')[0]!=='application/json'))
         return json(res,403,{error:'Same-origin JSON request required'});
       actor=await members.session(req);
-      if(!actor && path==='/api/pair' && req.method==='POST')return json(res,200,await members.challenge(req,res));
+      if(!actor && path==='/api/pair' && req.method==='POST'){
+        await body(req);
+        return json(res,200,await members.challenge(req,res));
+      }
       if(!actor && path==='/api/session' && req.method==='GET')return json(res,200,{paired:false});
       if(!actor)return json(res,401,{error:'Approve this local browser first'});
       if((req.headers['x-relay-workspace'] && req.headers['x-relay-workspace']!==workspace)|| !permitted(actor.role,req.method,path))
@@ -476,6 +479,7 @@ const server = createServer(httpOptions, async (req, res) => {
     if (req.method === 'POST' && path === '/api/run') {
       const { scenario } = await body(req);
       const r = await tx(async () => {
+        if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
         const policy=activeRevision(await loadPolicy());
         const run=newRun(await get('graph', BASE_GRAPH), scenario,policy.id,policy.rules);
         await save(run); return run;
@@ -488,6 +492,7 @@ const server = createServer(httpOptions, async (req, res) => {
       const r = await tx(async () => {
         const x = await find(match[1]);
         if (!x) throw Error('Run not found');
+        if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
         const y = repair(x);
         await save(y);
         return y;

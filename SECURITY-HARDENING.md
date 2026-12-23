@@ -25,3 +25,14 @@ Risk reduction (local scope, estimated after controls):
 | Elevation of privilege | High | High | Existing RBAC and approval tests are helpful; untrusted-code/tool isolation and production authentication require independent security validation. |
 
 Before public deployment: review proxy quotas and TLS, real OAuth grants, provider-level failover, strict process/container isolation, independent security review, audit integrity, comprehensive production role/tenant tests and recovery drills. Do not claim zero risk, production readiness, or a penetration-test result.
+
+## Controlled security assessment follow-up (23 Dec 2026)
+- Initial 33 isolated probes: 31 passed; malformed pairing JSON created an unapproved challenge (no authentication granted), and the historical studio did not honor the shared workflow admission cap.
+- Fixed both: validate JSON before pairing, enforce shared capacity across DAG and legacy workflow admissions/repair and report combined active count.
+- Retest: 37/37 isolated probes passed, including both directions of admission pressure, denial of forged or unauthorized sessions, role changes, origin and host checks, webhook authentication and workspace scope.
+- Added isolated worker identity test: absent or forged worker bearer credentials and browser-origin claims rejected before job dispatch. Existing OAuth fixture tests reject incorrect state and cancel/expire without grants.
+- Full regression: 74/74 tests passed. Existing browser regression passed 15 views, 11 portraits, five standby routes, drag behavior, simulated approval, and failover.
+- Activated updated real local server; an unauthenticated spoofing attempt returned HTTP 401 and readiness remained true.
+- Local direct read-only readiness benchmark: 90/90 successful responses over three 10-second stages at 1, 3, 5 requests/sec; observed p95 68 ms, 4.5 ms, 2.8 ms respectively. No unhealthy response, no external write, no deliberate overload. This does not establish maximum throughput or DDoS resistance.
+- Seven direct live read-only access-control probes passed (HTTP 401/403), and readiness remained true. No protected content was collected.
+- Preserve all approvals; no live provider grants or production network changes. This is a scoped local security assessment, not a full third-party penetration-test certification.
