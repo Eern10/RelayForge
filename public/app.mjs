@@ -1,3 +1,4 @@
+import {mountMail} from '/mail.mjs';
 import {mountAgentBuilder} from '/agent-builder.mjs';
 import {session,platform} from '/platform.mjs';
 let principal;
@@ -269,7 +270,7 @@ async function mountInboxTriage(parent){
 }
 async function mailOps(){
  title('Mail operations','Configure and inspect approval-gated Gmail delivery through the actual workflow builder.');
- if(principal.role==='owner')await mountInboxTriage(content);
+ if(principal.role==='owner'){await mountMail(content,api);await mountInboxTriage(content);}
  const hero=panel(content,'Correspondence command','Gmail delivery is a verified provider-backed write node. Inbox triage above handles supplied threads; live Gmail reading and autonomous replies are not enabled.');
  const flow=add(hero,'div',undefined,'mail-live-flow');
  for(const [k,v,d] of [['01 / INPUT','Trigger','Existing manual/webhook event'],['02 / MODEL','Agent / summary','Configure supported processing nodes'],['03 / REVIEW','Human approval','Exact proposed write must be reviewed'],['04 / DELIVERY','Send Gmail','Connector required · explicit approval']]){const card=add(flow,'div',undefined,'mail-live-step');add(card,'span',k,'eyebrow');add(card,'strong',v);add(card,'small',d);}
@@ -287,6 +288,7 @@ function mcps(){title('MCP registry','Read-only JSON-RPC contract demonstration;
 async function bench(){title('Benchmark lab','Actual calculations on a fixed synthetic evaluation set, not production model accuracy.');const p=panel(content,'Policy comparison');const x=await api('/api/benchmark');stats(p,[['Baseline',x.baseline.passed+' / '+x.baseline.total],['Candidate',x.candidate.passed+' / '+x.candidate.total],['Unsupported claims',x.candidate.unsupportedClaims],['Elapsed (local)',x.candidate.elapsedMs.toFixed(3)+' ms']]);table(p,['Input','Expected','Baseline','Candidate'],x.candidate.rows.map((r,i)=>[r.input,r.expected,x.baseline.rows[i].actual,r.actual]));const q=panel(content,'Grounded inference','Try an incident phrase. Unknown inputs abstain instead of inventing evidence.');const t=add(q,'input');t.type='text';t.placeholder='e.g. temporary timeout';t.value='rate limit';const out=add(q,'pre','Ready');button(q,'Run inference',async()=>{out.textContent=JSON.stringify(await api('/api/infer','POST',{text:t.value}),null,2)},'primary');}
 async function improve(){
  title('Improvement lab','Controlled, versioned policy learning with a development set and a reserved evaluation set. No autonomous source-code modification or model retraining.');
+ if(principal.role==='owner')await mountMail(content,api,true);
  const p=panel(content,'Controlled RSI / versioned policy');const r=await api('/api/improvement');if(!p.isConnected)return;
  const c=r.candidate;stats(p,[['Active revision',r.active.id],['Held-out score',r.baseline.passed+'/'+r.baseline.total],['Next candidate',c?.id||'Converged'],['Regression gate',c?(c.eligible?'Pass':'Blocked'):'No improvement']]);
  add(p,'p',c?'Candidate: '+c.rule+' · proposed from development evidence; held-out score '+c.holdout.passed+'/'+c.holdout.total+'. Every promotion requires explicit approval.':'No remaining bounded candidate improves the fixed test set. The engine stops rather than weakening its acceptance criteria.');

@@ -193,6 +193,16 @@ try {
     if(v==='mail'){
       await p.getByRole('heading',{name:'Inbox intelligence · first milestone'}).waitFor();
       if(!readonly){
+        await button('Run six scenarios').click();
+        await p.getByText(/Six synthetic scenarios processed/).waitFor();
+        assert.equal(await p.locator('.mi-case').count(),7);
+        await p.getByLabel('Filter queue').selectOption('Finance');
+        await p.locator('.mi-case').filter({hasText:'billing'}).first().click();
+        await p.getByText(/I’m sorry this has been frustrating/).first().waitFor();
+        if(process.env.RF_MAIL_SHOT)await p.locator('.rf-inbox').screenshot({path:process.env.RF_MAIL_SHOT});
+        await button('Approve simulation').click();
+        await p.getByText(/mail-v1 · simulated/i).waitFor();
+        await button('Verify audit').click();await p.getByText(/Chain verified/).waitFor();
         await button('Analyze supplied thread').click();
         await p.getByText('90/100',{exact:true}).waitFor();
         await p.getByText('Local triage queue',{exact:true}).waitFor();

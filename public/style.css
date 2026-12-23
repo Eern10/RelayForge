@@ -493,3 +493,25 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 /* A visible, same-tab OAuth link avoids blocked popup windows. */
 .command .oauth-consent-link:not([hidden]){display:inline-flex;align-items:center;justify-content:center;margin:8px 0 12px;padding:11px 16px;border:1px solid #8ae8ee;border-radius:8px;background:#9be9ed;color:#0c2e36;font-size:13px;font-weight:740;text-decoration:none}
 .command .oauth-consent-link[hidden]{display:none}
+
+/* Private inbox, scoped to the original correspondence panel */
+.command .rf-inbox{min-width:0;padding:clamp(14px,2vw,26px);overflow-wrap:anywhere;background:linear-gradient(145deg,#122436,#0b1724);border:1px solid #2a465a}
+.rf-inbox .mi-bar,.rf-inbox .mi-steps{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.rf-inbox .mi-bar h2{margin:5px 0}
+.rf-inbox .mi-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:18px}
+.rf-inbox .mi-metrics div,.rf-inbox .mi-text{padding:14px;background:#0c1926;border:1px solid #274053;border-radius:12px}
+.rf-inbox .mi-metrics strong{display:block;font-size:24px;margin-top:6px;color:#92eced}
+.rf-inbox small,.rf-inbox summary{font-size:13px;line-height:1.45;color:#b4cedd}
+.rf-inbox .mi-panes{display:grid;grid-template-columns:minmax(190px,26%) minmax(0,1fr);border:1px solid #2d465a;border-radius:16px;overflow:hidden;margin:20px 0}
+.rf-inbox .mi-rail{padding:12px;background:#0a1420;min-width:0}
+.rf-inbox .mi-queue{display:grid;gap:7px;max-height:610px;overflow:auto;margin-top:12px}
+.command .rf-inbox .mi-case{display:grid;height:auto;justify-content:stretch;text-align:left;gap:5px;white-space:normal;padding:12px;border:1px solid #25384d;border-radius:10px;background:#132334;color:#ecf8ff}
+.command .rf-inbox .mi-case[aria-pressed=true],.command .rf-inbox .mi-case:hover{border-color:#6ddae0;background:#143849}
+.rf-inbox .mi-detail{background:radial-gradient(#293c4f 1px,transparent 1px) 0 0/16px 16px,#101e2c;padding:20px;min-width:0}
+.rf-inbox .mi-text{margin:6px 0 15px;white-space:pre-wrap;line-height:1.55}
+.rf-inbox .mi-steps span{border-radius:7px;padding:5px 9px;color:#acfbef;background:#16393f;font-size:13px;border:1px solid #36626d}
+.command .rf-inbox :is(select,input,textarea){background:#091824;color:#e5f2fa;max-width:100%;border:1px solid #446075;padding:9px;border-radius:9px}
+.rf-inbox textarea{width:100%;min-height:95px}.rf-inbox summary{cursor:pointer}
+.command .rf-inbox :focus-visible{outline:3px solid #7be4ee;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.mi-steps{animation:miEnter .25s ease-out}@keyframes miEnter{from{opacity:.35;transform:translateY(4px)}}}
+@media(max-width:800px){.rf-inbox .mi-panes{grid-template-columns:minmax(0,1fr)}.rf-inbox .mi-queue{max-height:230px}.rf-inbox .mi-detail{padding:13px}}
