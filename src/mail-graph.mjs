@@ -156,5 +156,12 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  })
  }
  }
- return {ingest,decide,maintain,app,config,async cancel(id){await tx(async()=>{const r=await get('case',id);if(!r||r.run||!['processing','review','manual_review','dead_letter'].includes(r.status))throw Error('Cannot cancel');await put('case',id,{...r,status:'cancelled',due:null});await log('cancel',id,'owner')})}}
+ return {ingest,decide,maintain,app,config,async retry(id){
+ const r=await tx(async()=>{
+ const current=await get('case',id);
+ if(current?.status!=='dead_letter'||current.run||(current.retries||0)>=3||await get('thread',current.thread.id)!==id)throw Error('Retry unavailable');
+ const next={...current,status:'processing',retries:(current.retries||0)+1};await put('case',id,next);await store.remove('checkpoint',id);await log('retry',id,'owner');return next
+ });
+ return execute({record:r},id)
+ },async cancel(id){await tx(async()=>{const r=await get('case',id);if(!r||r.run||!['processing','review','manual_review','dead_letter'].includes(r.status))throw Error('Cannot cancel');await put('case',id,{...r,status:'cancelled',due:null});await log('cancel',id,'owner')})}}
 }

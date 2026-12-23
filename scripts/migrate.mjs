@@ -25,11 +25,20 @@ try {
       rf_effects:'item TEXT PRIMARY KEY,run TEXT NOT NULL,node TEXT NOT NULL,status TEXT NOT NULL,updated BIGINT NOT NULL'
     });
   }
+  if(source.prepare("SELECT name FROM sqlite_master WHERE name='mail_items'").get()){
+    if(!process.env.RELAY_VAULT_KEY&&source.prepare('SELECT 1 FROM mail_items LIMIT 1').get())throw Error('Preserve mail recovery key');
+    Object.assign(tables,{
+      mail_items:'scope TEXT,kind TEXT,item TEXT,stamp BIGINT,value TEXT NOT NULL',
+      mail_chain:'scope TEXT,seq BIGINT,stamp BIGINT,actor TEXT,action TEXT,ref TEXT,proof TEXT'
+    })
+  }
   const counts = await tx(async () => {
     const result = {};
     for (const [table, columns] of Object.entries(tables)) {
       const names = columns.split(',').map((c) => c.split(' ')[0]);
       await db.exec('CREATE TABLE ' + table + '(' + columns + ')');
+      if(table==='mail_items')await db.exec('CREATE UNIQUE INDEX mail_key ON mail_items(scope,kind,item)');
+      if(table==='mail_chain')await db.exec('CREATE UNIQUE INDEX mail_seq ON mail_chain(scope,seq)');
       const insert = db.prepare('INSERT INTO ' + table + ' VALUES(' + names.map(() => '?').join(',') + ')');
       result[table] = 0;
       for (const row of source.prepare('SELECT ' + names.join(',') + ' FROM ' + table).iterate()) {

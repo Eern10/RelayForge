@@ -52,6 +52,8 @@ test('workspace sessions fence anonymous, cross-instance, stale, elevated and cr
   await a.call(path,owner,{name:'eve',role:'viewer'});
   const viewer=await a.pair('eve');
   await a.call('/api/dag',viewer);
+  await a.call('/api/mail/summary',viewer,{},403);
+  await a.call('/api/mail/demo',viewer,{},403);
   await a.call('/api/connections',viewer,undefined,403);
   await a.call('/api/dag/graph',viewer,{},403);
   await a.call(path,viewer,{name:'eve',role:'editor'},403);

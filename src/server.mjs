@@ -104,7 +104,12 @@ const { versions, store, jobs } = await tx(async () => {
   );
   return { versions, store: await vault(db), jobs: await queue({ db, saveDag, findDag }) };
 });
-const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns });
+let mailModule;
+async function mailOperations(){
+ if(mode!=='sqlite'||(!managed&&!disposable)||process.env.LANGCHAIN_TRACING_V2==='true'||process.env.LANGSMITH_TRACING==='true')throw Error('Use local private mail mode');
+ return mailModule??=import('./mail-service.mjs').then(({mailService})=>mailService({db,tx,workspace,store,findDag,saveDag,fixture:disposable}));
+}
+const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns,allowMail:async r=>mailModule? (await mailModule).allowMail(r):false });
 const active = db.prepare(
   "SELECT (SELECT count(*) FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')) + (SELECT count(*) FROM runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')) AS n",
 );
@@ -156,6 +161,7 @@ const files = {
   '/agent-builder.mjs': ['agent-builder.mjs', 'text/javascript; charset=utf-8'],
   '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
   '/core.mjs': ['core.mjs', 'text/javascript; charset=utf-8'],
+  '/mail.mjs':['mail.mjs','text/javascript; charset=utf-8'],
   '/platform.mjs': ['platform.mjs','text/javascript; charset=utf-8'],
   '/connections.mjs': ['connections.mjs','text/javascript; charset=utf-8'],
   '/team.mjs': ['team.mjs', 'text/javascript; charset=utf-8'],
@@ -371,6 +377,16 @@ const server = createServer(httpOptions, async (req, res) => {
       if(actor.role!=='owner'||!localAuth&&!disposable)return json(res,403,{error:'Local Owner only'});
       return json(res,200,{attachments:disposable?[]:listAttachments()});
     }
+    if(path.startsWith('/api/mail/')){
+      if(actor.role!=='owner'||(!managed&&!disposable))return json(res,403,{error:'Private workspace owner required'});
+      const op=path.slice(10);
+      if(req.method!=='POST'||req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,405,{error:'Expected JSON POST'});
+      const data=await body(req);
+      if(!data||Array.isArray(data)||typeof data!=='object')return json(res,400,{error:'Invalid request'});
+      if(op==='demo'&&!limitRequest(req,res,agentChatLimit))return;
+      try{return json(res,200,await (await mailOperations()).handle(op,data,data.source))}
+      catch{return json(res,400,{error:'Mail operation declined. Check local permissions, input, pilot scope or current review status.'})}
+    }
     if(path.startsWith('/api/inbox-triage')){
       if(actor.role!=='owner'||(!localAuth&&!disposable))return json(res,403,{error:'Local Owner only'});
       if(req.method==='GET'&&path==='/api/inbox-triage')return json(res,200,{results:await inboxResults(db),liveInbox:false});
@@ -461,7 +477,7 @@ const server = createServer(httpOptions, async (req, res) => {
         graph,
         history: await versions.history(),
         published: await get('published', null),
-        runs: await listDag(),
+        runs: (await listDag()).filter(r=>actor.role==='owner'||!r.mail),
       });
     }
     const diff = path.match(/^\/api\/dag\/diff\/(\d+)$/);
@@ -696,6 +712,11 @@ if (remote) {
   listeners.push(remote);
   remote.listen(Number(process.env.RELAY_TLS_PORT), process.env.RELAY_TLS_HOST || '127.0.0.1');
 }
+let mailTick;
+const mailTimer=setInterval(()=>{
+ if(!leader||stopping||mailTick||(!mailModule&&process.env.RELAY_MAIL_POLL!=='enabled'))return;
+ mailTick=mailOperations().then(m=>m.tick()).catch(()=>console.error('Private mail maintenance paused')).finally(()=>{mailTick=null});
+},60000);
 let sending;
 const deliveryTimer = setInterval(() => {
   if (!leader || sending || stopping) return;
@@ -718,10 +739,11 @@ async function shutdown() {
   stopping = true;
   pendingAuth?.close?.();
   clearInterval(timer);
+  clearInterval(mailTimer);
   clearInterval(deliveryTimer);
   for (const child of workers) child.kill();
   const until = Date.now() + 100000;
-  while ((workers.size || ticking || sending) && Date.now() < until)
+  while ((workers.size || ticking || sending || mailTick) && Date.now() < until)
     await new Promise((resolve) => setTimeout(resolve, 100));
   await Promise.all(listeners.map((s) => new Promise((resolve) => s.close(resolve))));
   await db.close();
