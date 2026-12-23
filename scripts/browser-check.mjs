@@ -152,6 +152,15 @@ try {
         await p.getByText(/Draft r1 · Not published/).waitFor();
         await button('Publish saved revision').click();
         await p.getByText(/Draft r1 · Published r1/).waitFor();
+        await p.getByPlaceholder('Instructions, role and limits').fill('Revised synthetic instructions: cite the evidence.');
+        await button('Save agent draft').click();
+        await p.getByText(/Draft r2 · Published r1/).waitFor();
+        await button('Evaluate RSI candidate').click();
+        await p.getByText(/RSI synthetic checks: baseline/).waitFor();
+        assert.equal(await button('Promote evaluated candidate').isDisabled(),true);
+        await button('Publish saved revision').click();
+        await p.getByText(/Draft r2 · Published r2/).waitFor();
+
       }
       await capture('agentbuilder');
     }
@@ -168,6 +177,20 @@ try {
     }
   }
   await view('builder');
+  if(!readonly){
+    await button('Agent team').click();
+    await p.getByLabel('Published agent revision').selectOption({label:'Synthetic support analyst · r1'});
+    assert.equal(await p.getByLabel('Agent instructions').isDisabled(),true);
+    await button('Save workflow').click();
+    const dag=await (await p.request.get(url+'/api/dag')).json();
+    const pinned=dag.graph.nodes.find(n=>n.agentRelease);
+    assert.equal(pinned.agentRelease.revision,1);
+    assert.match(pinned.task,/Summarize the evidence/);
+    await button('▶ Run saved graph').click();
+    await button('Approve simulated effect').waitFor();
+    const run=(await (await p.request.get(url+'/api/dag')).json()).runs[0];
+    assert.equal(run.graph.nodes.find(n=>n.agentRelease).agentRelease.revision,1);
+  }
   await p.locator('.command-management > summary').click();
   await p.getByText(/^OAuth connections ·/).click();
   await p.locator('.oauth-card').last().waitFor();

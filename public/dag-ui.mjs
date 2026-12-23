@@ -421,6 +421,7 @@ export async function mountDag(content) {
       const label = el(inspector, 'label', name, 'action-field');
       const select = dropdown(label, choices, name);
       select.value = n[key] ?? fallback;
+      if(n.type==='agent'&&n.agentRelease&&['provider','tool','memory'].includes(key))select.disabled=true;
       select.onchange = () => { n[key] = numeric ? Number(select.value) : select.value; markDirty(); paintDependencies(); };
     }
     if (['github','npm','summary'].includes(n.type))
@@ -433,12 +434,24 @@ export async function mountDag(content) {
       const input = el(inspector, ai ? 'textarea' : 'input');
       input.setAttribute('aria-label', name);
       input.value = n[field] || '';
+      if(ai&&n.agentRelease)input.disabled=true;
       input.maxLength = ai ? 600 : 214;
       input.oninput = () => {
         n[field] = input.value;
         markDirty();
       };
       if (ai) {
+        const refs=model.agentReleases||[],pinned=n.agentRelease;
+        const options=[['','Custom agent node'],...refs.map(r=>[r.id+':'+r.revision,r.spec.name+' · r'+r.revision])];
+        if(pinned&&!options.some(([v])=>v===pinned.id+':'+pinned.revision))options.push([pinned.id+':'+pinned.revision,'Pinned revision '+pinned.revision]);
+        const pin=dropdown(inspector,options,'Published agent revision');
+        pin.value=pinned?pinned.id+':'+pinned.revision:'';
+        pin.onchange=()=>{const found=refs.find(r=>r.id+':'+r.revision===pin.value);
+          if(found){n.agentRelease={id:found.id,revision:found.revision};n.task=found.spec.instructions;n.provider=found.spec.provider;n.tool=found.spec.tool==='provided-evidence'?'upstream':'none';n.memory=0;}
+          else delete n.agentRelease;
+          markDirty();paint();paintInspector();paintDependencies();
+        };
+        el(inspector,'small',pinned?'Pinned configuration is read-only. Detach to customize.':'Select a published agent to reuse its exact saved configuration.','muted');
         setting('Model provider','provider',[['apple','Apple Intelligence · Mac'],['deterministic-test','Deterministic test · no AI']],'apple');
         setting('Evidence tool','tool',[['upstream','Upstream values'],['latest','Latest value'],['none','Priority only']],'upstream');
         setting('Run memory','memory',[0,1,2,3,4].map(i=>[i,i ? 'Last '+i+' agent answers' : 'Off']),0,true);

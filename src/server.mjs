@@ -1,4 +1,4 @@
-import {changeAgent,publishAgent,chatAgent} from './agent-library.mjs';
+import {changeAgent,publishAgent,chatAgent,publishedReleases,verifyAgentPins,evaluateCandidate,promoteEvaluated} from './agent-library.mjs';
 import {summarize} from './analytics.mjs';
 import {adapters} from './models.mjs';
 import {compareGraphs,release,settings} from './release.mjs';
@@ -280,6 +280,25 @@ const server = createServer(httpOptions, async (req, res) => {
         const input=await body(req);
         return json(res,200,await tx(async()=>{const next=publishAgent(await library(),input);await put('agent_library',next);await audit(db,actor.name,'agent.version.published',input.id);return next;}));
       }
+      if(req.method==='POST'&&path==='/api/agent-library/evaluate'){
+        if(!limitRequest(req,res,agentChatLimit))return;
+        const {id,base}=await body(req);
+        if(agentChatBusy)return json(res,429,{error:'Another local agent test is running'});
+        agentChatBusy=true;
+        try{
+          const a=(await library()).find(x=>x.id===id);
+          if(!a||a.revision!==base)throw Error('Agent changed; reload before evaluating');
+          const evaluation=await evaluateCandidate(a);
+          const next=await tx(async()=>{const rows=await library(),current=rows.find(x=>x.id===id);
+           if(!current||current.revision!==base||current.published?.revision!==evaluation.baselineRevision)throw Error('Agent changed during evaluation');
+           current.evaluation=evaluation;await put('agent_library',rows);await audit(db,actor.name,'agent.candidate.evaluated',id);return rows;
+          });return json(res,200,next);
+        }finally{agentChatBusy=false;}
+      }
+      if(req.method==='POST'&&path==='/api/agent-library/promote'){
+        const input=await body(req);
+        return json(res,200,await tx(async()=>{const next=promoteEvaluated(await library(),input);await put('agent_library',next);await audit(db,actor.name,'agent.candidate.promoted',input.id);return next;}));
+      }
       if(req.method==='POST'&&path==='/api/agent-library/test'){
         if(!limitRequest(req,res,agentChatLimit))return;
         if(agentChatBusy)return json(res,429,{error:'Another local agent test is running'});
@@ -391,6 +410,7 @@ const server = createServer(httpOptions, async (req, res) => {
     if (req.method === 'GET' && path === '/api/dag') {
       const { id, graph } = await versions.read();
       return json(res, 200, {
+        agentReleases: actor.role==='owner'?publishedReleases(await get('agent_library',[])):[],
         securedHook: !!process.env.RELAY_WEBHOOK_TOKEN,
         connections: actor.role==='owner'?(await db.prepare('SELECT provider FROM oauth ORDER BY provider').all()).map(
           (x) => x.provider,
@@ -422,6 +442,7 @@ const server = createServer(httpOptions, async (req, res) => {
       const { graph, base } = await body(req);
       validateDag(graph);
       const saved = await tx(async () => {
+        verifyAgentPins(graph,await get('agent_library',[]));
         const result = await versions.save(graph, base);
         await put('dag_graph', graph);
         await record('workflow.draft',String(result.id));
