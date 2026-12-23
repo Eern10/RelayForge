@@ -1,3 +1,4 @@
+import {cancel,retention,readiness,operationalLog} from './operations.mjs';
 import {install,governance,permitted,audit} from './governance.mjs';
 import { beginOAuth, connectionStatus } from './oauth.mjs';
 import { initialPolicyState, activeRevision, proposeRevision, promoteRevision, rollbackRevision } from './improvement.mjs';
@@ -67,10 +68,11 @@ const find = async (id) => {
   const x = await db.prepare('SELECT state FROM runs WHERE id=?').get(id);
   return x && JSON.parse(x.state);
 };
-const saveDag = (r) =>
-  db
-    .prepare('INSERT INTO dag_runs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state')
-    .run(r.id, JSON.stringify(r), r.created);
+const saveDag = async r=>{
+  await db.prepare('INSERT INTO dag_runs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state')
+    .run(r.id,JSON.stringify(r),r.created);
+  operationalLog('run.checkpoint',r.id,r.status);
+};
 const listDag = async () =>
   (await db.prepare('SELECT state FROM dag_runs ORDER BY created DESC LIMIT 50').all()).map((x) =>
     JSON.parse(x.state),
@@ -83,13 +85,13 @@ const { versions, store, jobs } = await tx(async () => {
   const versions = await workflowStore(db, await get('dag_graph', DEFAULT_DAG));
   await db.exec("CREATE INDEX IF NOT EXISTS run_status ON dag_runs(json_extract(state,'$.status'),created)");
   await db.exec(
-    "CREATE INDEX IF NOT EXISTS active_runs ON dag_runs(created) WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded')",
+    "CREATE INDEX IF NOT EXISTS active_runs ON dag_runs(created) WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')",
   );
   return { versions, store: await vault(db), jobs: await queue({ db, saveDag, findDag }) };
 });
 const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns });
 const active = db.prepare(
-  "SELECT count(*) AS n FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded')",
+  "SELECT count(*) AS n FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')",
 );
 const capacity = Number(process.env.RELAY_MAX_ACTIVE || 500);
 if (!Number.isSafeInteger(capacity) || capacity < 1) throw Error('Invalid queue limit');
@@ -173,9 +175,10 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/livez') return json(res, 200, { live: true });
     if (req.method === 'GET' && req.url === '/readyz') {
       try {
-        if (!(await writable())) return json(res, 503, { ready: false });
-        await health();
-        return json(res, stopping ? 503 : 200, { ready: !stopping });
+        const h=await health(), storage=await writable();
+        const waiting=await db.prepare("SELECT id FROM dag_runs WHERE json_extract(state,'$.status')='waiting_worker' LIMIT 1").get();
+        const status=readiness({storage,leader:h.elected!==false,workers:(await jobs.online(await clock())).length,waiting:!!waiting,stopping});
+        return json(res,status.ready?200:503,status);
       } catch {
         return json(res, 503, { ready: false });
       }
@@ -239,6 +242,21 @@ const server = createServer(async (req, res) => {
     if (!allows(path, req.headers.authorization)) {
       if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
       return json(res, 401, { error: 'Authentication required' });
+    }
+    if(req.method==='GET'&&path==='/api/ledger')return json(res,200,await db.prepare('SELECT run,node,status,updated FROM rf_effects ORDER BY updated DESC LIMIT 50').all());
+    const stopRun=path.match(/^\/api\/dag\/run\/([a-f0-9-]{36})\/cancel$/);
+    if(req.method==='POST'&&stopRun){
+      if((await body(req)).confirm!==true)throw Error('Confirm cancellation');
+      return json(res,200,await tx(async()=>cancel({db,findDag,saveDag},stopRun[1],actor.name,await clock())));
+    }
+    if(req.method==='POST'&&path==='/api/admin/retention'){
+      const {days,confirm}=await body(req);
+      const result=await tx(async()=>{
+        const result=await retention(db,days,await clock(),confirm===true);
+        if(result.applied)await audit(db,actor.name,'retention.apply',String(result.eligible));
+        return result;
+      });
+      return json(res,200,result);
     }
     if(req.method==='GET'&&path==='/api/session')return json(res,200,{paired:true,managed,workspace,...actor});
     if(req.method==='POST'&&path==='/api/logout'&&managed){await members.logout(req,res);return json(res,200,{ok:true})}
@@ -378,6 +396,7 @@ const server = createServer(async (req, res) => {
           const old = await findDag(previous);
           if ((!hook && version !== undefined && version !== old.version) || old.input.priority !== input.priority || old.input.timeout !== (input.timeout ?? false))
             throw Error('Event key already used with different input');
+          await audit(db,hook?'webhook':actor.name,'run.deduplicated',old.id);
           return { run: old, duplicate: true };
         }
         if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
@@ -395,6 +414,7 @@ const server = createServer(async (req, res) => {
         return { run, duplicate: false };
       });
       const { run, duplicate } = result;
+      res.setHeader('X-Relay-Run',run.id);
       return json(
         res,
         duplicate ? 200 : 201,

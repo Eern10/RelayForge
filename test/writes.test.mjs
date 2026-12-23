@@ -1,3 +1,4 @@
+import {install} from '../src/governance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { database } from '../src/database.mjs';
@@ -16,6 +17,7 @@ function graph(...steps) {
 }
 async function fixture() {
   const { db, tx } = await database({ RELAY_DB: ':memory:' });
+  await install({db,tx});
   db.exec('CREATE TABLE dag_runs(id TEXT PRIMARY KEY,state TEXT,created INTEGER)');
   const saveDag = (r) =>
     db.prepare('REPLACE INTO dag_runs VALUES(?,?,?)').run(r.id, JSON.stringify(r), r.created);

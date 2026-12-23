@@ -24,7 +24,7 @@ export function monitor({ db, mode, instance, clock, health, jobs, capacity }) {
  json_extract(state,'$.status') AS status,count(*) AS n FROM dag_runs
  WHERE created>=? GROUP BY 1,2 ORDER BY 1`);
   const live = db.prepare(`SELECT json_extract(state,'$.status') AS status,count(*) AS n,
- min(created) AS oldest FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded') GROUP BY 1`);
+ min(created) AS oldest FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled') GROUP BY 1`);
   const pgStatus =
     mode === 'postgres'
       ? db.prepare(`SELECT pg_is_in_recovery() AS replica,

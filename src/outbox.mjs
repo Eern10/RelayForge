@@ -69,8 +69,11 @@ export function dispatcher({
     try {
       const row = await tx(async () => {
         if (!(await owns())) return;
-        for (const x of await expired.all(now))
-          await saveDag(finish(JSON.parse(x.state), { status: 'uncertain' }, now));
+        for (const x of await expired.all(now)) {
+          const r=JSON.parse(x.state);
+          await db.prepare("UPDATE rf_effects SET status='uncertain',updated=? WHERE item=?").run(now,r.id+':'+r.review.node);
+          await saveDag(finish(r, { status: 'uncertain' }, now));
+        }
         return next.get();
       });
       if (!row) return;
@@ -98,6 +101,12 @@ export function dispatcher({
           );
           return false;
         }
+        const reserved=await db.prepare('INSERT INTO rf_effects VALUES(?,?,?,?,?) ON CONFLICT(item) DO NOTHING')
+          .run(id+':'+node,id,node,'dispatching',now);
+        if(!reserved.changes){
+          await saveDag(transition(r,'uncertain','Prior reservation found. Check provider without replay.',now));
+          return false;
+        }
         r.review.deadline = now + 60000;
         await saveDag(transition(r, 'dispatching', 'Dispatch reserved', now));
         return true;
@@ -111,7 +120,12 @@ export function dispatcher({
       }
       await tx(async () => {
         const r = await findDag(id);
-        if (r.status === 'dispatching') await saveDag(finish(r, result, Date.now()));
+        if (r.status === 'dispatching' && r.review.node===node) {
+          const at=await clock();
+          const outcome=['succeeded','failed'].includes(result?.status)?result:{status:'uncertain'};
+          await db.prepare('UPDATE rf_effects SET status=?,updated=? WHERE item=?').run(outcome.status,at,id+':'+node);
+          await saveDag(finish(r, outcome, at));
+        }
       });
     } finally {
       busy = false;
