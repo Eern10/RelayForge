@@ -166,6 +166,10 @@ try {
     assert.equal(r.events.filter(e=>e.kind==='failover').length,5);
     assert.equal(r.steps.agent4.agent.completedBy,'Captain America');
     assert.equal(r.effects.length,0);
+    if(process.env.RF_WORKSHOP_APPROVAL_SHOT){
+      await p.getByRole('button',{name:'Approve human step',exact:true}).scrollIntoViewIfNeeded();
+      await p.screenshot({path:process.env.RF_WORKSHOP_APPROVAL_SHOT});
+    }
     assert.match(await p.locator('article').innerText(),/deterministic-test/);
     p.once('dialog',d=>d.accept()); await button('Approve human step').click();
     await p.getByText('succeeded · 1 simulated effects recorded',{exact:true}).waitFor();

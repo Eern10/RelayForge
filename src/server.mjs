@@ -158,6 +158,7 @@ function launch() {
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/product.css': ['product.css', 'text/css; charset=utf-8'],
   '/monitor.mjs': ['monitor.mjs', 'text/javascript; charset=utf-8'],
   '/agent-builder.mjs': ['agent-builder.mjs', 'text/javascript; charset=utf-8'],
   '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
