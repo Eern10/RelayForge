@@ -25,7 +25,7 @@ export async function mailService({
   const open = (account) => journal({ db, tx, workspace, key, account });
   await tx(() => initMail(db));
   const demo = open("synthetic");
-  const label = env.RELAY_MAIL_LABEL,
+  const label = env.RELAY_MAIL_LABEL || (!fixture && env.RELAY_MAIL_LABEL_NAME==='RelayForge/Pilot' ? await vault.pilotLabel() : null),
     account = env.RELAY_MAIL_ACCOUNT?.toLowerCase();
   const pilot = !!(
     !fixture &&
@@ -55,6 +55,10 @@ export async function mailService({
     const profile = await api("profile");
     if (profile.emailAddress?.toLowerCase() !== account)
       throw Error("Unexpected mailbox");
+    if(env.RELAY_MAIL_LABEL_NAME){
+      const target=await api('labels/'+label);
+      if(target.type!=='user'||target.name!==env.RELAY_MAIL_LABEL_NAME)throw Error('Pilot label changed')
+    }
     return api;
   }
   async function poll() {

@@ -22,7 +22,7 @@ export async function beginOAuth(provider,store,{env=process.env,request=fetch,p
   const cfg=config(provider,env);
   const {client_id,redirect_uri,scope,desktop}=cfg;
   const pilot=['gmail_read','gmail_labels'].includes(provider);
-  if(pilot&&(!/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(env.RELAY_MAIL_ACCOUNT||'')||!/^Label_\d+$/.test(env.RELAY_MAIL_LABEL||'')))throw Error('Set a dedicated test mailbox and label first');
+  if(pilot&&(!/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(env.RELAY_MAIL_ACCOUNT||'')||(!/^Label_\d+$/.test(env.RELAY_MAIL_LABEL||'')&&env.RELAY_MAIL_LABEL_NAME!=='RelayForge/Pilot')))throw Error('Set a dedicated test mailbox and label first');
   const original=await store.binding(provider);
   const state=randomBytes(32).toString('hex');
   const verifier=randomBytes(48).toString('base64url');
@@ -72,8 +72,9 @@ export async function beginOAuth(provider,store,{env=process.env,request=fetch,p
         const {gmail}=await import('./mail-gmail.mjs');
         const api=gmail(grant.access,request);
         if((await api('profile')).emailAddress?.toLowerCase()!==env.RELAY_MAIL_ACCOUNT.toLowerCase())throw Error();
-        const label=await api('labels/'+env.RELAY_MAIL_LABEL);
-        if(label.type!=='user'||label.id!==env.RELAY_MAIL_LABEL)throw Error();
+        const label=env.RELAY_MAIL_LABEL?await api('labels/'+env.RELAY_MAIL_LABEL):(await api('labels',{fields:'labels(id,name,type)'})).labels.find(l=>l.name===env.RELAY_MAIL_LABEL_NAME);
+        if(label?.type!=='user'||!/^Label_\d+$/.test(label.id)||env.RELAY_MAIL_LABEL&&label.id!==env.RELAY_MAIL_LABEL)throw Error('Pilot label unavailable');
+        grant.pilotLabel=label.id;
       }
       if(await store.binding(provider)!==original)throw Error();
       await store.connect(provider,grant);

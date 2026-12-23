@@ -139,8 +139,13 @@ test('read callback requires the dedicated account and label, preserves the send
  const env={RELAY_VAULT_KEY:'12'.repeat(32),GOOGLE_READ_CLIENT_ID:'reader',GOOGLE_READ_CLIENT_SECRET:'mock',RELAY_MAIL_ACCOUNT:'test@example.invalid',RELAY_MAIL_LABEL:'Label_123'};
  const store=await vault(db,env);
  const original=await store.connect('gmail',{access:'fixture'});
- for(const mismatch of ['profile','label','scope','none']){
+ for(const mismatch of ['profile','label','scope','none','missing','named']){
+ if(['missing','named'].includes(mismatch)){
+   delete env.RELAY_MAIL_LABEL;
+   env.RELAY_MAIL_LABEL_NAME='RelayForge/Pilot';
+ }
  const request=async url=>{
+ if(String(url).includes('/labels?'))return Response.json({labels:[{id:'Label_999',type:'user',name:'RelayForge/Pilot2'},...(mismatch==='named'?[{id:'Label_456',type:'user',name:'RelayForge/Pilot'}]:[])]});
  if(String(url).endsWith('/profile'))return Response.json({emailAddress:mismatch==='profile'?'other@example.invalid':env.RELAY_MAIL_ACCOUNT});
  if(String(url).endsWith('/labels/Label_123'))return Response.json({type:mismatch==='label'?'system':'user',id:'Label_123'});
  return Response.json({access_token:'mock',expires_in:3600,scope:config('gmail_read',env).scope+(mismatch==='scope'?' other':'')})
@@ -148,7 +153,9 @@ test('read callback requires the dedicated account and label, preserves the send
  const auth=await beginOAuth('gmail_read',store,{env,request,port:0,ttl:3000});
  const state=new URL(auth.url).searchParams.get('state');
  await fetch('http://127.0.0.1:'+auth.port+'/oauth/callback?code=unit&state='+state);
- assert.equal(await auth.done,mismatch==='none'?'connected':'failed');
+ assert.equal(await auth.done,['none','named'].includes(mismatch)?'connected':'failed');
+ if(mismatch==='missing')assert.equal(await store.pilotLabel(),'Label_123');
+ if(mismatch==='named')assert.equal(await store.pilotLabel(),'Label_456');
  assert.equal(await store.binding('gmail'),original)
  }
 })

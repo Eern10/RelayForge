@@ -107,6 +107,11 @@ export async function vault(db, env = process.env, request = fetch) {
   }
   return {
     inspect,
+    async pilotLabel(){
+      const row=await read('gmail_read');
+      if(!row)return null;
+      return open(row).pilotLabel;
+    },
     async manage(p,reference,action){
       if(!Object.hasOwn(providers,p)||!['test','disconnect','revoke'].includes(action))throw Error('Invalid connection operation');
       const row=await read(p);
@@ -159,6 +164,7 @@ export async function vault(db, env = process.env, request = fetch) {
         { grant_type: 'refresh_token', refresh_token: t.refresh },
         request,
       );
+      if(p==='gmail_read'&&t.pilotLabel)next.pilotLabel=t.pilotLabel;
       if (
         !(
           await db
