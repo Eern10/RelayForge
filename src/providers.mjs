@@ -6,10 +6,12 @@ export const providers = {
   sheets: { scope: 'https://www.googleapis.com/auth/spreadsheets' },
   slack: { scope: 'chat:write' },
 };
+export const mailScopes = Object.freeze({gmail_read:{scope:'https://www.googleapis.com/auth/gmail.readonly'},gmail_labels:{scope:'https://www.googleapis.com/auth/gmail.modify'}});
 export function config(type, env = process.env) {
-  if (!Object.hasOwn(providers, type)) throw Error('Choose gmail, sheets or slack');
+  if (!Object.hasOwn(providers, type)&&!Object.hasOwn(mailScopes,type)) throw Error('Choose gmail, sheets or slack');
   const slack = type === 'slack',
-    prefix = slack ? 'SLACK' : 'GOOGLE';
+    prefix = slack ? 'SLACK' : type==='gmail_read'?'GOOGLE_READ':type==='gmail_labels'?'GOOGLE_LABELS':'GOOGLE';
+  if(Object.hasOwn(mailScopes,type)&&env[prefix+'_CLIENT_ID'] && (env[prefix+'_CLIENT_ID']===env.GOOGLE_CLIENT_ID||env.GOOGLE_READ_CLIENT_ID===env.GOOGLE_LABELS_CLIENT_ID)) throw Error('Use distinct Gmail clients');
   const desktop = slack && env.SLACK_OAUTH_MODE === 'desktop';
   if (slack && !['desktop','bot'].includes(env.SLACK_OAUTH_MODE || 'bot')) throw Error('Invalid Slack OAuth mode');
   const client_id = env[prefix + '_CLIENT_ID'],
@@ -35,7 +37,7 @@ export function config(type, env = process.env) {
     desktop,
     client_secret,
     redirect_uri,
-    scope: providers[type].scope,
+    scope: (providers[type]??mailScopes[type]).scope,
     authorize: slack
       ? 'https://slack.com/oauth/v2/authorize'
       : 'https://accounts.google.com/o/oauth2/v2/auth',
@@ -60,6 +62,7 @@ export async function exchange(cfg, grant, request = fetch) {
   if (grant.grant_type === 'authorization_code' && !data.scope) throw Error('Required scope missing');
   if (data.scope && (typeof data.scope !== 'string' || !data.scope.split(/[ ,]+/).includes(cfg.scope)))
     throw Error('Required scope missing');
+  if(Object.values(mailScopes).some(v=>v.scope===cfg.scope)&&data.scope&&data.scope!==cfg.scope)throw Error('Unexpected mail permissions');
   return {
     access: data.access_token,
     refresh: data.refresh_token ?? grant.refresh_token,
