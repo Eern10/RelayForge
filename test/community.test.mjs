@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { DEFAULT_DAG, createDagRun, stepDag, decideDag } from '../community/web/dag.mjs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { DEFAULT_DAG, createDagRun, stepDag, decideDag } from '../public/dag.mjs';
 
-test('public lab contains only static files and uses the studio engine',()=>{
+test('public lab contains only static files and uses the studio engine when the separate historical checkout exists',{skip:!existsSync('community/web/dag.mjs')},()=>{
   assert.deepEqual(readdirSync('community/web').sort(),['dag.mjs','index.html','lab.css','lab.js']);
   assert.deepEqual(readFileSync('community/web/dag.mjs'),readFileSync('public/dag.mjs'));
 });

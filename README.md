@@ -1,4 +1,37 @@
-# RelayForge 1.3.0 · Command Centre
+# RelayForge · Agentic Workflow Automation
+
+![RelayForge workflow architecture — animated illustration](docs/media/relayforge-flow.svg)
+
+**A local-first, n8n-inspired workflow platform with editable nodes, real human authorization, agent failover and durable execution evidence.** Built with Node.js, JavaScript, SQLite/PostgreSQL, LangGraph, LangChain and Apple Foundation Models. The product UI uses native web modules, SVG, CSS, and Figma-inspired motion.
+
+### See it work
+
+[![Human approval pause in the actual RelayForge editor — click for video](docs/media/workflow-preview.png)](docs/media/workflow-editor.webm)
+
+- [Live running editor demo (video)](docs/media/workflow-editor.webm) — nodes added individually, a real local execution pauses for a human, then completes. Isolated test data; no external mail is sent in the video.
+- [Inbox intelligence demo (video)](docs/media/inbox-intelligence.webm) — actual local app processing six synthetic scenarios with routing, review and quarantine.
+- [Verified live Gmail results and limitations](docs/portfolio-evidence.md) — sanitized execution evidence from real provider calls, separate from simulations.
+
+### What is verified
+
+| Capability | Evidence |
+| --- | --- |
+| Reusable workflow canvas | Editable nodes, directional connections, persisted versions and live execution status |
+| Human-in-the-loop | Exact plain-text Gmail approval in the paired local owner browser; durable outbox and duplicate reservation protection |
+| Gmail | Real provider acceptance for approved sends, separate reader grant, bounded pilot intake, duplicate prevention and correlated permanent-bounce detection |
+| Agent orchestration | Worker-isolated primary/reserve recovery; local Apple model and deterministic test adapter |
+| Inbox intelligence | LangGraph checkpoints, hybrid local vector retrieval, evidence gates, escalation and policy rollback |
+| Validation | **108 automated tests passed**; latest live Gmail workflow completed all five nodes |
+
+**Boundaries:** local working prototype, not a generally deployed production product. Slack and Sheets are connector implementations with live grants pending. Cloud Kubernetes/AWS configuration is not a live deployment. Learned vector embeddings, broader classification validation and sustained production reliability remain open. The permanent bounce feature distinguishes provider acceptance from confirmed delivery failure.
+
+### Learn the architecture
+
+[Inbox graph and operator guide](docs/mail-operations.md) · [Agent Builder](AGENT-BUILDER.md) · [Security and trust boundaries](SECURITY-HARDENING.md) · [Source layout and operating guide](GUIDE.md)
+
+---
+
+## Command Centre — detailed operating notes (historical checkpoints marked)
 
 [Inbox Intelligence operator guide, architecture, pilot setup and test results](docs/mail-operations.md)
 
@@ -14,7 +47,7 @@ The existing Node.js coordinator serves the launcher and browser modules. SQLite
 
 Connections checks provider state. Administration manages local roles and audit history. Operations summarizes persisted events and exposes cancellation and delivery records. Settings compares and releases revisions and previews bounded cleanup. A reservation that loses its acknowledgement goes to operator reconciliation. The deterministic test adapter demonstrates execution on Linux. A reserve worker still shares the same model provider.
 
-Verification on this Mac covered 69 regression tests, both installed and isolated Chrome checks, 13 Linux VM tests, a 100-run local PostgreSQL load and a 40-run database recovery drill. Live OAuth, provider writes, production traffic and multi-host deployment remain unverified.
+Verification on this Mac covered 69 regression tests, both installed and isolated Chrome checks, 13 Linux VM tests, a 100-run local PostgreSQL load and a 40-run database recovery drill. At that historical checkpoint, live OAuth and provider writes were unverified; current Gmail results are documented above. Production traffic and multi-host deployment remain unverified.
 
 ## HTTP security hardening follow-up
 
@@ -43,12 +76,12 @@ The browser uses native JavaScript modules, CSS, SVG and the Web Animations API.
 2. Branches match priority or literal text in the latest output. Inactive branches are skipped. GitHub and npm read nodes have fixed origins. Read attempts are capped at three. The demo timeout and simulated effect nodes deliberately use fixtures.
 3. The agent adapter in `src/models.mjs` receives selected upstream values and optional memory from up to four completed agent ancestors on the active path. The evidence builder keeps valid JSON under 4,800 bytes. Memory is run-scoped, reconstructed from stored outputs and separate from tool inputs. It is not a cross-run vector store. Input and output data can persist in run history. Keep secrets out of prompts, labels and workflow fields.
 4. A primary error or expired 120-second lease permits one reserve claim by another compatible worker ID. A heartbeat cannot keep an AI attempt alive indefinitely. Late or mismatched results are rejected. Missing reserve capacity fails after a bounded wait. Distinct processes on a Mac can share the same underlying model outage.
-5. An optional attachment adds the latest output to a Gmail or Slack body or a RAW Sheets cell. The destination remains fixed. The exact action pauses for a separate terminal decision with `npm run review -- RUN_ID`. The outbox checks the payload, binding and approval age, reserves the send durably, then contacts the provider. Ambiguous sends require manual reconciliation. There is no universal exactly-once delivery guarantee.
+5. An optional attachment adds the latest output to a Gmail or Slack body or a RAW Sheets cell. The destination remains fixed. Eligible immediate plain-text Gmail successors can be approved through the Human Approval node with exact payload review in the local owner browser. Other writes pause for a separate terminal decision with `npm run review -- RUN_ID`. The outbox checks the payload, binding and approval age, reserves the send durably, then contacts the provider. Ambiguous sends require manual reconciliation. There is no universal exactly-once delivery guarantee.
 6. Improvement Lab evaluates a fixed catalogue of policy changes against development and holdout cases. Explicit promotion requires an eligible current candidate. Audit history and prior revisions survive rollback. No code rewriting or model training is performed. The incident classifier, MCP fixtures and distillation exercise are separate research features.
 
 ## OAuth and operator boundaries
 
-See [LIVE.md](LIVE.md) for client registration and callback details. Use a unique 32-byte hex RELAY_VAULT_KEY in the private environment. OAuth grants are encrypted with AES-GCM. Google uses state and PKCE. Slack desktop PKCE uses a localhost callback and user scope. The bot option requires an approved HTTPS callback. Initial exchanges must return the requested scope. Each provider has one local connection. No real provider account was linked during verification.
+See [LIVE.md](LIVE.md) for client registration and callback details. Use a unique 32-byte hex RELAY_VAULT_KEY in the private environment. OAuth grants are encrypted with AES-GCM. Google uses state and PKCE. Slack desktop PKCE uses a localhost callback and user scope. The bot option requires an approved HTTPS callback. Initial exchanges must return the requested scope. Each provider has one local connection. The original validation was mocked; separate live Gmail read/send grants are now verified locally.
 
 | Action | Scope | After explicit account authorization |
 |---|---|---|
