@@ -1,9 +1,9 @@
-/* RelayForge Workshop — intentional light palette. The legacy Agent Roster is excluded.
+/* RelayForge Workshop — intentional light palette. The Agent Roster shares the shell; portrait artwork remains independent.
    Paper is the work surface, clay is the brand/action, olive is completion, ochre is review.
    Keep these palette and component rules together instead of creating screen-specific neon accents. */
 .rf-nav-group { display:grid; gap:2px; margin-bottom:7px; }
 .rf-nav-heading { display:none; }
-body.rf-product:not(.rf-roster-mode) {
+body.command.rf-product:not(.rf-dark) {
   color-scheme:light;
   --bg:#f3f0e9; --side:#eeebe3; --surface:#fffcf6; --border:#d6cec0;
   --text:#292c28; --muted:#62675f; --green:#286745; --accent:#9b4e34;
@@ -13,155 +13,249 @@ body.rf-product:not(.rf-roster-mode) {
   --olive:#315b40; --olive-wash:#e5efe4; --ochre-wash:#fff0d2;
   background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
-body.rf-product:not(.rf-roster-mode) .shell>aside { background:#eeebe3; border-color:#d3cabb; box-shadow:none; gap:14px; }
-body.rf-product:not(.rf-roster-mode) .logo { color:var(--ink); letter-spacing:-.045em; font-weight:780; }
-body.rf-product:not(.rf-roster-mode) .logo small {color:#797367;letter-spacing:.12em;}
-body.rf-product:not(.rf-roster-mode) .logo .mark {background:var(--clay);color:white;border:0;border-radius:7px;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .logo .mark span {color:#fbe8c9;}
-body.rf-product:not(.rf-roster-mode) .command-workspace,body.rf-product:not(.rf-roster-mode) .foot {background:#f7f4ed;border:1px solid var(--line);box-shadow:none;color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .workspace-icon {background:var(--clay-wash);color:var(--clay-dark);}
-body.rf-product:not(.rf-roster-mode) .foot small {color:var(--muted);}
-body.rf-product:not(.rf-roster-mode) .foot-dot {background:var(--olive);box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) nav {gap:8px;}
-body.rf-product:not(.rf-roster-mode) .rf-nav-heading {display:block;font-size:10px;font-weight:750;letter-spacing:.075em;color:#80796c;padding:8px 8px 4px;}
-body.rf-product:not(.rf-roster-mode) nav button {color:#5c6058;background:transparent;box-shadow:none;border:1px solid transparent;border-radius:5px;min-height:31px;padding-top:6px;padding-bottom:6px;font-weight:520;text-align:left;}
-body.rf-product:not(.rf-roster-mode) nav button::before {color:#82786e;}
-body.rf-product:not(.rf-roster-mode) nav button.on {background:#e9d7c8;color:#65331f;border:1px solid #e0c7b3;box-shadow:inset 3px 0 var(--clay);font-weight:710;}
-body.rf-product:not(.rf-roster-mode) nav button.on::before,body.rf-product:not(.rf-roster-mode) .nav-count {color:var(--clay-dark);}
-body.rf-product:not(.rf-roster-mode) main>header {border-bottom:1px solid var(--line);padding-bottom:11px;}
-body.rf-product:not(.rf-roster-mode) main>header .workspace-header strong {color:var(--ink);font-weight:650;}
-body.rf-product:not(.rf-roster-mode) .eyebrow,body.rf-product:not(.rf-roster-mode) .overline {font-family:inherit;font-weight:700;letter-spacing:.09em;color:#746e62;}
-body.rf-product:not(.rf-roster-mode) .title,body.rf-product:not(.rf-roster-mode) h1 {color:var(--ink);letter-spacing:-.035em;}
-body.rf-product:not(.rf-roster-mode) :is(.panel,.card,.canvas-panel,.inspector,.dag-toolbar,.metric,.dag-canvas,.oauth-card) {background:var(--paper);border-color:var(--line);box-shadow:none;border-radius:var(--radius);}
-body.rf-product:not(.rf-roster-mode) :is(.panel,.card,.metric,.canvas-panel,.dag-canvas,.inspector)::before {display:none;}
-body.rf-product:not(.rf-roster-mode) :is(.panel,.card) h2 {color:var(--ink);font-weight:700;}
-body.rf-product:not(.rf-roster-mode) .cardhead, body.rf-product:not(.rf-roster-mode) :is(.row,th,td) {border-color:var(--line);}
-body.rf-product:not(.rf-roster-mode) :is(.badge,.pill,.tag) {background:var(--quiet);color:#5c6057;border:1px solid var(--line);font-family:inherit;letter-spacing:0;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .badge {background:var(--olive-wash);color:var(--olive);border-color:#b8d0ba;}
-body.rf-product:not(.rf-roster-mode) :is(button,input,select,textarea) {background:var(--paper);border:1px solid #c9c1b4;color:var(--ink);border-radius:6px;box-shadow:none;transition:background .13s,border-color .13s;}
-body.rf-product:not(.rf-roster-mode) button:hover:not(:disabled) {background:#f0eae0;border-color:#ad9a87;transform:none;}
-body.rf-product:not(.rf-roster-mode) :is(button,input,select,textarea):focus-visible {outline:2px solid var(--clay);outline-offset:2px;}
-body.rf-product:not(.rf-roster-mode) .primary,body.rf-product:not(.rf-roster-mode) .dag-editor-actions .dag-run-controls .primary {background:var(--clay);color:#fff;border:1px solid var(--clay);box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .primary:hover:not(:disabled) {background:var(--clay-dark);color:white;border-color:var(--clay-dark);}
-body.rf-product:not(.rf-roster-mode) .danger {background:#fff3ee;color:var(--red);border-color:#dfb5ad;}
-body.rf-product:not(.rf-roster-mode) .metric {background:#f8f5ee;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .metric strong {color:var(--ink);font-weight:750;}
-body.rf-product:not(.rf-roster-mode) .metric::after {display:none;}
-body.rf-product:not(.rf-roster-mode) .metric label {color:var(--muted);}
-body.rf-product:not(.rf-roster-mode) :is(pre,.node-preview,.hook-example pre,.run) {background:#f4f1ea;border-color:var(--line);color:#444c43;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .run.sel {background:#ebdfd2;color:var(--clay-dark);border-color:#b8896e;}
-body.rf-product:not(.rf-roster-mode) :is(.alert,.pulse-alert) {background:var(--ochre-wash);border-color:#d6b56e;color:#755014;}
-body.rf-product:not(.rf-roster-mode) a {color:var(--clay-dark);}
-body.rf-product:not(.rf-roster-mode) .dag-editor-title {color:var(--ink);font-size:clamp(24px,2.5vw,36px);letter-spacing:-.035em;}
-body.rf-product:not(.rf-roster-mode) .dag-editor-meta {color:var(--muted);font-family:inherit;}
-body.rf-product:not(.rf-roster-mode) .dag-editor-actions>.primary {background:var(--paper);color:var(--clay-dark);border-color:#bb8f74;}
-body.rf-product:not(.rf-roster-mode) .dag-editor-actions .dag-run-controls strong {color:var(--muted);font-family:inherit;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace>.dag-edit-controls {background:#fffcf7;border-color:var(--line);border-radius:7px;}
-body.rf-product:not(.rf-roster-mode) .dag-editor-nav button {background:transparent;color:#595f56;border-color:transparent;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-layout {background:#f8f5ef;border:1px solid #d7cdbd;border-radius:9px;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-canvas {background:#f8f5ef;border:0;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-strip {background:#fbf9f3;border-color:var(--line);}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-strip strong {color:var(--ink);font-weight:650;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-viewport {background:#f8f5ef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='3' cy='3' r='1' fill='%23d1cabe'/%3E%3C/svg%3E") 0 0/22px 22px;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-board {background:transparent;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .inspector {background:#fffdf8;border-color:var(--line);box-shadow:none;border-radius:0;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node {background:#fffdf8;border:1px solid #9e9e90;color:var(--ink);box-shadow:0 1px 3px #5d422916;border-radius:8px;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.picked {border:2px solid var(--clay);box-shadow:0 0 0 2px #a14e3118;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node-text strong {color:var(--ink);font-size:12px;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node-text small {color:#646b60;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node .dag-icon {background:#f2eee5;border-color:#d5cbb9;color:var(--clay-dark);border-radius:7px;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node .dag-character-icon {background:transparent;border:0;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node .dag-brand-icon {background:white;border-color:#d4cbbb;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-succeeded {border-color:#4e895c;background:#f3f9ee;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-succeeded .dag-node-text small {color:var(--olive);}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node:is(.state-waiting_worker,.state-waiting_mail,.state-waiting_review,.state-waiting_approval,.state-uncertain,.state-retry_wait) {border-color:#bd8b40;background:#fff6df;box-shadow:0 0 0 2px #c0954520;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-failed {border-color:#bc5a50;background:#fff2ed;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-running,body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-running_worker {border-color:var(--clay);box-shadow:0 0 0 2px #a14e3125;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.dag-approval .dag-icon {background:#fff0d2;color:#895c16;border-color:#cbbb92;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.dag-approval.state-succeeded .dag-icon {background:var(--olive-wash);color:var(--olive);border-color:#85ad8b;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.dag-approval .dag-node-text small {color:#785c33;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge {stroke:#8c8b7d;filter:none;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge.edge-completed,body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge.branch-true {stroke:#40845a;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge.edge-waiting,body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge.branch-false {stroke:#b08038;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge.edge-failed {stroke:#b64c45;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-flow-preview {stroke:#af8a73;stroke-width:2;filter:none;animation-duration:2.8s;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-flow-execution {stroke:#36804b;stroke-width:3;filter:none;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-port {fill:#f5eee4;stroke:#9b907e;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-edge-label {fill:#514c43;stroke:#f8f5ef;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-canvas-legend {background:#faf7f0;border-color:var(--line);color:#5e6258;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-canvas-legend span {color:#5f6057;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-dependency-card {background:#fffdf8;color:var(--ink);border-color:#b7aa96;box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-dependency-card :is(small,strong),body.rf-product:not(.rf-roster-mode) .dag-inspector-agent h2 {color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node-search {color:var(--ink);background:var(--paper);border-color:var(--line);}
-body.rf-product:not(.rf-roster-mode) .human-review-card {background:#fff8e8;border:1px solid #c8a56a;box-shadow:none;color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .human-review-icon {background:#ffedcb;color:#865c20;border-color:#c8a56a;}
-body.rf-product:not(.rf-roster-mode) .human-review-header .eyebrow,body.rf-product:not(.rf-roster-mode) .human-review-status {color:#77511e;}
-body.rf-product:not(.rf-roster-mode) .human-review-status {background:#f7e5be;border-color:#ceaf73;}
-body.rf-product:not(.rf-roster-mode) .human-review-evidence {background:#fffdf7;color:#3e4038;border-color:#dfcaa4;}
-body.rf-product:not(.rf-roster-mode) .human-review-card .primary {background:var(--clay);color:white;border-color:var(--clay);}
-body.rf-product:not(.rf-roster-mode) .human-review-card .outline {border-color:#bcaa92;color:#76554f;}
-body.rf-product:not(.rf-roster-mode) .rf-inbox {background:var(--paper);border-color:var(--line);}
-body.rf-product:not(.rf-roster-mode) .rf-inbox .mi-panes {border-color:var(--line);border-radius:8px;}
-body.rf-product:not(.rf-roster-mode) .rf-inbox :is(.mi-rail,.mi-detail,.mi-text,.mi-metrics div) {background:#f8f5ee;border-color:var(--line);color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .rf-inbox .mi-metrics strong,body.rf-product:not(.rf-roster-mode) .rf-inbox :is(small,summary) {color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .rf-inbox .mi-case {background:#fffcf6;color:var(--ink);border-color:var(--line);border-radius:6px;}
-body.rf-product:not(.rf-roster-mode) .rf-inbox .mi-case[aria-pressed=true] {background:var(--clay-wash);border-color:#b48972;}
-body.rf-product:not(.rf-roster-mode) .rf-inbox .mi-steps span {background:var(--olive-wash);color:var(--olive);border-color:#bdd0b9;}
-body.rf-product:not(.rf-roster-mode) .rf-inbox :is(input,select,textarea) {background:var(--paper);color:var(--ink);border-color:var(--line);}
-body.rf-product:not(.rf-roster-mode) .oauth-card :is(a,code) {color:var(--clay-dark);}
-body.rf-product:not(.rf-roster-mode) .oauth-card small {color:var(--amber);}
-body.rf-product:not(.rf-roster-mode) .mail-live-step {background:#f5f1e7;border-color:var(--line);color:var(--ink);box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .shell>aside { background:#eeebe3; border-color:#d3cabb; box-shadow:none; gap:14px; }
+body.command.rf-product:not(.rf-dark) .logo { color:var(--ink); letter-spacing:-.045em; font-weight:780; }
+body.command.rf-product:not(.rf-dark) .logo small {color:#797367;letter-spacing:.12em;}
+body.command.rf-product:not(.rf-dark) .logo .mark {background:var(--clay);color:white;border:0;border-radius:7px;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .logo .mark span {color:#fbe8c9;}
+body.command.rf-product:not(.rf-dark) .command-workspace,body.command.rf-product:not(.rf-dark) .foot {background:#f7f4ed;border:1px solid var(--line);box-shadow:none;color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .workspace-icon {background:var(--clay-wash);color:var(--clay-dark);}
+body.command.rf-product:not(.rf-dark) .foot small {color:var(--muted);}
+body.command.rf-product:not(.rf-dark) .foot-dot {background:var(--olive);box-shadow:none;}
+body.command.rf-product:not(.rf-dark) nav {gap:8px;}
+body.command.rf-product:not(.rf-dark) .rf-nav-heading {display:block;font-size:10px;font-weight:750;letter-spacing:.075em;color:#80796c;padding:8px 8px 4px;}
+body.command.rf-product:not(.rf-dark) nav button {color:#5c6058;background:transparent;box-shadow:none;border:1px solid transparent;border-radius:5px;min-height:31px;padding-top:6px;padding-bottom:6px;font-weight:520;text-align:left;}
+body.command.rf-product:not(.rf-dark) nav button::before {color:#82786e;}
+body.command.rf-product:not(.rf-dark) nav button.on {background:#e9d7c8;color:#65331f;border:1px solid #e0c7b3;box-shadow:inset 3px 0 var(--clay);font-weight:710;}
+body.command.rf-product:not(.rf-dark) nav button.on::before,body.command.rf-product:not(.rf-dark) .nav-count {color:var(--clay-dark);}
+body.command.rf-product:not(.rf-dark) main>header {border-bottom:1px solid var(--line);padding-bottom:11px;}
+body.command.rf-product:not(.rf-dark) main>header .workspace-header strong {color:var(--ink);font-weight:650;}
+body.command.rf-product:not(.rf-dark) .eyebrow,body.command.rf-product:not(.rf-dark) .overline {font-family:inherit;font-weight:700;letter-spacing:.09em;color:#746e62;}
+body.command.rf-product:not(.rf-dark) .title,body.command.rf-product:not(.rf-dark) h1 {color:var(--ink);letter-spacing:-.035em;}
+body.command.rf-product:not(.rf-dark) :is(.panel,.card,.canvas-panel,.inspector,.dag-toolbar,.metric,.dag-canvas,.oauth-card) {background:var(--paper);border-color:var(--line);box-shadow:none;border-radius:var(--radius);}
+body.command.rf-product:not(.rf-dark) :is(.panel,.card,.metric,.canvas-panel,.dag-canvas,.inspector)::before {display:none;}
+body.command.rf-product:not(.rf-dark) :is(.panel,.card) h2 {color:var(--ink);font-weight:700;}
+body.command.rf-product:not(.rf-dark) .cardhead, body.command.rf-product:not(.rf-dark) :is(.row,th,td) {border-color:var(--line);}
+body.command.rf-product:not(.rf-dark) :is(.badge,.pill,.tag) {background:var(--quiet);color:#5c6057;border:1px solid var(--line);font-family:inherit;letter-spacing:0;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .badge {background:var(--olive-wash);color:var(--olive);border-color:#b8d0ba;}
+body.command.rf-product:not(.rf-dark) :is(button,input,select,textarea) {background:var(--paper);border:1px solid #c9c1b4;color:var(--ink);border-radius:6px;box-shadow:none;transition:background .13s,border-color .13s;}
+body.command.rf-product:not(.rf-dark) button:hover:not(:disabled) {background:#f0eae0;border-color:#ad9a87;transform:none;}
+body.command.rf-product:not(.rf-dark) :is(button,input,select,textarea):focus-visible {outline:2px solid var(--clay);outline-offset:2px;}
+body.command.rf-product:not(.rf-dark) .primary,body.command.rf-product:not(.rf-dark) .dag-editor-actions .dag-run-controls .primary {background:var(--clay);color:#fff;border:1px solid var(--clay);box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .primary:hover:not(:disabled) {background:var(--clay-dark);color:white;border-color:var(--clay-dark);}
+body.command.rf-product:not(.rf-dark) .danger {background:#fff3ee;color:var(--red);border-color:#dfb5ad;}
+body.command.rf-product:not(.rf-dark) .metric {background:#f8f5ee;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .metric strong {color:var(--ink);font-weight:750;}
+body.command.rf-product:not(.rf-dark) .metric::after {display:none;}
+body.command.rf-product:not(.rf-dark) .metric label {color:var(--muted);}
+body.command.rf-product:not(.rf-dark) :is(pre,.node-preview,.hook-example pre,.run) {background:#f4f1ea;border-color:var(--line);color:#444c43;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .run.sel {background:#ebdfd2;color:var(--clay-dark);border-color:#b8896e;}
+body.command.rf-product:not(.rf-dark) :is(.alert,.pulse-alert) {background:var(--ochre-wash);border-color:#d6b56e;color:#755014;}
+body.command.rf-product:not(.rf-dark) a {color:var(--clay-dark);}
+body.command.rf-product:not(.rf-dark) .dag-editor-title {color:var(--ink);font-size:clamp(24px,2.5vw,36px);letter-spacing:-.035em;}
+body.command.rf-product:not(.rf-dark) .dag-editor-meta {color:var(--muted);font-family:inherit;}
+body.command.rf-product:not(.rf-dark) .dag-editor-actions>.primary {background:var(--paper);color:var(--clay-dark);border-color:#bb8f74;}
+body.command.rf-product:not(.rf-dark) .dag-editor-actions .dag-run-controls strong {color:var(--muted);font-family:inherit;}
+body.command.rf-product:not(.rf-dark) .dag-workspace>.dag-edit-controls {background:#fffcf7;border-color:var(--line);border-radius:7px;}
+body.command.rf-product:not(.rf-dark) .dag-editor-nav button {background:transparent;color:#595f56;border-color:transparent;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-layout {background:#f8f5ef;border:1px solid #d7cdbd;border-radius:9px;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-canvas {background:#f8f5ef;border:0;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-strip {background:#fbf9f3;border-color:var(--line);}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-strip strong {color:var(--ink);font-weight:650;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-viewport {background:#f8f5ef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='3' cy='3' r='1' fill='%23d1cabe'/%3E%3C/svg%3E") 0 0/22px 22px;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-board {background:transparent;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .inspector {background:#fffdf8;border-color:var(--line);box-shadow:none;border-radius:0;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node {background:#fffdf8;border:1px solid #9e9e90;color:var(--ink);box-shadow:0 1px 3px #5d422916;border-radius:8px;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.picked {border:2px solid var(--clay);box-shadow:0 0 0 2px #a14e3118;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node-text strong {color:var(--ink);font-size:12px;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node-text small {color:#646b60;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node .dag-icon {background:#f2eee5;border-color:#d5cbb9;color:var(--clay-dark);border-radius:7px;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node .dag-character-icon {background:transparent;border:0;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node .dag-brand-icon {background:white;border-color:#d4cbbb;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-succeeded {border-color:#4e895c;background:#f3f9ee;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-succeeded .dag-node-text small {color:var(--olive);}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node:is(.state-waiting_worker,.state-waiting_mail,.state-waiting_review,.state-waiting_approval,.state-uncertain,.state-retry_wait) {border-color:#bd8b40;background:#fff6df;box-shadow:0 0 0 2px #c0954520;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-failed {border-color:#bc5a50;background:#fff2ed;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-running,body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-running_worker {border-color:var(--clay);box-shadow:0 0 0 2px #a14e3125;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.dag-approval .dag-icon {background:#fff0d2;color:#895c16;border-color:#cbbb92;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.dag-approval.state-succeeded .dag-icon {background:var(--olive-wash);color:var(--olive);border-color:#85ad8b;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.dag-approval .dag-node-text small {color:#785c33;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge {stroke:#8c8b7d;filter:none;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge.edge-completed,body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge.branch-true {stroke:#40845a;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge.edge-waiting,body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge.branch-false {stroke:#b08038;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge.edge-failed {stroke:#b64c45;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-flow-preview {stroke:#af8a73;stroke-width:2;filter:none;animation-duration:2.8s;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-flow-execution {stroke:#36804b;stroke-width:3;filter:none;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-port {fill:#f5eee4;stroke:#9b907e;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-edge-label {fill:#514c43;stroke:#f8f5ef;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-canvas-legend {background:#faf7f0;border-color:var(--line);color:#5e6258;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-canvas-legend span {color:#5f6057;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-dependency-card {background:#fffdf8;color:var(--ink);border-color:#b7aa96;box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-dependency-card :is(small,strong),body.command.rf-product:not(.rf-dark) .dag-inspector-agent h2 {color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node-search {color:var(--ink);background:var(--paper);border-color:var(--line);}
+body.command.rf-product:not(.rf-dark) .human-review-card {background:#fff8e8;border:1px solid #c8a56a;box-shadow:none;color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .human-review-icon {background:#ffedcb;color:#865c20;border-color:#c8a56a;}
+body.command.rf-product:not(.rf-dark) .human-review-header .eyebrow,body.command.rf-product:not(.rf-dark) .human-review-status {color:#77511e;}
+body.command.rf-product:not(.rf-dark) .human-review-status {background:#f7e5be;border-color:#ceaf73;}
+body.command.rf-product:not(.rf-dark) .human-review-evidence {background:#fffdf7;color:#3e4038;border-color:#dfcaa4;}
+body.command.rf-product:not(.rf-dark) .human-review-card .primary {background:var(--clay);color:white;border-color:var(--clay);}
+body.command.rf-product:not(.rf-dark) .human-review-card .outline {border-color:#bcaa92;color:#76554f;}
+body.command.rf-product:not(.rf-dark) .rf-inbox {background:var(--paper);border-color:var(--line);}
+body.command.rf-product:not(.rf-dark) .rf-inbox .mi-panes {border-color:var(--line);border-radius:8px;}
+body.command.rf-product:not(.rf-dark) .rf-inbox :is(.mi-rail,.mi-detail,.mi-text,.mi-metrics div) {background:#f8f5ee;border-color:var(--line);color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .rf-inbox .mi-metrics strong,body.command.rf-product:not(.rf-dark) .rf-inbox :is(small,summary) {color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .rf-inbox .mi-case {background:#fffcf6;color:var(--ink);border-color:var(--line);border-radius:6px;}
+body.command.rf-product:not(.rf-dark) .rf-inbox .mi-case[aria-pressed=true] {background:var(--clay-wash);border-color:#b48972;}
+body.command.rf-product:not(.rf-dark) .rf-inbox .mi-steps span {background:var(--olive-wash);color:var(--olive);border-color:#bdd0b9;}
+body.command.rf-product:not(.rf-dark) .rf-inbox :is(input,select,textarea) {background:var(--paper);color:var(--ink);border-color:var(--line);}
+body.command.rf-product:not(.rf-dark) .oauth-card :is(a,code) {color:var(--clay-dark);}
+body.command.rf-product:not(.rf-dark) .oauth-card small {color:var(--amber);}
+body.command.rf-product:not(.rf-dark) .mail-live-step {background:#f5f1e7;border-color:var(--line);color:var(--ink);box-shadow:none;}
 /* Home and pairing surfaces keep the same workshop palette. */
-body.rf-product:not(.rf-roster-mode) .rf-launch {background:var(--bg);color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .rf-launch :is(.rf-launch-card,.rf-launch-instance,.rf-launch-tile,.rf-instance-input) {background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .rf-launch :is(h1,h2,strong) {color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .rf-launch :is(.rf-launch-muted,.rf-launch-kicker,.rf-launch-footer,.rf-launch-validation,.rf-launch-tile small,.rf-launch-hero p) {color:#69685e;}
-body.rf-product:not(.rf-roster-mode) .rf-launch :is(.rf-launch-logo,.rf-instance-symbol,.rf-tile-icon,.rf-input-icon) {background:var(--clay);color:white;border-color:var(--clay);box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .rf-launch :is(.rf-launch-status,.rf-instance-ready) {background:var(--olive-wash);color:var(--olive);border-color:#becfb9;}
-body.rf-product:not(.rf-roster-mode) .rf-launch-hero {background:none;}
+body.command.rf-product:not(.rf-dark) .rf-launch {background:var(--bg);color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .rf-launch :is(.rf-launch-card,.rf-launch-instance,.rf-launch-tile,.rf-instance-input) {background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .rf-launch :is(h1,h2,strong) {color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .rf-launch :is(.rf-launch-muted,.rf-launch-kicker,.rf-launch-footer,.rf-launch-validation,.rf-launch-tile small,.rf-launch-hero p) {color:#69685e;}
+body.command.rf-product:not(.rf-dark) .rf-launch :is(.rf-launch-logo,.rf-instance-symbol,.rf-tile-icon,.rf-input-icon) {background:var(--clay);color:white;border-color:var(--clay);box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .rf-launch :is(.rf-launch-status,.rf-instance-ready) {background:var(--olive-wash);color:var(--olive);border-color:#becfb9;}
+body.command.rf-product:not(.rf-dark) .rf-launch-hero {background:none;}
 /* Remaining operational panels use the brand palette, with no decorative card glows. */
-body.rf-product:not(.rf-roster-mode) :is(.rf-platform,.rf-monitor,.agent-rsi-lab,.agent-showcase,.studio-summary) {background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:none;}
-body.rf-product:not(.rf-roster-mode) .agent-showcase-copy :is(h2,p,small) {color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .agent-deck-card {background:#f8f0e4;color:var(--ink);border-color:#bdad93;box-shadow:0 3px 11px #725e4220;}
-body.rf-product:not(.rf-roster-mode) .agent-deck-card :is(small,strong,span:not(.agent-deck-motif)) {color:var(--ink);}
-body.rf-product:not(.rf-roster-mode) .agent-rsi-lab h3 {color:var(--clay-dark);}
-body.rf-product:not(.rf-roster-mode) .agent-rsi-lab p {color:var(--muted);}
-@media(max-width:760px) { .rf-nav-group { display:flex;flex-shrink:0;gap:2px;margin:0; } body.rf-product:not(.rf-roster-mode) .rf-nav-heading{display:none;} }
+body.command.rf-product:not(.rf-dark) :is(.rf-platform,.rf-monitor,.agent-rsi-lab,.agent-showcase,.studio-summary) {background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:none;}
+body.command.rf-product:not(.rf-dark) .agent-showcase-copy :is(h2,p,small) {color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .agent-deck-card {background:#f8f0e4;color:var(--ink);border-color:#bdad93;box-shadow:0 3px 11px #725e4220;}
+body.command.rf-product:not(.rf-dark) .agent-deck-card :is(small,strong,span:not(.agent-deck-motif)) {color:var(--ink);}
+body.command.rf-product:not(.rf-dark) .agent-rsi-lab h3 {color:var(--clay-dark);}
+body.command.rf-product:not(.rf-dark) .agent-rsi-lab p {color:var(--muted);}
+@media(max-width:760px) { .rf-nav-group { display:flex;flex-shrink:0;gap:2px;margin:0; } body.command.rf-product:not(.rf-dark) .rf-nav-heading{display:none;} }
 
 /* Solid surfaces only; motion denotes workflow execution rather than decoration. */
-body.rf-product:not(.rf-roster-mode) #content>:is(section,.studio-summary,.studio-layout,.grid,.statgrid){animation:none;opacity:1;transform:none}
-body.rf-product:not(.rf-roster-mode) :is(.panel,.card,.canvas-panel,.inspector,.metric,.dag-node,.dag-view-modes,.rf-launch,.rf-launch-card,.rf-launch-instance,.rf-launch-tile,.agent-deck-card,.agent-rsi-step,.agent-builder-card,.studio-summary,.rf-inbox,.mi-detail,.dag-toolbar,.dag-strip,.dag-canvas,.human-review-card,.dag-dependency-card){background-image:none!important}
-body.rf-product:not(.rf-roster-mode) input{accent-color:var(--clay)}
-body.rf-product:not(.rf-roster-mode) .dag-editor-title{white-space:nowrap;font-size:clamp(19px,2vw,32px)}
-body.rf-product:not(.rf-roster-mode) .dag-editor-head{flex-wrap:wrap}
-body.rf-product:not(.rf-roster-mode) .dag-view-modes{background:#efeae0;border-color:var(--line)}
-body.rf-product:not(.rf-roster-mode) .dag-view-modes button{color:var(--muted)}
-body.rf-product:not(.rf-roster-mode) .dag-view-modes button[aria-pressed=true]{background:var(--clay-wash);color:var(--clay-dark);box-shadow:none}
-body.rf-product:not(.rf-roster-mode) .dag-flow-preview.branch-true{stroke:var(--olive)}
-body.rf-product:not(.rf-roster-mode) .dag-flow-preview.branch-false{stroke:var(--amber)}
-body.rf-product:not(.rf-roster-mode) .dag-preview-motion .dag-node.picked{filter:none}
-body.rf-product:not(.rf-roster-mode) .rf-launch-hero{text-align:left;max-width:1020px;width:100%;margin:22px auto 12px}
-body.rf-product:not(.rf-roster-mode) .rf-launch-hero h1{font-size:clamp(38px,5vw,60px)}
-body.rf-product:not(.rf-roster-mode) .rf-launch :is(.rf-launch-brand small,.rf-launch-kicker,.rf-launch-arrow,.rf-launch-label){color:var(--clay-dark)}
-body.rf-product:not(.rf-roster-mode) nav button[data-view=agentbuilder]::before{content:"◇"}
-body.rf-product:not(.rf-roster-mode) :is(.agent-builder-card,.agent-rsi-step){background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:none}
-body.rf-product:not(.rf-roster-mode) :is(.agent-builder-card,.agent-rsi-step) :is(h2,h3,strong,label,small){color:var(--ink)}
-body.rf-product:not(.rf-roster-mode) .agent-showcase{background-image:none;box-shadow:none}
-@media(max-width:760px){body.rf-product:not(.rf-roster-mode) .dag-editor-title{white-space:normal}}
-@media(prefers-reduced-motion:reduce){body.rf-product:not(.rf-roster-mode) :is(.dag-flow-preview,.dag-flow-execution){animation:none}}
+body.command.rf-product:not(.rf-dark) #content>:is(section,.studio-summary,.studio-layout,.grid,.statgrid){animation:none;opacity:1;transform:none}
+body.command.rf-product:not(.rf-dark) :is(.panel,.card,.canvas-panel,.inspector,.metric,.dag-node,.dag-view-modes,.rf-launch,.rf-launch-card,.rf-launch-instance,.rf-launch-tile,.agent-deck-card,.agent-rsi-step,.agent-builder-card,.studio-summary,.rf-inbox,.mi-detail,.dag-toolbar,.dag-strip,.dag-canvas,.human-review-card,.dag-dependency-card){background-image:none!important}
+body.command.rf-product:not(.rf-dark) input{accent-color:var(--clay)}
+body.command.rf-product:not(.rf-dark) .dag-editor-title{white-space:nowrap;font-size:clamp(19px,2vw,32px)}
+body.command.rf-product:not(.rf-dark) .dag-editor-head{flex-wrap:wrap}
+body.command.rf-product:not(.rf-dark) .dag-view-modes{background:#efeae0;border-color:var(--line)}
+body.command.rf-product:not(.rf-dark) .dag-view-modes button{color:var(--muted)}
+body.command.rf-product:not(.rf-dark) .dag-view-modes button[aria-pressed=true]{background:var(--clay-wash);color:var(--clay-dark);box-shadow:none}
+body.command.rf-product:not(.rf-dark) .dag-flow-preview.branch-true{stroke:var(--olive)}
+body.command.rf-product:not(.rf-dark) .dag-flow-preview.branch-false{stroke:var(--amber)}
+body.command.rf-product:not(.rf-dark) .dag-preview-motion .dag-node.picked{filter:none}
+body.command.rf-product:not(.rf-dark) .rf-launch-hero{text-align:left;max-width:1020px;width:100%;margin:22px auto 12px}
+body.command.rf-product:not(.rf-dark) .rf-launch-hero h1{font-size:clamp(38px,5vw,60px)}
+body.command.rf-product:not(.rf-dark) .rf-launch :is(.rf-launch-brand small,.rf-launch-kicker,.rf-launch-arrow,.rf-launch-label){color:var(--clay-dark)}
+body.command.rf-product:not(.rf-dark) nav button[data-view=agentbuilder]::before{content:"◇"}
+body.command.rf-product:not(.rf-dark) :is(.agent-builder-card,.agent-rsi-step){background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:none}
+body.command.rf-product:not(.rf-dark) :is(.agent-builder-card,.agent-rsi-step) :is(h2,h3,strong,label,small){color:var(--ink)}
+body.command.rf-product:not(.rf-dark) .agent-showcase{background-image:none;box-shadow:none}
+@media(max-width:760px){body.command.rf-product:not(.rf-dark) .dag-editor-title{white-space:normal}}
+@media(prefers-reduced-motion:reduce){body.command.rf-product:not(.rf-dark) :is(.dag-flow-preview,.dag-flow-execution){animation:none}}
 /* Legacy graph and benchmark primitives share the same solid palette. */
-body.rf-product:not(.rf-roster-mode) :is(.graph,.dag-board,.pulse-bars){background:var(--quiet);border-color:var(--line);box-shadow:none}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-board{background:transparent}
-body.rf-product:not(.rf-roster-mode) .node{background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:none}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node:has(.dag-brand-icon){background-image:none}
-body.rf-product:not(.rf-roster-mode) .agent-rsi-step::before{display:none}
+body.command.rf-product:not(.rf-dark) :is(.graph,.dag-board,.pulse-bars){background:var(--quiet);border-color:var(--line);box-shadow:none}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-board{background:transparent}
+body.command.rf-product:not(.rf-dark) .node{background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:none}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node:has(.dag-brand-icon){background-image:none}
+body.command.rf-product:not(.rf-dark) .agent-rsi-step::before{display:none}
 /* Explicit contrast for provider-specific tiles and a compact action row. */
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node:has(.dag-brand-icon) .dag-node-text strong{color:var(--ink)}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node:has(.dag-brand-icon) .dag-node-text small{color:var(--muted)}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-succeeded:has(.dag-brand-icon) .dag-node-text small{color:var(--olive)}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.state-succeeded:has(.dag-brand-icon){background:var(--olive-wash);border-color:#85ad8b}
-body.rf-product:not(.rf-roster-mode) .dag-editor-head{align-items:flex-start;gap:12px}
-body.rf-product:not(.rf-roster-mode) .dag-editor-actions{flex:1 1 540px;justify-content:flex-start;align-content:flex-start}
-body.rf-product:not(.rf-roster-mode) .dag-editor-actions .dag-run-controls{flex-wrap:wrap;background:transparent;justify-content:flex-start}
-body.rf-product:not(.rf-roster-mode) .dag-editor-actions>.primary{align-self:flex-start}
-body.rf-product:not(.rf-roster-mode) .dag-workspace .dag-node.picked{box-shadow:0 0 0 2px #a14e3128;filter:none}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node:has(.dag-brand-icon) .dag-node-text strong{color:var(--ink)}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node:has(.dag-brand-icon) .dag-node-text small{color:var(--muted)}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-succeeded:has(.dag-brand-icon) .dag-node-text small{color:var(--olive)}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.state-succeeded:has(.dag-brand-icon){background:var(--olive-wash);border-color:#85ad8b}
+body.command.rf-product:not(.rf-dark) .dag-editor-head{align-items:flex-start;gap:12px}
+body.command.rf-product:not(.rf-dark) .dag-editor-actions{flex:1 1 540px;justify-content:flex-start;align-content:flex-start}
+body.command.rf-product:not(.rf-dark) .dag-editor-actions .dag-run-controls{flex-wrap:wrap;background:transparent;justify-content:flex-start}
+body.command.rf-product:not(.rf-dark) .dag-editor-actions>.primary{align-self:flex-start}
+body.command.rf-product:not(.rf-dark) .dag-workspace .dag-node.picked{box-shadow:0 0 0 2px #a14e3128;filter:none}
+
+/* Roster: theme the work surface, not the portrait vectors or choreography. */
+body.command.rf-product:not(.rf-dark).rf-roster-mode :is(.agent-hero,.character-mission,.handoff-stage,.reserve-team,.agent-card,.reserve-card,.reserve-config,.reserve-map,.handoff-caption,.standby-legend){background:var(--paper);background-image:none;border-color:var(--line);color:var(--ink);box-shadow:none}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .agent-hero-metrics div{background:var(--quiet);border-color:var(--line)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .agent-hero-metrics strong{color:var(--olive)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .agent-hero-metrics small{color:var(--muted)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .agent-card{border-top:2px solid var(--character,var(--line))}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .agent-card .role,body.command.rf-product:not(.rf-dark).rf-roster-mode .reserve-head small{color:var(--clay-dark);font-family:inherit;letter-spacing:.02em}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .handoff-stage{background:var(--quiet)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-slot b{background:var(--paper);color:var(--ink);text-shadow:none}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-slot.active{background:var(--clay-wash);border-color:var(--clay);box-shadow:0 0 0 2px #a14e3120}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-slot.active b{color:var(--clay-dark)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-slot.receiving{border-color:var(--clay)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-slot.passed .character-indicator{background:var(--olive-wash);border-color:#a8beaa;color:var(--olive)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-indicator{background:var(--paper);color:var(--muted);border-color:var(--line)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .standby-slot{background:#f6f1e7;border-color:#b9a78a}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .standby-slot .character-indicator{background:var(--ochre-wash);color:var(--amber);border-color:#c9ad79}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .standby-legend span+span,body.command.rf-product:not(.rf-dark).rf-roster-mode .fallback-link{color:var(--amber)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .handoff-caption strong{color:var(--clay-dark)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .handoff-track{stroke:#9b9382}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .handoff-signal{stroke:var(--clay);filter:none}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .handoff-signal.lit{stroke:var(--clay-dark)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .handoff-signal.done{stroke:var(--olive)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .feedback-track,body.command.rf-product:not(.rf-dark).rf-roster-mode .standby-track{stroke:#ae8445}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .feedback-signal{stroke:var(--amber)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .feedback-label{fill:var(--amber)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .connector-pill{background:var(--quiet);color:var(--clay-dark);border-color:var(--line)}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .character-traveler{background:var(--sheet,var(--paper));box-shadow:0 0 0 2px var(--clay);filter:none}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .reserve-card{border-top:2px solid var(--character,var(--line))}
+body.command.rf-product:not(.rf-dark).rf-roster-mode .reserve-config select{border-color:var(--line)}
+
+/* Theme selector is present on both the launcher and every workspace view. */
+body.command.rf-product .rf-header-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body.command.rf-product button.rf-theme-toggle{width:40px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:6px;font-size:20px;line-height:1;font-family:system-ui,sans-serif}
+body.command.rf-product:not(.rf-dark) .dag-motion-label{background:var(--quiet);color:var(--muted);border-color:var(--line)}
+/* Night Workshop: warm charcoal, clay, olive and ochre. All shell fills are solid. */
+body.command.rf-product.rf-dark{
+ color-scheme:dark;--bg:#20231f;--side:#252923;--surface:#2c312b;--text:#f1eee6;--muted:#bbbdb0;--border:#4b5146;--accent:#e6ae8b;--green:#a6c9a1;--amber:#e6bf77;--red:#f2a39d;
+ --paper:#2c312b;--quiet:#252923;--line:#4b5146;--ink:#f1eee6;--clay:#a14e31;--clay-dark:#e6ae8b;--olive:#a6c9a1;--clay-wash:#4d382e;--olive-wash:#344437;--ochre-wash:#493a27;
+ background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+body.command.rf-product.rf-dark *{background-image:none!important}
+body.command.rf-product.rf-dark :is(.shell>aside,.rf-launch,.graph,.dag-board,.dag-viewport,.handoff-stage){background:var(--bg);border-color:var(--line);box-shadow:none}
+body.command.rf-product.rf-dark :is(.panel,.card,.metric,.canvas-panel,.inspector,.dag-toolbar,.dag-canvas,.studio-summary,.agent-hero,.character-mission,.reserve-card,.reserve-config,.reserve-map,.handoff-caption,.standby-legend,.rf-launch-card,.rf-launch-instance,.rf-launch-tile,.rf-instance-input,.rf-platform,.rf-monitor,.agent-rsi-lab,.agent-builder-card,.agent-showcase,.agent-deck-card,.agent-rsi-step,.rf-inbox,.mi-rail,.mi-detail,.mi-case,.mi-metrics div,.oauth-card,.mail-live-step,.dag-edit-controls,.dag-layout,.dag-strip,.dag-view-modes,.dag-dependency-card,.dag-canvas-legend,.node,.dag-node,.run,pre,.node-preview,.hook-example pre,.command-workspace,.foot,.agent-hero-metrics div){background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:none}
+body.command.rf-product.rf-dark :is(.card,.panel,.metric,.canvas-panel,.dag-canvas,.inspector,.agent-rsi-step)::before,body.command.rf-product.rf-dark .metric::after{display:none}
+body.command.rf-product.rf-dark .logo,body.command.rf-product.rf-dark :is(h1,h2,h3,strong,.dag-editor-title,.dag-node-text strong,.dag-capability-info strong,.dag-inspector-agent h2){color:var(--ink)}
+body.command.rf-product.rf-dark :is(.eyebrow,.overline,.logo small,.subtitle,.rf-launch-kicker,.rf-launch-muted,.dag-editor-meta,.dag-node-text small,.dag-capability-info small,.agent-card .role,.reserve-head small,.workspace-header strong,.rf-launch-hero p,.rf-launch-footer,.rf-launch-tile small){color:var(--muted)}
+body.command.rf-product.rf-dark :is(.mark,.rf-launch-logo,.rf-instance-symbol,.rf-tile-icon,.rf-input-icon){background:var(--clay);border-color:var(--clay);color:#fff;box-shadow:none}
+body.command.rf-product.rf-dark .logo .mark span{color:#fff}
+body.command.rf-product.rf-dark .workspace-icon{background:var(--clay-wash);color:#e6ae8b}
+body.command.rf-product.rf-dark .rf-nav-heading{display:block;padding:8px 8px 4px;font-size:10px;font-weight:750;letter-spacing:.075em;color:var(--muted)}
+body.command.rf-product.rf-dark nav button{background:transparent;color:var(--muted);border-color:transparent;box-shadow:none}
+body.command.rf-product.rf-dark nav button.on{background:var(--clay-wash);border-color:#75523d;color:#f4cdb3;box-shadow:inset 3px 0 #c97e55}
+body.command.rf-product.rf-dark nav button::before,body.command.rf-product.rf-dark .nav-count{color:var(--muted)}
+body.command.rf-product.rf-dark :is(button,input,select,textarea){background:#30362e;color:var(--ink);border-color:var(--line);box-shadow:none}
+body.command.rf-product.rf-dark button:hover:not(:disabled){background:#3e453a;border-color:#86775d;transform:none}
+body.command.rf-product.rf-dark :is(button,input,select,textarea):focus-visible{outline:2px solid #e6ae8b;outline-offset:2px}
+body.command.rf-product.rf-dark .primary,body.command.rf-product.rf-dark .dag-editor-actions .dag-run-controls .primary{background:var(--clay);color:#fff;border-color:#c37c57;box-shadow:none}
+body.command.rf-product.rf-dark .primary:hover:not(:disabled){background:#8c4129;color:white}
+body.command.rf-product.rf-dark .danger{background:#4a2926;color:var(--red);border-color:#91625e}
+body.command.rf-product.rf-dark :is(.badge,.pill,.tag,.rf-launch-status,.rf-instance-ready){background:var(--olive-wash);border-color:#59715b;color:var(--green);box-shadow:none}
+body.command.rf-product.rf-dark :is(.alert,.pulse-alert,.human-review-card,.human-review-status,.human-review-icon){background:var(--ochre-wash);color:var(--amber);border-color:#816737;box-shadow:none}
+body.command.rf-product.rf-dark .human-review-evidence{background:#242823;color:var(--ink);border-color:#816737}
+body.command.rf-product.rf-dark .human-review-header .eyebrow{color:var(--amber)}
+body.command.rf-product.rf-dark :is(.dag-icon,.dag-capability-icon,.dag-motion-label){background:#3c4238;color:#e6ae8b;border-color:var(--line);box-shadow:none}
+body.command.rf-product.rf-dark :is(.dag-character-icon,.dag-capability-icon.cap-3){background:transparent;border:0}
+body.command.rf-product.rf-dark .dag-brand-icon{background:#fff;border-color:#aaa99d}
+body.command.rf-product.rf-dark .dag-view-modes button[aria-pressed=true]{background:var(--clay-wash);color:#f4cdb3;box-shadow:none}
+body.command.rf-product.rf-dark .dag-node:has(.dag-brand-icon) .dag-node-text strong{color:var(--ink)}
+body.command.rf-product.rf-dark .dag-node:has(.dag-brand-icon) .dag-node-text small{color:var(--muted)}
+body.command.rf-product.rf-dark .dag-node.state-succeeded{background:var(--olive-wash);border-color:#729274}
+body.command.rf-product.rf-dark .dag-node:is(.state-waiting_worker,.state-waiting_mail,.state-waiting_review,.state-waiting_approval,.state-uncertain,.state-retry_wait){background:var(--ochre-wash);border-color:#bd8b40}
+body.command.rf-product.rf-dark .dag-node.state-failed{background:#4a2926;border-color:#b97770}
+body.command.rf-product.rf-dark .dag-node.picked{border-color:#e6ae8b;box-shadow:0 0 0 2px #e6ae8b33;filter:none}
+body.command.rf-product.rf-dark :is(.dag-edge,.handoff-track){stroke:#9f9b88;filter:none}
+body.command.rf-product.rf-dark :is(.dag-flow-preview,.handoff-signal){stroke:#d1946c;filter:none}
+body.command.rf-product.rf-dark :is(.dag-edge.edge-completed,.dag-edge.branch-true,.dag-flow-execution,.handoff-signal.done){stroke:var(--green);filter:none}
+body.command.rf-product.rf-dark :is(.dag-edge.branch-false,.dag-edge.edge-waiting,.standby-track,.feedback-signal){stroke:var(--amber);filter:none}
+body.command.rf-product.rf-dark .dag-edge.edge-failed{stroke:var(--red)}
+body.command.rf-product.rf-dark .feedback-label{fill:var(--amber)}
+body.command.rf-product.rf-dark .dag-edge-label{fill:var(--ink);stroke:var(--bg)}
+body.command.rf-product.rf-dark .character-slot b{background:#30362e;color:var(--ink);text-shadow:none}
+body.command.rf-product.rf-dark .character-slot.active{background:var(--clay-wash);border-color:#d1946c;box-shadow:none}
+body.command.rf-product.rf-dark .character-slot.active b{color:#f4cdb3}
+body.command.rf-product.rf-dark .standby-slot{background:#30362e;border-color:#807558}
+body.command.rf-product.rf-dark .character-indicator{background:#30362e;color:var(--muted);border-color:var(--line)}
+body.command.rf-product.rf-dark .standby-slot .character-indicator{background:var(--ochre-wash);color:var(--amber);border-color:#816737}
+body.command.rf-product.rf-dark .character-traveler{background:var(--paper);box-shadow:0 0 0 2px #d1946c;filter:none}
+body.command.rf-product.rf-dark .standby-legend span+span,body.command.rf-product.rf-dark .fallback-link{color:var(--amber)}
+body.command.rf-product.rf-dark .connector-pill{background:var(--quiet);color:var(--accent);border-color:var(--line)}
+body.command.rf-product.rf-dark :is(.cardhead,.row,th,td){border-color:var(--line)}
+body.command.rf-product.rf-dark a{color:var(--accent)}
+body.command.rf-product.rf-dark input{accent-color:#c97e55}
+@media(max-width:760px){body.command.rf-product.rf-dark .rf-nav-heading{display:none}}

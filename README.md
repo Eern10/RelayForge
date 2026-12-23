@@ -25,6 +25,15 @@ The Workshop theme uses paper, ink, clay and olive to distinguish editing, autho
 
 ### Agent team · animated mission handoff
 
+The same eleven-character canvas supports two solid-colour modes. Use the moon/sun control in any workspace header or the instance launcher; the browser remembers the selection.
+
+| Light Workshop | Night Workshop |
+| --- | --- |
+| ![Light roster screenshot](docs/media/roster-light.png) | ![Night roster screenshot](docs/media/roster-dark.png) |
+
+Both screenshots use an isolated fixture. Portraits, connections and illustrative choreography are retained in each mode. [Editable Figma theme board](https://www.figma.com/design/i9A7YGaYyhaxc94fwROtX9?node-id=11-231) (access subject to existing file permissions).
+
+
 ![RelayForge eleven-agent roster — captured mid-animation in the running application](docs/media/agent-mission.png)
 
 Six lead roles and five standby routes, shown in the existing character-inspired animation. This is the private design illustration, not eleven independent AI models. The backend separately verifies worker-level primary/reserve failover through durable execution events.

@@ -38,6 +38,15 @@ try {
     }
   }
   await p.locator('.rf-open-instance').waitFor();
+  if(!readonly){
+    await p.getByRole('button',{name:'Switch to dark mode',exact:true}).click();
+    assert.equal(await p.locator('body').evaluate(e=>e.classList.contains('rf-dark')),true);
+    await p.reload();
+    await p.getByRole('button',{name:'Switch to light mode',exact:true}).waitFor();
+    assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 35, 31)');
+    await p.getByRole('button',{name:'Switch to light mode',exact:true}).click();
+    assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(243, 240, 233)');
+  }
   await p.waitForFunction(()=>!document.querySelector('.rf-launch-status').textContent.includes('Checking'));
   await capture('launcher');
   await p.locator('.rf-open-instance').click();
@@ -259,8 +268,23 @@ try {
     await p.locator('#handoff-full').waitFor();
     assert.equal(await p.locator('.character-portrait svg:visible').count(),11);
     assert.equal(await p.locator('.standby-slot:visible').count(),5);
+    assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
+    assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(246, 243, 235)');
+    if(!readonly && process.env.RF_WORKSHOP_ROSTER_SHOT){
+      await p.locator('.character-mission').scrollIntoViewIfNeeded();
+      await p.screenshot({path:process.env.RF_WORKSHOP_ROSTER_SHOT});
+    }
     await capture("agents");
     if(!readonly){
+      await p.getByRole('button',{name:'Switch to dark mode',exact:true}).click();
+      assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 35, 31)');
+      assert.equal(await p.locator('.handoff-stage').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
+      assert.equal(await p.locator('.character-portrait svg:visible').count(),11);
+      if(process.env.RF_WORKSHOP_DARK_SHOT){
+        await p.locator('.character-mission').scrollIntoViewIfNeeded();
+        await p.screenshot({path:process.env.RF_WORKSHOP_DARK_SHOT});
+      }
+      await p.getByRole('button',{name:'Switch to light mode',exact:true}).click();
       await p.locator('#handoff-full').click();
       await p.getByText('11 / 11 COMPLETE',{exact:true}).waitFor();
       await p.locator('#handoff-reset').click();

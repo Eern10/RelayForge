@@ -2,6 +2,26 @@ import {mountMail} from '/mail.mjs';
 import {mountAgentBuilder} from '/agent-builder.mjs';
 import {session,platform} from '/platform.mjs';
 let principal;
+const themeStorageKey='relayforge.workspace.theme';
+function readTheme(){try{return localStorage.getItem(themeStorageKey)==='dark'?'dark':'light';}catch{return 'light';}}
+let theme=readTheme();
+function applyTheme(next,persist=false){
+ theme=next==='dark'?'dark':'light';
+ document.body.classList.toggle('rf-dark',theme==='dark');
+ if(persist)try{localStorage.setItem(themeStorageKey,theme)}catch{}
+ document.querySelectorAll('[data-theme-toggle]').forEach(control=>{
+  const dark=theme==='dark',label=dark?'Switch to light mode':'Switch to dark mode';
+  control.textContent=dark?'☀':'☾';
+  control.setAttribute('aria-label',label);
+  control.setAttribute('title',label);
+  control.setAttribute('aria-pressed',String(dark));
+ });
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-theme-toggle]'))applyTheme(theme==='dark'?'light':'dark',true);
+});
+applyTheme(theme);
+
 import {mountConnections} from '/connections.mjs';
 import {mountMonitor} from '/monitor.mjs';
 import {mountDag} from '/dag-ui.mjs';
@@ -330,7 +350,9 @@ function launchHome(){
  const page=add(content,'section',undefined,'rf-launch');
  const head=add(page,'header',undefined,'rf-launch-top');
  const wordmark=add(head,'div',undefined,'rf-launch-brand');add(wordmark,'span','RF','rf-launch-logo');const words=add(wordmark,'div');add(words,'strong','RelayForge');add(words,'small','WORKFLOW AUTOMATION STUDIO');
- const pulse=add(head,'span','Checking instance…','rf-launch-status');
+ const tools=add(head,'div',undefined,'rf-header-tools');
+ const pulse=add(tools,'span','Checking instance…','rf-launch-status');
+ const themeButton=add(tools,'button',undefined,'rf-theme-toggle');themeButton.type='button';themeButton.setAttribute('data-theme-toggle','');applyTheme(theme);
  const hero=add(page,'div',undefined,'rf-launch-hero');add(hero,'p','LOCAL WORKSPACE','rf-launch-kicker');add(hero,'h1','Build a workflow.');add(hero,'p','Connect an event to the tools and people that act on it. Every external write has an approval record.');
  const canvas=add(page,'div',undefined,'rf-launch-grid');
  const card=add(canvas,'section',undefined,'rf-launch-card');add(card,'p','01 / CONNECT TO INSTANCE','rf-launch-kicker');add(card,'h2','Open your workspace');add(card,'p','Choose your running RelayForge instance to open Mission Control.','rf-launch-muted');
