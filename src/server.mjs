@@ -1,3 +1,4 @@
+import {summarize} from './analytics.mjs';
 import {adapters} from './models.mjs';
 import {compareGraphs,release,settings} from './release.mjs';
 import {cancel,retention,readiness,operationalLog} from './operations.mjs';
@@ -58,7 +59,7 @@ const loadPolicy = async () => {
   const values=Object.fromEntries(rows.map(r=>[r.key,JSON.parse(r.value)]));
   return values.policy_history || initialPolicyState(values.policy||'v1');
 };
-const savePolicy = async (state) => { await put('policy_history',state); await put('policy',state.active); return state; };
+const savePolicy = async (state) => { await audit(db,'owner','policy.'+state.audit.at(-1).action,state.active); await put('policy_history',state); await put('policy',state.active); return state; };
 const save = (r) =>
   db
     .prepare('INSERT INTO runs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state')
@@ -245,6 +246,10 @@ const server = createServer(async (req, res) => {
     if (!allows(path, req.headers.authorization)) {
       if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
       return json(res, 401, { error: 'Authentication required' });
+    }
+    if(req.method==='GET'&&path==='/api/operations'){
+      const duplicates=await db.prepare("SELECT count(*) n FROM rf_audit WHERE action='run.deduplicated'").get();
+      return json(res,200,{...summarize(await listDag(),duplicates.n,await clock()),monitor:await snapshot()});
     }
     if(req.method==='GET'&&path==='/api/ledger')return json(res,200,await db.prepare('SELECT run,node,status,updated FROM rf_effects ORDER BY updated DESC LIMIT 50').all());
     const stopRun=path.match(/^\/api\/dag\/run\/([a-f0-9-]{36})\/cancel$/);
