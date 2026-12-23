@@ -6,6 +6,7 @@ const idValid=x=>typeof x==='string'&&/^[a-fA-F0-9]{8,64}$/.test(x);
 const addr=x=>typeof x==='string'&&/^[\w.%+-]+@[\w.-]+\.[a-z]+$/i.test(x);
 const headers=(m,n)=>(m.payload?.headers||[]).filter(h=>h.name?.toLowerCase()===n).map(h=>String(h.value||''));
 const h=(m,n)=>headers(m,n)[0]||'';
+const uniqueHeaders=(m,names)=>names.every(n=>headers(m,n).length===1);
 const address=s=>((s.match(/<([^<>]+)>\s*$/)||[])[1]||s).trim().toLowerCase();
 const reference=(m,id)=>[...headers(m,'in-reply-to'),...headers(m,'references')].some(x=>x.split(/\s+/).includes(id));
 function statusParts(p,inside=false,depth=0){
@@ -21,7 +22,9 @@ function statusParts(p,inside=false,depth=0){
 }
 export function matchingBounce(message,{target,originalId,threadId,acceptedAt}){
  if(!idValid(message?.id)||message.threadId!==threadId||!Number.isFinite(Number(message.internalDate))||Number(message.internalDate)<acceptedAt-5000)return null;
- if(!['mailer-daemon@googlemail.com','mailer-daemon@gmail.com'].includes(address(h(message,'from')))||
+ // A contradictory singleton header is not reliable delivery evidence.
+ if(!uniqueHeaders(message,['from','return-path','auto-submitted','content-type'])||
+    !['mailer-daemon@googlemail.com','mailer-daemon@gmail.com'].includes(address(h(message,'from')))||
     !headers(message,'return-path').every(x=>x.trim()==='<>')||!headers(message,'return-path').length||
     !/^auto-replied$/i.test(h(message,'auto-submitted'))||
     !reference(message,originalId)||message.payload?.mimeType!=='multipart/report'||
@@ -50,6 +53,7 @@ export async function inspectDelivery({run,node,store,account,request=fetch}){
  const sent=await api('messages/'+step.receipt,{format:'metadata'});
  const originalId=h(sent,'message-id'),threadId=sent.threadId;
  if(sent.id!==step.receipt||!sent.labelIds?.includes('SENT')||!idValid(threadId)||
+    !uniqueHeaders(sent,['message-id','from','to'])||
     address(h(sent,'from'))!==account.toLowerCase()||address(h(sent,'to'))!==n.target.toLowerCase()||
     !/^<[^<>\s]{1,220}>$/.test(originalId))throw Error('Sent message could not be correlated');
  const acceptedAt=run.events.findLast(e=>e.node===node&&e.kind==='succeeded')?.at||run.created;

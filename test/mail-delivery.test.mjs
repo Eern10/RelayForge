@@ -31,3 +31,22 @@ test('reconciliation is audited and never changes accepted workflow or provider 
  assert.equal((await reconcileDelivery(args)).status,'bounced');assert.equal(r.steps.delivery.status,'succeeded');assert.equal(r.steps.delivery.delivery.status,'bounced');
  assert.equal((await reconcileDelivery(args)).status,'bounced');assert.equal(saves,1);assert.equal(audits,1);
 });
+
+test('contradictory singleton headers cannot establish a permanent bounce',()=>{
+ for(const [name,value] of [['From','other@example.invalid'],['Return-Path','<outside@example.invalid>'],['Auto-Submitted','no'],['Content-Type','text/plain']]){
+  const ambiguous=structuredClone(bounce);
+  ambiguous.payload.headers.push({name,value});
+  assert.equal(matchingBounce(ambiguous,parameters),null,name);
+ }
+});
+
+test('ambiguous sent metadata fails closed before reading a candidate notice',async()=>{
+ const ambiguous=structuredClone(sent);
+ ambiguous.payload.headers.push({name:'To',value:'another@example.invalid'});
+ let calls=0;
+ await assert.rejects(inspectDelivery({run,node:'delivery',store,account,request:async(url)=>{
+  calls++;
+  return Response.json(url.pathname.endsWith('/profile')?{emailAddress:account}:ambiguous);
+ }}),/could not be correlated/);
+ assert.equal(calls,2);
+});

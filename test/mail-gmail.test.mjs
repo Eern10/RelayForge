@@ -159,3 +159,15 @@ test('read callback requires the dedicated account and label, preserves the send
  assert.equal(await store.binding('gmail'),original)
  }
 })
+
+test("failed Gmail responses release their bodies before bounded retry", async () => {
+  let calls = 0, releases = 0;
+  const api = gmail("fixture", async () => {
+    calls++;
+    if (calls === 3) return Response.json({ emailAddress: "fixture@example.invalid" });
+    return new Response(new ReadableStream({ cancel() { releases++; } }), { status: 503 });
+  }, async () => {});
+  assert.deepEqual(await api("profile"), { emailAddress: "fixture@example.invalid" });
+  assert.equal(calls, 3);
+  assert.equal(releases, 2);
+});

@@ -55,6 +55,9 @@ export function gmail(
           }
           return JSON.parse(Buffer.concat(chunks).toString());
         }
+        // Release unsuccessful HTTP responses before retrying or returning.
+        // Never consume an unbounded provider error body.
+        await r.body?.cancel();
       } catch {}
       if (write || attempt >= 2 || (code > 0 && code !== 429 && code < 500))
         throw Object.assign(Error("Gmail request failed"), { status: code });
