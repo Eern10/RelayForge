@@ -259,3 +259,15 @@ body.command.rf-product.rf-dark :is(.cardhead,.row,th,td){border-color:var(--lin
 body.command.rf-product.rf-dark a{color:var(--accent)}
 body.command.rf-product.rf-dark input{accent-color:#c97e55}
 @media(max-width:760px){body.command.rf-product.rf-dark .rf-nav-heading{display:none}}
+/* Mode switches preserve the editor's spacing and typography. */
+body.command.rf-product.rf-dark .dag-editor-title{white-space:nowrap;font-size:clamp(19px,2vw,32px);letter-spacing:-.035em}
+body.command.rf-product.rf-dark .dag-editor-head{align-items:flex-start;gap:12px;flex-wrap:wrap}
+body.command.rf-product.rf-dark .dag-editor-actions{flex:1 1 540px;justify-content:flex-start;align-content:flex-start}
+body.command.rf-product.rf-dark .dag-editor-actions .dag-run-controls{flex-wrap:wrap;background:transparent;justify-content:flex-start}
+body.command.rf-product.rf-dark .dag-editor-actions>.primary{align-self:flex-start;background:var(--paper);color:var(--accent);border-color:#886950}
+body.command.rf-product.rf-dark .dag-editor-meta,body.command.rf-product.rf-dark :is(.eyebrow,.overline){font-family:inherit}
+body.command.rf-product.rf-dark nav button{min-height:31px;padding-top:6px;padding-bottom:6px}
+body.command.rf-product.rf-dark nav button[data-view=agentbuilder]::before{content:"◇"}
+body.command.rf-product.rf-dark .dag-editor-nav button{background:transparent;border-color:transparent;color:var(--muted)}
+body.command.rf-product.rf-dark .dag-preview-motion .dag-node.picked{animation:none;filter:none}
+@media(max-width:760px){body.command.rf-product.rf-dark .dag-editor-title{white-space:normal}}
