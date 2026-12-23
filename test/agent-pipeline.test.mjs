@@ -101,3 +101,10 @@ test('the latest output controls a branch without implicitly approving an effect
   assert.equal(r.status,'waiting_approval');
   assert.equal(r.effects.length,0);
 });
+
+test('production cannot advertise synthetic inference and unknown providers fail closed',async()=>{
+  const {modelCapabilities,inferModel}=await import('../src/models.mjs');
+  assert.equal(modelCapabilities({NODE_ENV:'production',RELAY_TEST_PROVIDER:'1'}).includes('agent-test'),false);
+  await assert.rejects(inferModel({provider:'remote'}),/unavailable/);
+  if(process.platform==='linux')assert.equal(modelCapabilities().includes('agent'),false);
+});

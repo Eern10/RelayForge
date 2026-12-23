@@ -686,7 +686,7 @@ export async function mountDag(content) {
     }
   }
   el(root, 'h1', 'Mission control', 'title');
-  el(root, 'p', 'v1.2 · Read APIs, analyze data and review every live write before delivery.', 'subtitle');
+  el(root, 'p', 'v1.3 · Read APIs, analyze data and review every live write before delivery.', 'subtitle');
   const versions = el(root, 'div', undefined, 'dag-toolbar');
   const runtime = el(root, 'div', undefined, 'dag-toolbar');
   const health = el(runtime, 'strong');

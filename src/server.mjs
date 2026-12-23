@@ -1,3 +1,4 @@
+import {adapters} from './models.mjs';
 import {compareGraphs,release,settings} from './release.mjs';
 import {cancel,retention,readiness,operationalLog} from './operations.mjs';
 import {install,governance,permitted,audit} from './governance.mjs';
@@ -274,6 +275,8 @@ const server = createServer(async (req, res) => {
       const services=await connectionStatus(store);
       return json(res,200,{version:JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version,
         mode,workers:m.workers.length,alerts:m.alerts,storage:m.database.readonly==='off'?'writable':'read-only',
+        models:Object.values(adapters).map(p=>({name:p.name,synthetic:p.synthetic,
+          workers:m.workers.filter(w=>w.capabilities.includes(p.capability)).length})),
         providers:services.map(({provider,status})=>({provider,status})),environment:stage});
     }
     if(req.method==='POST' && path==='/api/connections/manage'){

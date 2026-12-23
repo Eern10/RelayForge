@@ -15,7 +15,7 @@ process.env.PATH = resolve('.tools/bin') + ':' + process.env.PATH;
 const eks = process.env.RELAY_PROFILE === 'eks';
 const rendered = execFileSync(process.env.KUSTOMIZE || 'kustomize', ['build', eks ? 'aws' : 'deploy'], {
   encoding: 'utf8',
-}).replaceAll('registry.example.com/relayforge:1.2.0', image);
+}).replaceAll('registry.example.com/relayforge:1.3.0', image);
 if (rendered.split(image).length !== 3) throw Error('Expected two pinned workload images');
 if (mode === 'render') {
   process.stdout.write(rendered);

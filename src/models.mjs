@@ -4,11 +4,15 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 
 export const binary = fileURLToPath(new URL('../data/relay-agent', import.meta.url));
+// Provider contract: availability is a capability probe, not proof of successful inference.
+export const adapters=Object.freeze({
+  apple:Object.freeze({name:'Apple Intelligence',capability:'agent',synthetic:false,
+    available:()=>process.platform==='darwin' && existsSync(binary), infer:apple}),
+  'deterministic-test':Object.freeze({name:'Deterministic test',capability:'agent-test',synthetic:true,
+    available:env=>env.RELAY_TEST_PROVIDER==='1' && env.NODE_ENV!=='production',infer:deterministicTest})
+});
 export function modelCapabilities(env = process.env) {
-  const caps = [];
-  if (process.platform === 'darwin' && existsSync(binary)) caps.push('agent');
-  if (env.RELAY_TEST_PROVIDER === '1') caps.push('agent-test');
-  return caps;
+  return Object.values(adapters).filter(p=>p.available(env)).map(p=>p.capability);
 }
 
 function apple({ task, evidence, agent, reserve }) {
@@ -31,7 +35,12 @@ function deterministicTest(input) {
 }
 
 export async function inferModel(input) {
-  if (input.provider === 'deterministic-test') return deterministicTest(input);
-  if ((input.provider ?? 'apple') === 'apple') return apple(input);
-  throw Error('Model unavailable');
+  const provider=input.provider??'apple';
+  if(!Object.hasOwn(adapters,provider)||!adapters[provider].available(process.env))throw Error('Model unavailable');
+  const {task,evidence,agent,reserve}=input;
+  if(typeof task!=='string'||!task.trim()||task.length>600||typeof evidence!=='string'||Buffer.byteLength(evidence)>20000)
+    throw Error('Invalid model input');
+  const answer=await adapters[provider].infer({task,evidence,agent,reserve:!!reserve});
+  if(typeof answer!=='string'||!answer.trim()||answer.length>3000)throw Error('Response invalid');
+  return answer;
 }
