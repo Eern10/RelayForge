@@ -45,7 +45,10 @@ export async function exchange(cfg, grant, request = fetch) {
   });
   if (!res.ok) throw Error('OAuth exchange rejected');
   const data = await res.json();
-  if (data.ok === false || !data.access_token) throw Error('OAuth grant rejected');
+  if (data.ok === false || typeof data.access_token !== 'string' || !data.access_token.trim() ||
+      (data.expires_in !== undefined && (!Number.isSafeInteger(Number(data.expires_in)) || Number(data.expires_in)<=0)))
+    throw Error('OAuth grant rejected');
+  if (grant.grant_type === 'authorization_code' && !data.scope) throw Error('Required scope missing');
   if (data.scope && !data.scope.split(/[ ,]+/).includes(cfg.scope)) throw Error('Required scope missing');
   return {
     access: data.access_token,

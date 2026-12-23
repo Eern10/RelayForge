@@ -42,3 +42,15 @@ test('rollback retains immutable versions and old running policy snapshots',()=>
 });
 
 test('ambiguous learned rules abstain',()=>{assert.equal(infer('access denied and deadline exceeded','v5',['deadline','access','quota']),'UNKNOWN')});
+
+test('agent heartbeats have a hard limit and a mismatched worker cannot complete',async()=>{
+ const f=await fixture();
+ try{
+  const first=await f.q.claim(worker('a'),3);
+  await assert.rejects(f.q.complete({...first,worker:'b',value:'invalid'},4),/Stale/);
+  await f.q.renew({...first,worker:'a'},90000);
+  const next=await f.q.claim(worker('b'),120004);
+  assert.equal(next.task.reserve,true);
+  await assert.rejects(f.q.complete({...first,worker:'a',value:'late'},120005),/Stale/);
+ }finally{f.db.close()}
+});

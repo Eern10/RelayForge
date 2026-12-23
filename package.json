@@ -25,13 +25,16 @@
     "aws:tools": "node scripts/aws-tools.mjs",
     "local:load": "node scripts/local-load.mjs",
     "hosts:plan": "node scripts/host-plan.mjs",
-    "public:check": "node scripts/public-smoke.mjs"
+    "public:check": "node scripts/public-smoke.mjs",
+    "test:centre": "node scripts/isolated-centre.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
   },
   "dependencies": {
     "pg": "8.23.1"
   },
   "devDependencies": {
     "ajv": "8.20.0",
+    "playwright-core": "^1.66.1",
     "yaml": "2.9.1"
   }
 }

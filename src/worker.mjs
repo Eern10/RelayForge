@@ -1,15 +1,15 @@
 import { remoteClient } from './transport.mjs';
-import { existsSync } from 'node:fs';
+import { modelCapabilities } from './models.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { perform, binary } from './tasks.mjs';
+import { perform } from './tasks.mjs';
 const token = process.env.RELAY_WORKER_TOKEN;
 const port = Number(process.env.RELAY_PORT || 4174);
 if (!token || token.length < 32 || !Number.isInteger(port))
   throw Error('Configure RELAY_WORKER_TOKEN and a numeric local port');
 const worker = 'worker-' + crypto.randomUUID().slice(0, 8);
-const capabilities = ['github', 'npm', 'summary'];
-if (existsSync(binary)) capabilities.push('agent');
-if (process.env.RELAY_GITHUB_TOKEN || process.platform === 'darwin') capabilities.push('private');
+const capabilities = process.env.RELAY_ISOLATED_TEST === '1' ? ['summary'] : ['github', 'npm', 'summary'];
+capabilities.push(...modelCapabilities());
+if (capabilities.includes('github') && (process.env.RELAY_GITHUB_TOKEN || process.platform === 'darwin')) capabilities.push('private');
 if (process.send) process.on('disconnect', () => process.exit(0));
 async function localRpc(path, data) {
   const res = await fetch('http://127.0.0.1:' + port + '/internal/' + path, {
@@ -49,7 +49,7 @@ while (!draining) {
       await sleep(300 + Math.random() * 200);
       continue;
     }
-    const result = { id: job.id, lease: job.lease };
+    const result = { id: job.id, lease: job.lease, worker };
     const heartbeat = setInterval(
       () => rpc('renew', { id: job.id, lease: job.lease, worker }).catch(() => {}),
       30000,

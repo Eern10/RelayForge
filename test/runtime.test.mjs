@@ -116,3 +116,24 @@ test('production credentials are separate for editor, webhook and workers', () =
   assert.equal(allow('/hooks/admissions', 'Bearer ' + env.RELAY_WORKER_TOKEN), false);
   assert.equal(allow('/hooks/admissions', 'Bearer ' + env.RELAY_WEBHOOK_TOKEN), true);
 });
+
+test('configured read retries stop on budget and expired final leases are reaped without a worker',async()=>{
+  for(const expire of [false,true]){
+    const db=new DatabaseSync(':memory:');
+    db.exec('CREATE TABLE dag_runs(id TEXT PRIMARY KEY,state TEXT,created INTEGER)');
+    const saveDag=r=>db.prepare('REPLACE INTO dag_runs VALUES(?,?,?)').run(r.id,JSON.stringify(r),r.created);
+    const findDag=id=>JSON.parse(db.prepare('SELECT state FROM dag_runs WHERE id=?').get(id).state);
+    const q=await queue({db,saveDag,findDag});
+    const graph=structuredClone(WATCH_DAG);
+    graph.nodes.find(n=>n.type==='github').maxAttempts=1;
+    const run=stepDag(stepDag(createDagRun(graph,input),1),2);
+    saveDag(run);
+    const claim=await q.claim({worker:'reader',capabilities:['github']},3);
+    if(expire)await q.reap(120004);
+    else await q.complete({...claim,error:'Transient error'},5);
+    assert.equal(findDag(run.id).status,'failed');
+    assert.equal(db.prepare('SELECT count(*) n FROM leases').get().n,0);
+    await assert.rejects(q.complete({...claim,value:'late'},120006),/Stale/);
+    db.close();
+  }
+});

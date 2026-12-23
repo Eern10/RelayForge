@@ -1,5 +1,5 @@
 import { deliver } from './providers.mjs';
-import { actionFor } from '../public/dag.mjs';
+import { reviewedAction } from '../public/dag.mjs';
 
 function event(r, kind, message, now) {
   const { node, action } = r.review;
@@ -90,7 +90,7 @@ export function dispatcher({
         if (
           !token ||
           binding !== (await store.binding(action.type)) ||
-          JSON.stringify(actionFor(n)) !== JSON.stringify(action) ||
+          JSON.stringify(reviewedAction(n,r.steps[node].output)) !== JSON.stringify(action) ||
           now - review.approvedAt > 600000
         ) {
           await saveDag(

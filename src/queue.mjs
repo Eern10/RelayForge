@@ -1,3 +1,4 @@
+import { agentEvidence } from './evidence.mjs';
 import { createDagRun, agentRoute, AGENT_ROUTES } from '../public/dag.mjs';
 
 export async function configureSchedule(input, versions, now = Date.now()) {
@@ -29,7 +30,7 @@ export async function scheduler({ get, put, versions, saveDag }, now = Date.now(
 
 function log(run, kind, message, now) {
   const { node, type, attempt } = run.job;
-  run.events.push({ node, type, attempt, kind, message, at: now, ...(run.job.agent ? { agent: run.job.agent, worker: run.job.worker } : {}) });
+  run.events.push({ node, type, attempt, kind, message, at: now, ...(run.job.agent ? { agent: run.job.agent, worker: run.job.worker, provider: run.job.provider } : {}) });
 }
 function fail(run, now, reason) {
   log(run, 'failed', reason, now);
@@ -73,7 +74,16 @@ export async function queue({ db, saveDag, findDag }) {
   }
   async function reap(now) {
     for await (const r of candidates(now)) {
-      if (!agentExpired(r.job, now)) continue;
+      const job = r.job;
+      if (job.type !== 'agent') {
+        const limit = r.graph.nodes.find(n=>n.id===job.node).maxAttempts ?? 3;
+        if (job.attempt < limit && now < (job.available + 120000)) continue;
+        await db.prepare('DELETE FROM leases WHERE id=?').run(r.id);
+        fail(r, now, 'Read worker unavailable or retry budget exhausted');
+        await saveDag(r);
+        continue;
+      }
+      if (!agentExpired(job, now)) continue;
       await db.prepare('DELETE FROM leases WHERE id=?').run(r.id);
       fail(r, now, 'Agent capacity or reserve lease expired; no unverified result accepted');
       await saveDag(r);
@@ -86,7 +96,7 @@ export async function queue({ db, saveDag, findDag }) {
       await presence.run(
         worker,
         JSON.stringify(
-          ['github', 'npm', 'agent', 'private', 'summary'].filter((x) => capabilities.includes(x)),
+          ['github', 'npm', 'agent', 'agent-test', 'private', 'summary'].filter((x) => capabilities.includes(x)),
         ),
         now,
       );
@@ -95,15 +105,16 @@ export async function queue({ db, saveDag, findDag }) {
     }
     for await (const r of candidates(now)) {
       const j = r.job;
-      if (agentExpired(j, now) || j.attempt >= 3) {
+      const n = r.graph.nodes.find((n) => n.id === j.node);
+      if (agentExpired(j, now) || j.attempt >= (n.maxAttempts ?? 3) && j.type !== 'agent') {
         await db.prepare('DELETE FROM leases WHERE id=?').run(r.id);
-        fail(r, now, 'Worker lease expired after three attempts');
+        fail(r, now, 'Worker capacity or attempt limit reached');
         await saveDag(r);
         continue;
       }
-      const n = r.graph.nodes.find((n) => n.id === j.node);
+      const capability = j.type === 'agent' && n.provider === 'deterministic-test' ? 'agent-test' : j.type;
       if (
-        !capabilities.includes(j.type) ||
+        !capabilities.includes(capability) ||
         (n.type === 'github' && n.auth && !capabilities.includes('private'))
       )
         continue;
@@ -113,6 +124,7 @@ export async function queue({ db, saveDag, findDag }) {
         continue;
       }
       if (j.type === 'agent') {
+        j.provider = n.provider ?? 'apple';
         j.primary ||= agentRoute(n);
         j.reserve ||= AGENT_ROUTES[j.primary];
         if (j.attempt) {
@@ -128,6 +140,7 @@ export async function queue({ db, saveDag, findDag }) {
       }
       j.attempt++;
       j.available = now + 120000;
+      if (j.type !== 'agent') j.hardDeadline = now + 240000;
       j.worker = worker;
       if (j.type === 'agent' && j.attempt === 2) log(r, 'failover', j.primary + ' → ' + j.reserve + ' · reserve worker ' + worker, now);
       // Lease secrets live outside the run state exposed to the editor.
@@ -141,9 +154,9 @@ export async function queue({ db, saveDag, findDag }) {
         j.type === 'summary'
           ? { type: 'summary', evidence: JSON.stringify({ values: r.steps[n.id].output.values }) }
           : j.type === 'agent'
-            ? { type: j.type, task: n.task, agent: j.agent, reserve: j.attempt > 1, evidence: JSON.stringify(r.steps[n.id].output).slice(0, 4800) }
+            ? { type: j.type, task: n.task, agent: j.agent, reserve: j.attempt > 1, provider: j.provider, evidence: agentEvidence(r,n) }
             : { type: j.type, target: n.target, auth: n.auth === true };
-      return { id: r.id, lease, task };
+      return { id: r.id, lease, task, worker };
     }
     return null;
   }
@@ -157,16 +170,18 @@ export async function queue({ db, saveDag, findDag }) {
       (await db.prepare('SELECT token FROM leases WHERE id=?').get(id))?.token !== lease
     )
       throw Error('Stale job lease');
-    r.job.available = now + 120000;
+    // A heartbeat reports liveness, but cannot extend an AI attempt beyond its deadline.
+    if (r.job.type !== 'agent') r.job.available = Math.min(now + 120000, r.job.hardDeadline ?? now + 120000);
     await saveDag(r);
     await db.prepare('UPDATE worker_presence SET seen=? WHERE worker=?').run(now, worker);
     return { ok: true };
   }
-  async function complete({ id, lease, value, error }, now = Date.now()) {
+  async function complete({ id, lease, worker, value, error }, now = Date.now()) {
     const r = await findDag(id),
       j = r?.job;
     if (
       !j ||
+      worker !== j.worker ||
       j.available <= now ||
       typeof lease !== 'string' ||
       (await db.prepare('SELECT token FROM leases WHERE id=?').get(id))?.token !== lease
@@ -189,7 +204,7 @@ export async function queue({ db, saveDag, findDag }) {
         j.available = now;
         j.reserveDeadline = now + 45000;
         log(r, 'retry', reason + ' · waiting for a different compatible reserve worker', now);
-      } else if (j.type !== 'agent' && reason === 'Transient error' && j.attempt < 3) {
+      } else if (j.type !== 'agent' && reason === 'Transient error' && j.attempt < (r.graph.nodes.find(n => n.id === j.node).maxAttempts ?? 3)) {
         j.available = now + 2000 * j.attempt;
         log(r, 'retry', 'Retry scheduled', now);
       } else fail(r, now, reason);
@@ -200,7 +215,7 @@ export async function queue({ db, saveDag, findDag }) {
       step.status = 'succeeded';
       r.status = 'queued';
       r.due = 0;
-      if (j.type === 'agent') step.agent = { primary: j.primary, completedBy: j.agent, worker: j.worker, failover: j.attempt > 1 };
+      if (j.type === 'agent') step.agent = { provider: j.provider, primary: j.primary, completedBy: j.agent, worker: j.worker, failover: j.attempt > 1 };
       log(r, 'succeeded', (j.agent ? j.agent + ' via ' : '') + j.worker + ' completed ' + j.type, now);
       delete r.job;
     }

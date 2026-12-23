@@ -104,6 +104,11 @@ function launch() {
     RELAY_WORKER_TOKEN: workerToken,
   };
   if (process.env.RELAY_GITHUB_TOKEN) env.RELAY_GITHUB_TOKEN = process.env.RELAY_GITHUB_TOKEN;
+  if (process.env.RELAY_ISOLATED_TEST === "1") env.RELAY_ISOLATED_TEST = "1";
+  if (process.env.RELAY_TEST_PROVIDER === '1') {
+    env.RELAY_TEST_PROVIDER = '1';
+    if (process.env.RELAY_TEST_PRIMARY_FAILURE === '1') env.RELAY_TEST_PRIMARY_FAILURE = '1';
+  }
   const child = fork(new URL('./worker.mjs', import.meta.url), [], { env, execArgv: [] });
   workers.add(child);
   child.on('exit', () => {
@@ -117,6 +122,7 @@ const files = {
   '/monitor.mjs': ['monitor.mjs', 'text/javascript; charset=utf-8'],
   '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
   '/core.mjs': ['core.mjs', 'text/javascript; charset=utf-8'],
+  '/team.mjs': ['team.mjs', 'text/javascript; charset=utf-8'],
   '/dag.mjs': ['dag.mjs', 'text/javascript; charset=utf-8'],
   '/dag-ui.mjs': ['dag-ui.mjs', 'text/javascript; charset=utf-8'],
 };
@@ -280,7 +286,9 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && (path === '/api/dag/run' || path === '/hooks/admissions')) {
       const input = await body(req);
       const hook = path === '/hooks/admissions';
-      const event = req.headers['idempotency-key'];
+      const key = req.headers['idempotency-key'];
+      if (key !== undefined && !/^[a-zA-Z0-9._-]{1,100}$/.test(key)) throw Error('Invalid event key');
+      const event = hook ? key : key && 'manual:' + key;
       if (hook && (!event || !/^[a-zA-Z0-9._-]{1,100}$/.test(event)))
         throw Error(
           'Supply an Idempotency-Key header (1–100 letters, digits, dots, underscores or hyphens).',
@@ -288,15 +296,15 @@ const server = createServer(async (req, res) => {
       const result = await tx(async () => {
         const version = hook ? await get('published', null) : input.base;
         if (hook && !version) throw Error('Webhook disabled');
-        if (!hook && version !== undefined) await versions.check(version);
-        const previous = hook && (await versions.prior(event));
+        const previous = event && (await versions.prior(event));
         if (previous) {
           const old = await findDag(previous);
-          if (old.input.priority !== input.priority || old.input.timeout !== (input.timeout ?? false))
+          if ((!hook && version !== undefined && version !== old.version) || old.input.priority !== input.priority || old.input.timeout !== (input.timeout ?? false))
             throw Error('Event key already used with different input');
           return { run: old, duplicate: true };
         }
         if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
+        if (!hook && version !== undefined) await versions.check(version);
         const snapshot = await versions.read(version);
         const run = createDagRun(
           snapshot.graph,
@@ -306,7 +314,7 @@ const server = createServer(async (req, res) => {
         run.version = snapshot.id;
         run.source = hook ? 'webhook' : 'manual';
         await saveDag(run);
-        if (hook) await versions.remember(event, run.id);
+        if (event) await versions.remember(event, run.id);
         return { run, duplicate: false };
       });
       const { run, duplicate } = result;

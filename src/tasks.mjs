@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { inferModel } from './models.mjs';
 import { validateTask, AGENT_ROUTES } from '../public/dag.mjs';
-export const binary = fileURLToPath(new URL('../data/relay-agent', import.meta.url));
+export { binary } from './models.mjs';
 function command(path, args, input, timeout) {
   return new Promise((resolve, reject) => {
     const child = execFile(
@@ -37,17 +37,9 @@ export async function perform(task, request = fetch, credential = token) {
   if (task.type === 'agent') {
     const identities = [...Object.keys(AGENT_ROUTES), ...Object.values(AGENT_ROUTES)];
     if (task.agent !== undefined && !identities.includes(task.agent)) throw Error('Response invalid');
-    try {
-      const role = task.agent ? '[' + task.agent + (task.reserve ? ' / standby: independently verify the same evidence before answering' : ' / primary') + '] ' : '';
-      const answer = await command(
-        binary,
-        [],
-        JSON.stringify({ task: role + task.task, evidence: task.evidence }),
-        90000,
-      );
-      if (answer) return answer.slice(0, 3000);
-    } catch {}
-    throw Error('Model unavailable');
+    if (typeof task.evidence !== 'string' || Buffer.byteLength(task.evidence) > 20000)
+      throw Error('Response invalid');
+    return inferModel(task);
   }
   if (!['github', 'npm'].includes(task.type)) throw Error('Request failed');
   const github = task.type === 'github';

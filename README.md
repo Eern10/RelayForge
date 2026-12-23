@@ -1,96 +1,61 @@
-# RelayForge Studio // Version 10 (1.1.0)
+# RelayForge 1.1 · Command Centre
 
-[1.0 release and verification](RELEASE-1.md) · [Open the public workflow lab](https://relayforge-flow-lab.ornatedingo32.chatgpt.site/)
+[Open the local Command Centre](http://127.0.0.1:4173/) · [Monitor](http://127.0.0.1:4173/#monitor) · [OAuth and review](LIVE.md) · [Operations](OPERATIONS.md)
 
-A web-first automation platform prototype, separate from UtterDraft. Design inspiration: node-based workflow platforms, not n8n source code.
+The local Command Centre is the product. It retains Mission control, Workflow studio, execution history, the eleven-portrait roster, Mail operations, MCP registry, Intelligence lab, Improvement lab, Live monitor and Architecture. The original 1.0 release notes and earlier deployment reports describe previous builds.
 
-## Local AWS setup
+## Run and explore
 
-See [AWS setup and current limits](AWS-LOCAL.md) for the local registry, VS Code tasks, EKS and ECR configuration, and test results. [Open the local dashboard](http://relayforge.localhost:4173/#monitor).
+Use Node 24 or newer. With dependencies installed, start the coordinator with `npm start`. For a clean source checkout install with `npm ci` first. Keep the default single-user server on loopback. Local processes can access it. Do not tunnel the operator console or commit the data directory, vault key or environment files.
 
-## Live operations
+- Run `npm run test:centre` for a disposable instance of the same UI and engine. Open the printed loopback URL. Two temporary workers deliberately fail primary **test** attempts. No .env, Apple executable, private database or live network tools are loaded. Stop the launcher to discard its database.
+- In **Mission control**, select **Agent team**. Inspect the provider, instructions, primary and reserve, evidence and memory. Saving creates a new draft revision. Use the disposable instance to avoid changing the current draft. Run the saved graph and inspect the claims before approving the simulated result. The template never sends a provider message.
+- In the normal Mac workspace, `npm run agent` compiles the Swift Foundation Models helper. Restart the workers after installing it. Availability depends on the Mac. Apple and deterministic test nodes require distinct capabilities. There is no implicit switch to synthetic answers when inference fails.
+- The roster animation and connection preview illustrate the design. The execution trace and recorded routing table use stored events from workers. The five routes are Wanda / Doctor Strange, Stark / Shuri, Vision / Black Panther, Banner / Spider-Man and Thor / Captain America. Doctor Doom appears in the choreography. These are logical roles, not eleven separately trained models.
 
-Open [Live monitor](http://127.0.0.1:4173/#monitor). See [0.8 operations and verification](OPERATIONS.md) for the CloudNativePG profile, active checks, Prometheus setup and local failover results.
+## How a workflow runs
 
-## Multi-host deployment
+The browser uses native JavaScript modules, CSS, SVG and the Web Animations API. The editor in `public/dag-ui.mjs` and server share `public/dag.mjs`. The Node HTTP coordinator in `src/server.mjs` snapshots each graph at admission. SQLite WAL stores local revisions, runs, schedules, leases and the action outbox. The optional pg adapter serializes transitions with transaction-scoped locks and elects a leader using database time. Remote workers use mutual TLS and a separate bearer credential.
 
-Read [the cluster runbook](CLUSTER.md) and [the load and failure test report](LOAD-REPORT.md). The local default retains your SQLite data. Set RELAY_PG_URL for shared PostgreSQL.
+1. Manual runs accept an optional Idempotency-Key. The editor reuses it on a failed submission while the same inputs remain pending. Webhooks require a key and a published revision. Schedules pin a revision and coalesce missed intervals. Manual keys are separate from webhook keys. Starting a fresh run or reloading the page can create another run.
+2. Branches match priority or literal text in the latest output. Inactive branches are skipped. GitHub and npm read nodes have fixed origins. Read attempts are capped at three. The demo timeout and simulated effect nodes deliberately use fixtures.
+3. The agent adapter in `src/models.mjs` receives selected upstream values and optional memory from up to four completed agent ancestors on the active path. The evidence builder keeps valid JSON under 4,800 bytes. Memory is run-scoped, reconstructed from stored outputs and separate from tool inputs. It is not a cross-run vector store. Input and output data can persist in run history. Keep secrets out of prompts, labels and workflow fields.
+4. A primary error or expired 120-second lease permits one reserve claim by another compatible worker ID. A heartbeat cannot keep an AI attempt alive indefinitely. Late or mismatched results are rejected. Missing reserve capacity fails after a bounded wait. Distinct processes on a Mac can share the same underlying model outage.
+5. An optional attachment adds the latest output to a Gmail or Slack body or a RAW Sheets cell. The destination remains fixed. The exact action pauses for a separate terminal decision with `npm run review -- RUN_ID`. The outbox checks the payload, binding and approval age, reserves the send durably, then contacts the provider. Ambiguous sends require manual reconciliation. There is no universal exactly-once delivery guarantee.
+6. Improvement Lab evaluates a fixed catalogue of policy changes against development and holdout cases. Explicit promotion requires an eligible current candidate. Audit history and prior revisions survive rollback. No code rewriting or model training is performed. The incident classifier, MCP fixtures and distillation exercise are separate research features.
 
-## Live actions
+## OAuth and operator boundaries
 
-Start with [the 0.6 setup and operations guide](LIVE.md) for OAuth, Gmail, Slack, Sheets, review and distributed workers. Earlier milestone notes describe historical behavior.
+See [LIVE.md](LIVE.md) for client registration and callback details. Use a unique 32-byte hex RELAY_VAULT_KEY in the private environment. OAuth grants are encrypted with AES-GCM. Google uses state and PKCE. Slack requires an approved HTTPS callback. Initial exchanges must return the requested scope. Each provider has one local connection. No real provider account was linked during verification.
 
-## Run
-Node.js 24+. From the VS Code terminal:
-```sh
-npm ci
-npm test
-npm start
-```
-Open **http://127.0.0.1:4173**. The demo runs offline. Live nodes contact GitHub and npm or run a local Apple model. See the v0.5 guide below.
-
-## Architecture
-The HTTP coordinator stores runs, schedules and snapshots in SQLite. Two separate workers handle live tasks by default. The original research studio retains its simulated local engine.
-Individual state, attempt logs and effects are persisted transactionally. On restarting, the worker resumes queued runs from the persisted cursor. The research studio uses an editable sequence. The Workflow builder uses a separate directed acyclic graph.
-
-## Requested research features
-| Feature | Implemented in 0.2 | Production gap |
+| Action | Scope | After explicit account authorization |
 |---|---|---|
-| Workflow recovery | Snapshot graph; retry, pause, explicit repair | Durable distributed leases, dead-letter queue and real connector outbox |
-| Agentic AI | Typed demo agent roles | Model-powered task planning |
-| Bot internet / agent-to-agent | Internal validated message envelope | Interoperable authenticated A2A transport |
-| MCP | Local read-only JSON-RPC tools/list and tools/call demo | Full MCP transport/auth; remote service discovery |
-| Inference | Deterministic classifier | LLM/model server and tracked evaluations |
-| Hallucination reduction | Evidence-linked decision or abstain | RAG over verified documents and adversarial tests |
-| Interpretability | Decision trace, tool payload and source IDs | Rich model explanations and telemetry |
-| RSI | Fixed candidate policy, regression gate, explicit approval | Validated offline improvement pipeline with versioned rollback |
-| Distillation | Small logistic student trained on synthetic soft labels | Real teacher outputs, dataset governance, larger model training |
-| Benchmark | Actual fixture accuracy, abstentions and latency | Representative holdouts, reliability/cost and integration benchmarks |
+| Gmail send | gmail.send | `npm run connect -- gmail` |
+| Slack post | chat:write | `npm run connect -- slack` |
+| Google Sheets append | spreadsheets | `npm run connect -- sheets` |
 
-No autonomous source rewriting, new privileges or unapproved actions. No universal exactly-once claim: this demo atomically records simulated effects locally; external systems need idempotency or reconciliation. The full system is **not production-ready**. Figma live authoring was blocked by the Starter-plan quota; see design/import.js for editable Figma Desktop import source.
+Google scopes use the https://www.googleapis.com/auth/ prefix. The spreadsheets scope covers accessible spreadsheets. Restrict the connected account accordingly. Approval of a simulated result cannot authorize a real write. Use a coordinated worker upgrade because completion requests now require worker identity and lease.
 
-## Source map
-- public/core.mjs – pure workflow, evidence, agent messages, evaluation and toy distillation.
-- src/server.mjs – API, SQLite and worker.
-- public/index.html, style.css, app.mjs – responsive web UI.
-- test/core.test.mjs – regression tests.
-- design/import.js – Figma Desktop import payload, not yet run in the live file.
+## Verification on this Mac
 
-## RelayForge development roadmap — course-informed
-The user supplied a complete 12-hour n8n course transcript plus six modules. Reference: https://youtu.be/7_PeuTsx7UM (Michele Torti). This is an independent implementation rather than a copy of n8n source code.
+| Check | Observed result |
+|---|---|
+| Baseline and final `npm test` | 47 passed before changes, 54 passed afterward. OAuth and writes used mocks. |
+| `npm run test:browser` | Chrome used a disposable database, saved and ran the team, verified five reserve transitions, approval, one simulated effect, choreography and reset. |
+| `npm run test:browser -- --read-only` | Port 4173 returned ready. Ten views opened with 11 visible roster portraits and five standby slots. Requires installed Chrome. |
+| Database comparison | SQLite integrity OK. All six graph runs, one studio run, one saved revision and preferences compared equal to the backup. Four approvals stayed pending. |
+| Apple Intelligence | Local helper returned the correct priority for a synthetic urgent ticket. No quality or availability guarantee. |
+| Linux | Built and validated the Linux AMD64 image locally. Extracted its application files and compared src and public to the workspace. Three pipeline tests passed on Linux ARM64, Node 24.24.0, in a local VM with loopback networking. The test provider produced labelled deterministic strings. The AMD64 container entry point was not booted. |
+| Local workload | 150 synthetic runs, concurrency 10, two coordinators, four workers. Zero failures or duplicate completions. Leadership recovered in 3.048 s. Submission p95 was 90 ms. |
+| PostgreSQL | Disposable synchronous pair, test-driven promotion, 40/40 completions, zero missing, app resumed in 245 ms. |
+| Kubernetes | Six rendered resources passed schema validation. No connected cluster or multi-host deployment. |
 
-1. Foundations: editable DAG, conditional paths, triggers, outputs, debugging and versioned workflow snapshots.
-2. Automation logic and APIs: actual webhook and schedule triggers, HTTP request node with validated destinations and credential separation, expression mapper, per-node testing and retry budgets.
-3. AI agents: model inference, structured outputs, tools and memory; named agent roles.
-4. Agent frameworks: sequential chains, branching and merging, routing and bounded feedback loops.
-5. Agent templates: grounded support, invoice review, human approval, memory, research, voice, and delegated workflow tasks.
-6. Workflow templates: onboarding, content generation, call analysis and other consent-based business automation.
+Repeat the bounded workload with `RUNS=150 CONCURRENCY=10 npm run local:load` and the separate database drill with `npm run db-drill`. Both require PostgreSQL tooling. The integration test restarts the coordinator while waiting for approval and verifies duplicate submission handling. These results describe local workloads, not production traffic.
 
-### Branching builder (0.3 milestone)
-The new Workflow builder tab uses a separate persisted graph and run history. The original linear research studio remains available. Drag node cards, select a node to edit or create outgoing edges, save a validated acyclic graph, and run the urgent/standard admissions simulation. Per-node execution states, conditional routing, joins, bounded timeout retry, explicit approval, and single local effect are persisted in SQLite. A blocked branch is skipped; merge waits for terminal predecessors. The API and agent nodes are still simulated; no external network calls or production credentials are used. Agent aliases are informal character-inspired codenames only; no affiliation or endorsement.
+## Release boundaries and recovery
 
-### Workflow builder 0.4
+The separate historical community checkout contains the earlier public lab and its own Git history. It is excluded from the application image. Its shared graph file was synchronized locally for the existing parity test. Keep that checkout alongside the main source for the legacy tests. The prior lab's HTTP smoke test passed, but the last browser approval check there timed out. It has not been republished or certified as the Command Centre. Future hosting requires review of the exact host, access controls, original public branding and data isolation. Keep private portraits and workflows local. No new cloud resources were provisioned.
 
-- Select a Condition to choose which priority follows TRUE. The default is urgent. Rename the downstream labels if you reverse the lanes.
-- Set the event priority and timeout in the run bar. **Test through this node** evaluates the current draft in memory, including upstream dependencies, and stops at human approval. The trace shows why a target was skipped or remains pending.
-- **Save workflow** creates a version when the graph changes. The history picker lists the newest 50 versions. **Load as draft** followed by Save restores an earlier graph as a new version. Saving via POST /api/dag/graph now requires the current numeric version as the base field, available from GET /api/dag.
-- **Publish** connects the saved version to the local admissions webhook. Draft edits and restores do not change the live version. **Disable webhook** stops new deliveries. Publication survives restarts.
-- Try this after publishing, changing the event key for each new admission.
+The pre-upgrade local Git checkpoint is 7f67104. The path in `.local/latest-checkpoint` contains a source archive, Git bundles, SQLite online backups and baseline test output. Keep backups private and preserve the original vault key separately. Restore into a fresh directory and verify integrity before switching paths. Never overwrite a running database or mix its WAL files with an older backup.
 
-```sh
-curl http://127.0.0.1:4173/hooks/admissions -H 'Content-Type: application/json' -H 'Idempotency-Key: admission-001' -d '{"priority":"urgent"}'
-```
-
-Priority accepts urgent or standard. Optional timeout is boolean and defaults to false. A new delivery returns HTTP 201 with the run ID. Replays with the same key and input return HTTP 200 and the original ID across versions. A conflicting input is rejected. Keys persist for the lifetime of the database. Use the builder history to inspect and approve the run.
-
-Keep this single-user prototype on loopback. Any local client can call the API. There is no user authentication, automatic cleanup of versions or delivery keys, or unattended write authorization. Keep secrets out of workflows.
-
-## v0.5 live workflows
-
-See [the setup and worker guide](GUIDE.md) for the repository monitor, schedules, Keychain, Apple Intelligence and distributed workers.
-
-### Named agent resilience and bounded policy improvement
-
-AI Agent nodes support five primary/reserve routes (Wanda → Doctor Strange, Stark → Shuri, Vision → Black Panther, Banner → Spider-Man, Thor → Captain America). A failed or expired primary attempt can transfer to a different compatible worker. One reserve attempt is allowed; stale completions are fenced and unavailable capacity fails rather than falsely succeeding. The roles are logical prompt identities using the existing scoped Apple Intelligence adapter, not independent foundation models. A common model outage can affect both. External writes remain separately reviewed and are never retried through this agent route.
-
-The Improvement Lab now discovers bounded incident-rule candidates from a synthetic development set, gates promotion against a separate fixed evaluation set, and stores immutable revisions and audit history. Promotion and rollback require explicit operator action. Existing research runs retain their original policy and rule snapshot. This is controlled rule-policy improvement, not LLM retraining or arbitrary self-modifying code. The illustrative eleven-agent choreography remains separate from recorded worker claims.
+For deployment preparation see [cluster operations](CLUSTER.md), [the offline AWS plan](AWS-LOCAL.md) and [the local guide](GUIDE.md). Pending work includes approved live OAuth acceptance, production identity and access controls, real host-failure drills, backup restoration on a target cluster and approved production traffic testing.

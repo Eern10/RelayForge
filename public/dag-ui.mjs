@@ -1,3 +1,4 @@
+import { teamWorkflow } from '/team.mjs';
 import { writes, DAG_TYPES, WATCH_DAG, DEFAULT_DAG, validateDag, previewNode, AGENT_ROUTES, agentRoute } from '/dag.mjs';
 const aliases = {
   summary: 'Worker pool',
@@ -6,7 +7,7 @@ const aliases = {
   sheets: 'Sheets · review',
   github: 'GitHub API',
   npm: 'npm registry',
-  agent: 'Apple Intelligence',
+  agent: 'Read-only model',
   trigger: 'Wanda / orchestrator',
   route: 'Stark / analyst',
   transform: 'Stark / analyst',
@@ -22,12 +23,12 @@ const el = (p, tag, text, cls) => {
   p.append(n);
   return n;
 };
-async function api(path, data) {
+async function api(path, data, key) {
   const r = await fetch(
       path,
       data === undefined
         ? {}
-        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) },
+        : { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? {'Idempotency-Key':key} : {}) }, body: JSON.stringify(data) },
     ),
     v = await r.json();
   if (!r.ok) throw Error(v.error || 'Request failed');
@@ -150,13 +151,14 @@ export async function mountDag(content) {
       card.setAttribute('aria-label', (n.label || def.title) + ', ' + def.description);
       card.setAttribute('aria-pressed', String(selected === n.id));
       const icon=el(card,'span',def.icon,'dag-icon');
-      const portraitNames={trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',approval:'Thor',effect:'Vision',summary:'Stark'};
+      const portraitNames={agent:run?.steps[n.id]?.agent?.completedBy || (run?.job?.node===n.id && run.job.agent) || agentRoute(n),trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',approval:'Thor',effect:'Vision',summary:'Stark'};
       if(portraitNames[n.type]&&typeof window.relayForgePortrait==='function'){
         icon.replaceChildren(window.relayForgePortrait(portraitNames[n.type],30));icon.classList.add('dag-character-icon');
       }
       const body = el(card, 'span', undefined, 'dag-node-text');
       el(body, 'strong', n.label || def.title);
-      el(body, 'small', s ? s.replaceAll('_', ' ') : aliases[n.type]);
+      const execution = run?.steps[n.id]?.agent;
+      el(body, 'small', execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : aliases[n.type]);
       let drag = null;
       card.onpointerdown = (e) => {
         if (e.button !== 0) return;
@@ -262,6 +264,11 @@ export async function mountDag(content) {
       }
       if (n.type === 'sheets') field('text', 'Row as JSON', '["Review", 42, true]', true);
       else field('text', 'Message', 'Plain text', true);
+      const attach=el(inspector,'label',' Append latest output to '+(n.type==='sheets'?'row':'message'),'dag-checkbox');
+      const flag=el(attach,'input');
+      flag.type='checkbox';
+      flag.checked=n.includeResult===true;
+      flag.onchange=()=>{ n.includeResult=flag.checked; markDirty(); };
       el(
         inspector,
         'p',
@@ -269,6 +276,14 @@ export async function mountDag(content) {
         'muted',
       );
     }
+    function setting(name, key, choices, fallback, numeric=false) {
+      const label = el(inspector, 'label', name, 'action-field');
+      const select = dropdown(label, choices, name);
+      select.value = n[key] ?? fallback;
+      select.onchange = () => { n[key] = numeric ? Number(select.value) : select.value; markDirty(); };
+    }
+    if (['github','npm','summary'].includes(n.type))
+      setting('Maximum read attempts','maxAttempts',[[1,'1 · no retry'],[2,'2'],[3,'3']],3,true);
     if (['github', 'npm', 'agent'].includes(n.type)) {
       const ai = n.type === 'agent',
         field = ai ? 'task' : 'target';
@@ -283,6 +298,10 @@ export async function mountDag(content) {
         markDirty();
       };
       if (ai) {
+        setting('Model provider','provider',[['apple','Apple Intelligence · Mac'],['deterministic-test','Deterministic test · no AI']],'apple');
+        setting('Evidence tool','tool',[['upstream','Upstream values'],['latest','Latest value'],['none','Priority only']],'upstream');
+        setting('Run memory','memory',[0,1,2,3,4].map(i=>[i,i ? 'Last '+i+' agent answers' : 'Off']),0,true);
+        el(inspector,'small','Memory is separate from tool inputs and limited to completed agents on this run’s active path.','muted');
         const route = dropdown(inspector, Object.entries(AGENT_ROUTES).map(([lead, backup]) => [lead, lead + ' → ' + backup]), 'Primary / reserve agent');
         route.value = agentRoute(n);
         route.onchange = () => { n.agentRole = route.value; markDirty(); };
@@ -310,6 +329,12 @@ export async function mountDag(content) {
       }
     }
     if (n.type === 'route') {
+      const label=el(inspector,'label','Match latest output instead of priority','action-field');
+      const text=el(label,'input');
+      text.placeholder='Contains text · optional';
+      text.maxLength=100;
+      text.value=n.contains ?? '';
+      text.oninput=()=>{if(text.value) n.contains=text.value; else delete n.contains; match.disabled=!!text.value; markDirty();};
       el(inspector, 'strong', 'True when priority is');
       const match = dropdown(
         inspector,
@@ -319,6 +344,7 @@ export async function mountDag(content) {
         ],
         'Match priority',
       );
+      match.disabled=!!n.contains;
       match.value = n.match ?? 'urgent';
       match.onchange = () => {
         n.match = match.value;
@@ -483,7 +509,7 @@ export async function mountDag(content) {
         event.node + ' · ' + event.kind + (event.agent ? ' · ' + event.agent : ''),
         event.kind === 'failed' ? 'failed' : event.kind === 'retry' ? 'retry' : 'muted',
       );
-      el(row, 'span', event.message);
+      el(row, 'span', event.message + (event.provider ? ' · '+event.provider+' · '+event.worker : ''));
     }
     for (const n of r.graph.nodes.filter((n) => ['github', 'npm', 'agent', 'summary'].includes(n.type))) {
       const step = r.steps[n.id];
@@ -491,11 +517,11 @@ export async function mountDag(content) {
         el(details, 'strong', n.label || DAG_TYPES[n.type].title);
         el(details, 'pre', step.output.values.at(-1), 'node-preview');
       }
-      if (step.status === 'waiting_worker' && !model.workers.some((w) => w.capabilities.includes(n.type)))
+      if (step.status === 'waiting_worker' && !model.workers.some((w) => w.capabilities.includes(n.type==='agent' && n.provider==='deterministic-test' ? 'agent-test' : n.type)))
         el(
           details,
           'p',
-          'Waiting for a compatible worker. For Apple Intelligence, run npm run agent and restart the worker.',
+          n.provider==='deterministic-test' ? 'Test worker offline. Use npm run test:centre in a separate terminal.' : 'Waiting for a compatible worker. For Apple Intelligence, run npm run agent and restart the worker.',
           'muted',
         );
     }
@@ -560,7 +586,7 @@ export async function mountDag(content) {
       (model.mode === 'postgres' ? 'Cluster · term ' + model.epoch + ' · ' : 'Local · ') +
       model.workers.length +
       ' workers · ' +
-      (model.workers.some((w) => w.capabilities.includes('agent')) ? 'AI worker connected' : 'No AI worker');
+      (model.workers.some((w) => w.capabilities.includes('agent')) ? 'AI worker connected' : 'No AI worker') + (model.workers.some(w=>w.capabilities.includes('agent-test')) ? ' · deterministic test enabled' : '');
     health.title =
       (model.mode === 'postgres'
         ? 'Coordinator ' + model.instance.slice(0, 8) + (model.leader ? ' · leader' : ' · standby') + ' | '
@@ -694,6 +720,14 @@ export async function mountDag(content) {
     paintInspector();
     paintRuns();
   });
+  control(top, 'Agent team', () => {
+    if (dirty) throw Error('Save or discard edits before loading a template.');
+    const testing = model.workers.some(w => w.capabilities.includes('agent-test'));
+    graph = teamWorkflow(testing ? 'deterministic-test' : 'apple');
+    selected='agent0';
+    markDirty(); paint(); paintInspector(); paintRuns();
+    notice.textContent = testing ? 'Unsaved · deterministic test team, no AI' : 'Unsaved · Apple Intelligence team';
+  });
   control(top, 'Repository monitor', () => {
     if (dirty) throw Error('Save or discard edits before loading the template.');
     graph = structuredClone(WATCH_DAG);
@@ -767,11 +801,18 @@ export async function mountDag(content) {
   check.type = 'checkbox';
   check.checked = timeout;
   check.onchange = () => (timeout = check.checked);
+  let pendingAdmission;
   runButton = control(
     runbar,
     '▶ Run saved graph',
     async () => {
-      const r = await api('/api/dag/run', { priority, timeout, base });
+      const input={priority,timeout,base};
+      const signature=JSON.stringify(input);
+      if (pendingAdmission?.signature!==signature) pendingAdmission={signature,key:crypto.randomUUID()};
+      runButton.disabled=true;
+      let r;
+      try { r=await api('/api/dag/run',input,pendingAdmission.key); pendingAdmission=null; }
+      finally { updateToolbar(); }
       selectedRun = r.id;
       await poll();
     },

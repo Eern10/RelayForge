@@ -164,3 +164,39 @@ test('expired in-flight reservation never dispatches again', async () => {
   assert.equal(f.findDag(r.id).status, 'uncertain');
   assert.equal(calls, 0);
 });
+
+test('workflow output is attached before review, never to a destination, with a fresh decision per action',async()=>{
+  const f=await fixture();
+  const value='Customer "A"';
+  for(const action of [mail,slack,sheets]){
+    const g=graph({type:'transform',label:value},{...action,includeResult:true});
+    let r=createDagRun(g,input);
+    for(let i=0;i<3;i++)r=stepDag(r);
+    assert.equal(r.status,'waiting_review');
+    assert.equal(r.review.action.target,action.target);
+    if(action===sheets)assert.equal(r.review.action.cells.at(-1),value);
+    else assert.equal(r.review.action.text,action.text+'\n'+value);
+    if(action===mail){
+      const approved=structuredClone(r.review.action);
+      f.saveDag(decideWrite(r,'approve',f.binding));
+      const calls=[];
+      const pump=dispatcher({...f,send:async a=>{calls.push(a);return {status:'succeeded',receipt:'test'}}});
+      await pump();await pump();
+      assert.deepEqual(calls,[approved]);
+    }
+    assert.equal(stepDag(stepDag(createDagRun(graph({...action,includeResult:true}),input))).status,'failed');
+  }
+  f.db.close();
+});
+
+test('local OAuth initial grants require a matching scope and valid expiry',async()=>{
+  const env={GOOGLE_CLIENT_ID:'app',GOOGLE_CLIENT_SECRET:'mock',SLACK_CLIENT_ID:'app',SLACK_CLIENT_SECRET:'mock',SLACK_REDIRECT_URI:'https://example.org/oauth/callback'};
+  for(const provider of ['gmail','slack','sheets']){
+    const cfg=config(provider,env);
+    const run=data=>exchange(cfg,{grant_type:'authorization_code'},async()=>Response.json({access_token:'mock',...data}));
+    await assert.rejects(run({}),/scope/);
+    await assert.rejects(run({scope:'other'}),/scope/);
+    await assert.rejects(run({scope:cfg.scope,expires_in:'invalid'}),/rejected/);
+    assert.equal((await run({scope:cfg.scope,expires_in:3600})).access,'mock');
+  }
+});

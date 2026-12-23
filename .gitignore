@@ -7,3 +7,8 @@ node_modules/
 .local/
 *.pem
 *.key
+
+# Independent historic hosting checkout with its own repository
+/community/
+.env.*
+!.env.example

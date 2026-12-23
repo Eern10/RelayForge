@@ -25,7 +25,7 @@ export const DAG_TYPES = {
   agent: {
     title: 'AI agent',
     icon: 'AI',
-    description: 'Analyze upstream evidence on device using Apple Intelligence.',
+    description: 'Use a read-only model with scoped inputs and optional run memory.',
   },
   trigger: { title: 'Manual trigger', icon: '↯', description: 'Accept a validated synthetic event.' },
   route: {
@@ -123,8 +123,14 @@ export function validateDag(g) {
       throw Error('Invalid node.');
     if (n.type === 'route' && n.match !== undefined && !['urgent', 'standard'].includes(n.match))
       throw Error('Invalid priority condition.');
+    if (n.type === 'route' && n.contains !== undefined &&
+        (typeof n.contains !== 'string' || !n.contains.trim() || n.contains.length > 100))
+      throw Error('Enter 1–100 characters to match in the latest result.');
     validateTask(n);
-    if (writes.includes(n.type)) actionFor(n);
+    if (writes.includes(n.type)) {
+      if (n.includeResult !== undefined && typeof n.includeResult !== 'boolean') throw Error('Invalid result attachment');
+      actionFor(n);
+    }
     nodes.set(n.id, n);
     incoming.set(n.id, []);
     outgoing.set(n.id, []);
@@ -238,14 +244,22 @@ export function stepDag(run, now = Date.now(), scope) {
     s.attempts++;
     if (n.type === 'trigger') s.output = { priority: r.input.priority, approved: false, values: [] };
     else if (n.type === 'route')
-      s.output = { ...inherited, condition: r.input.priority === (n.match ?? 'urgent') };
+      s.output = { ...inherited, condition: n.contains === undefined
+        ? r.input.priority === (n.match ?? 'urgent')
+        : (inherited.values.at(-1) ?? '').includes(n.contains) };
     else if (n.type === 'transform')
       s.output = { ...inherited, values: [...inherited.values, n.label || n.id] };
     else if (n.type === 'merge') s.output = inherited;
     else if (writes.includes(n.type)) {
       s.output = inherited;
+      try {
+        r.review = { node: id, action: reviewedAction(n, inherited) };
+      } catch {
+        s.status = r.status = 'failed';
+        record(r,n,'failed','Missing or invalid upstream result. No request sent.',now);
+        return r;
+      }
       s.status = r.status = 'waiting_review';
-      r.review = { node: id, action: actionFor(n) };
       record(r, n, 'review', 'A separate human decision is required for this write', now);
       return r;
     } else if (['github', 'npm', 'agent', 'summary'].includes(n.type)) {
@@ -335,6 +349,14 @@ export function previewNode(graph, input, target) {
 }
 
 export function validateTask(n) {
+  if (['github','npm','summary'].includes(n.type) && n.maxAttempts !== undefined &&
+      (!Number.isInteger(n.maxAttempts) || n.maxAttempts < 1 || n.maxAttempts > 3))
+    throw Error('Choose one to three read attempts.');
+  if (n.type === 'agent' && (
+    ![undefined,'apple','deterministic-test'].includes(n.provider) ||
+    ![undefined,'upstream','latest','none'].includes(n.tool) ||
+    (n.memory !== undefined && (!Number.isInteger(n.memory) || n.memory < 0 || n.memory > 4))))
+    throw Error('Invalid agent provider, evidence tool or memory limit.');
   if (
     n.type === 'github' &&
     (typeof n.target !== 'string' ||
@@ -419,4 +441,13 @@ export function actionFor(n) {
   if (n.type !== 'slack' || !/^C[A-Z0-9]{7,19}$/.test(target))
     throw Error('Enter a public Slack channel ID beginning with C.');
   return { type: n.type, target, text: n.text };
+}
+
+// Only the message body or a RAW cell may include workflow data. Destinations stay literal.
+export function reviewedAction(node, output) {
+  if (!node.includeResult) return actionFor(node);
+  const value=output.values.at(-1);
+  if (typeof value !== 'string' || !value.trim()) throw Error('No result');
+  const text=node.type==='sheets' ? JSON.stringify([...JSON.parse(node.text),value]) : node.text+'\n'+value;
+  return actionFor({...node,text});
 }

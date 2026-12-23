@@ -56,6 +56,18 @@
       "type": "npm",
       "script": "public:check",
       "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Isolated agent team",
+      "type": "npm",
+      "script": "test:centre",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge · Browser regression",
+      "type": "npm",
+      "script": "test:browser",
+      "problemMatcher": []
     }
   ]
 }
