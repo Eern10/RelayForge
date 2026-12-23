@@ -81,7 +81,7 @@ export async function mailService({
         label,
       );
       await tx(async () => {
-        await primary.put("cursor", label, next);
+        await primary.put("cursor", label, { ...next, checkedAt: Date.now() });
         await primary.log(
           next.reset ? "history.resync" : "history.page",
           hash(next),
@@ -220,7 +220,8 @@ export async function mailService({
     const box = boxes[source === "gmail" ? 1 : 0];
     if (!box) throw Error("Pilot inactive");
     const { store, mail } = box;
-    if (op === "summary")
+    if (op === "summary") {
+      const cursor = pilot ? await primary.get("cursor", label) : null;
       return {
         ...(await summary(store)),
         pilot,
@@ -229,8 +230,12 @@ export async function mailService({
           pilot &&
           env.RELAY_MAIL_LABEL_WRITES === "approved" &&
           !!(await vault.binding("gmail_labels")),
-        blocked: pilot && !!(await primary.get("cursor", label))?.blocked,
+        blocked: pilot && !!cursor?.blocked,
+        pollingEnabled: pilot && env.RELAY_MAIL_POLL === "enabled",
+        polling: pilot && polling,
+        lastSyncAt: cursor?.checkedAt || null,
       };
+    }
     if (op === "retention") {
       const days = z.number().int().min(7).max(3650).parse(data.days);
       return tx(async () => {

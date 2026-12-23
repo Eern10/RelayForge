@@ -268,10 +268,33 @@ async function mountInboxTriage(parent){
  async function refreshQueue(){const r=await api('/api/inbox-triage');if(!q.isConnected)return;q.replaceChildren();add(q,'h2','Local triage queue');if(!r.results.length)add(q,'p','No supplied threads analyzed yet.');else table(q,['Message','Category','Department','Priority','Status'],r.results.map(x=>[x.messageId,x.category,x.department,x.priority,x.status]));}
  await refreshQueue();
 }
+// Human approval is an actual LangGraph interrupt plus the existing durable outbox review.
+async function mountLiveMailFlow(parent){
+ const card=panel(parent,'Gmail automation · live','Actual Gmail pilot state · no automatic external writes');
+ const label=add(card,'p','Loading current automation status…','muted');label.setAttribute('role','status');
+ const flow=add(card,'div',undefined,'mail-live-flow');
+ const nodes=[['01 / INPUT','Gmail intake'],['02 / INTELLIGENCE','AI analysis & routing'],['03 / HUMAN','Human authorization'],['04 / OUTPUT','Gmail send']].map(([k,v])=>{const n=add(flow,'div',undefined,'mail-live-step');add(n,'span',k,'eyebrow');add(n,'strong',v);return add(n,'small','Waiting for status');});
+ const details=add(card,'p','');
+ button(card,'Open live mail queue',()=>goView('mail'),'primary');
+ let busy=false;async function update(){if(busy||!card.isConnected)return;busy=true;try{
+  const base=await api('/api/mail/summary','POST',{source:'synthetic'});
+  if(!card.isConnected)return;
+  if(!base.pilot){label.textContent='Gmail pilot not connected';return;}
+  const s=await api('/api/mail/summary','POST',{source:'gmail'});if(!card.isConnected)return;
+  const count=(...states)=>s.items.filter(r=>states.includes(r.status)).length;
+  label.textContent=s.blocked?'⚠ Intake paused · review required':s.polling?'● Reading authorized pilot label':s.pollingEnabled?'● Automatic intake enabled · scoped pilot':'○ Manual intake · scoped pilot';
+  nodes[0].textContent=s.lastSyncAt?'Last sync '+new Date(s.lastSyncAt).toLocaleTimeString():'No successful sync yet';
+  nodes[1].textContent=s.total+' processed · '+count('quarantined')+' quarantined';
+  nodes[2].textContent=count('review')+' drafts awaiting review · '+count('manual_review','dead_letter')+' need human review · '+count('terminal_review')+' awaiting final authorization';
+  nodes[3].textContent=s.live?'Blocked until human approves exact message':'Live reply staging disabled';
+  details.textContent='No automatic send. Each approved draft still requires a separate terminal authorization. '+s.errors+' errors in the last 24h.';
+ }catch{if(card.isConnected)label.textContent='Live status unavailable · open Mail operations to check';}finally{busy=false;}}
+ await update();const timer=setInterval(()=>{if(!card.isConnected){clearInterval(timer);return;}update()},5000);
+}
 async function mailOps(){
  title('Mail operations','Configure and inspect approval-gated Gmail delivery through the actual workflow builder.');
  if(principal.role==='owner'){await mountMail(content,api);await mountInboxTriage(content);}
- const hero=panel(content,'Correspondence command','Gmail delivery is a verified provider-backed write node. Inbox triage above handles supplied threads; live Gmail reading and autonomous replies are not enabled.');
+ const hero=panel(content,'Correspondence command','Gmail intake runs through the dedicated pilot queue above. Real sends require explicit human authorization.');
  const flow=add(hero,'div',undefined,'mail-live-flow');
  for(const [k,v,d] of [['01 / INPUT','Trigger','Existing manual/webhook event'],['02 / MODEL','Agent / summary','Configure supported processing nodes'],['03 / REVIEW','Human approval','Exact proposed write must be reviewed'],['04 / DELIVERY','Send Gmail','Connector required · explicit approval']]){const card=add(flow,'div',undefined,'mail-live-step');add(card,'span',k,'eyebrow');add(card,'strong',v);add(card,'small',d);}
  const toolbar=add(hero,'div',undefined,'controls');button(toolbar,'Open workflow builder',()=>{view='builder';window.history.replaceState(null,'',location.pathname);return render()},'primary');
@@ -336,5 +359,5 @@ function launchHome(){
  makeAction('⌘','Connections','Configure Gmail, Slack and Sheets.','connections');
  add(page,'footer','RelayForge 1.3 · Private local workspace · Approval-gated external writes','rf-launch-footer');
 }
-async function render(){graphObserver?.disconnect();content.replaceChildren();document.body.classList.toggle('rf-home-mode',view==='home');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));const label={ops:'Operations',admin:'Administration',settings:'Settings',connections:'Connections',home:'Workspace launcher',builder:'Mission control',monitor:'Live monitor',studio:'Workflow studio',runs:'Execution history',agents:'Agent roster',agentbuilder:'Agent Builder',mail:'Mail operations',mcp:'MCP registry',bench:'Intelligence lab',improve:'Improvement lab',architecture:'Architecture'}[view];const vh=$('view-title');if(vh)vh.textContent=label||'Workspace';if(view==='home')launchHome();else if(['ops','admin','settings','connections'].includes(view))await platform(content,view,principal,api,goView);else if(view==='monitor')mountMonitor(content);else if(view==='builder')await mountDag(content);else if(view==='studio')studio();else if(view==='runs'){title('Execution history','Inspect durable checkpoints and the evidence behind each decision.');history(content);}else if(view==='agents')await agents();else if(view==='agentbuilder')await mountAgentBuilder(content,api,principal);else if(view==='mail')await mailOps();else if(view==='mcp')mcps();else if(view==='bench')await bench();else if(view==='improve')await improve();else architecture()}
+async function render(){graphObserver?.disconnect();content.replaceChildren();document.body.classList.toggle('rf-home-mode',view==='home');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));const label={ops:'Operations',admin:'Administration',settings:'Settings',connections:'Connections',home:'Workspace launcher',builder:'Mission control',monitor:'Live monitor',studio:'Workflow studio',runs:'Execution history',agents:'Agent roster',agentbuilder:'Agent Builder',mail:'Mail operations',mcp:'MCP registry',bench:'Intelligence lab',improve:'Improvement lab',architecture:'Architecture'}[view];const vh=$('view-title');if(vh)vh.textContent=label||'Workspace';if(view==='home')launchHome();else if(['ops','admin','settings','connections'].includes(view))await platform(content,view,principal,api,goView);else if(view==='monitor')mountMonitor(content);else if(view==='builder'){if(principal.role==='owner')await mountLiveMailFlow(content);await mountDag(content);}else if(view==='studio')studio();else if(view==='runs'){title('Execution history','Inspect durable checkpoints and the evidence behind each decision.');history(content);}else if(view==='agents')await agents();else if(view==='agentbuilder')await mountAgentBuilder(content,api,principal);else if(view==='mail')await mailOps();else if(view==='mcp')mcps();else if(view==='bench')await bench();else if(view==='improve')await improve();else architecture()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{goView(b.dataset.view).catch(e=>$('error').textContent=e.message)});session(content,api).then(user=>{if(user){principal=user;return refresh()}}).catch(e=>$('error').textContent=e.message);setInterval(async()=>{if(!principal||(view!=='runs'&&view!=='studio'))return;const old=JSON.stringify(state.runs);try{await refresh(false);if(old!==JSON.stringify(state.runs)&&!dirty&&view==='runs')render()}catch{}},700);

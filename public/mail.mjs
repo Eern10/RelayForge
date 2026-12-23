@@ -203,6 +203,7 @@ export async function mountMail(root, api, lab = false) {
         await refresh();
       });
     } else {
+      line(body, (s.pollingEnabled ? "Automatic intake · every 60 seconds" : "Manual intake") + " · " + (s.live ? "Human approval before Gmail send" : "Read-only analysis") + (s.lastSyncAt ? " · Last sync " + new Date(s.lastSyncAt).toLocaleString() : ""));
       if (s.blocked)
         line(
           body,

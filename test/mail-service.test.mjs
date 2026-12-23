@@ -53,6 +53,7 @@ test("pilot mock verifies account, scoped source, staged thread freshness, remin
     RELAY_VAULT_KEY: "fa".repeat(32),
     RELAY_MAIL_ACCOUNT: "unit@example.invalid",
     RELAY_MAIL_STAGE: "review",
+    RELAY_MAIL_POLL: "enabled",
     RELAY_MAIL_LABEL: "Label_1",
     RELAY_MAIL_LABEL_WRITES: "approved",
   };
@@ -127,8 +128,14 @@ test("pilot mock verifies account, scoped source, staged thread freshness, remin
       text: "Payment issues require an invoice number.",
     },
   });
-  await call("poll", { confirm: true });
-  const id = (await call("summary")).items[0].id;
+  await service.tick();
+  const synced = await call("summary");
+  assert.equal(synced.pollingEnabled, true);
+  assert.ok(synced.lastSyncAt);
+  assert.equal(synced.live, true);
+  assert.equal(synced.items.length, 1);
+  assert.equal(run, undefined);
+  const id = synced.items[0].id;
   await assert.rejects(service.handle("detail", { id }, "synthetic"));
   const r = await call("detail", { id });
   assert.equal(r.status, "review");
