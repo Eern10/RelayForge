@@ -44,6 +44,7 @@ test('online copy and isolated restore preserve credentials and permissions with
  assert.equal(readFileSync(snapshot).includes('private-token'),false);
  await assert.rejects(copyDatabase(path,snapshot,env),/EEXIST/);
  await assert.rejects(copyDatabase(snapshot,restore,{},true),/Credential integrity/);
+ await assert.rejects(copyDatabase(snapshot,restore,{RELAY_VAULT_KEY:'fe'.repeat(32)},true),/Credential integrity/);
  const report=await copyDatabase(snapshot,restore,env,true);
  assert.equal(report.grants,1);assert.equal(report.revisions,1);
  const restored=new DatabaseSync(restore);
