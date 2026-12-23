@@ -15,6 +15,7 @@ import { randomBytes } from 'node:crypto';
 import { configureSchedule, scheduler, queue } from './queue.mjs';
 import { workflowStore } from './versions.mjs';
 import { createServer } from 'node:http';
+import { httpOptions, responseHeaders, checkDeclaredSize, readJson, InputError, ingressLimiter } from './http-security.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { database } from './database.mjs';
 import {
@@ -146,26 +147,22 @@ const files = {
   '/dag.mjs': ['dag.mjs', 'text/javascript; charset=utf-8'],
   '/dag-ui.mjs': ['dag-ui.mjs', 'text/javascript; charset=utf-8'],
 };
-const headers = {
-  'Cache-Control': 'no-store',
-  'X-Content-Type-Options': 'nosniff',
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'",
-};
+const headers = responseHeaders(Boolean(process.env.RELAY_PUBLIC_ORIGIN));
 function json(res, status, v) {
   res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(v));
 }
-async function body(req) {
-  if (!req.headers['content-type']?.startsWith('application/json')) throw Error('JSON required');
-  const parts = [];
-  let size = 0;
-  for await (const b of req) {
-    size += b.length;
-    if (size > 65536) throw Error('Payload too large');
-    parts.push(b);
-  }
-  return JSON.parse(Buffer.concat(parts).toString() || '{}');
+const body=readJson;
+const pairLimit=ingressLimiter({limit:10});
+const hookLimit=ingressLimiter({limit:600});
+function limitRequest(req,res,limiter){
+  const result=limiter(req.socket.remoteAddress || 'unknown');
+  if(result.allowed)return true;
+  res.setHeader('Retry-After',String(result.retryAfter));
+  res.setHeader('Connection','close');
+  req.resume();
+  json(res,429,{error:'Too many requests. Try again later.'});
+  return false;
 }
 const publicOrigin = process.env.RELAY_PUBLIC_ORIGIN;
 if (process.env.RELAY_CLUSTER === '1' && process.env.NODE_ENV === 'production' && !publicOrigin)
@@ -179,7 +176,7 @@ if (
   throw Error('Use a protected HTTPS origin');
 let pendingAuth;
 const localAuth = !publicOrigin && mode === 'sqlite' && process.env.RELAY_ISOLATED_TEST !== '1';
-const server = createServer(async (req, res) => {
+const server = createServer(httpOptions, async (req, res) => {
   try {
     if (req.method === 'GET' && req.url === '/livez') return json(res, 200, { live: true });
     if (req.method === 'GET' && req.url === '/readyz') {
@@ -212,6 +209,9 @@ const server = createServer(async (req, res) => {
     )
       return json(res, 403, { error: 'Local requests only' });
     const path = new URL(req.url, 'http://127.0.0.1').pathname;
+    checkDeclaredSize(req);
+    if(req.method==='POST' && path==='/api/pair' && !limitRequest(req,res,pairLimit))return;
+    if(req.method==='POST' && path==='/hooks/admissions' && !limitRequest(req,res,hookLimit))return;
     const machine=path==='/hooks/admissions'||path.startsWith('/api/canary');
     const localOrigin=req.headers.origin==='http://'+req.headers.host;
     if(managed && machine && path==='/hooks/admissions' && !process.env.RELAY_WEBHOOK_TOKEN)
@@ -523,6 +523,11 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/mcp') return json(res, 200, mcp(await body(req)));
     return json(res, 404, { error: 'Not found' });
   } catch (e) {
+    if(e instanceof InputError){
+      res.setHeader('Connection','close');
+      req.resume();
+      return json(res,e.status,{error:e.message});
+    }
     if (e.code || e.severity) return json(res, 503, { error: 'Storage temporarily unavailable' });
     return json(res, e.message === 'Run capacity reached' ? 429 : 400, {
       error: e instanceof SyntaxError ? 'Invalid JSON' : e.message,

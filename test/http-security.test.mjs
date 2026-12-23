@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {database} from '../src/database.mjs';
+import {governance} from '../src/governance.mjs';
+import {ingressLimiter,responseHeaders,httpOptions,MAX_BODY_BYTES} from '../src/http-security.mjs';
+
+test('bounded ingress limiter resets a window and refuses unsafe key growth',()=>{
+  let now=0;
+  const take=ingressLimiter({limit:2,windowMs:1000,maxPeers:2,clock:()=>now});
+  assert.equal(take('a').allowed,true);
+  assert.equal(take('a').allowed,true);
+  assert.deepEqual(take('a'),{allowed:false,retryAfter:1});
+  assert.equal(take('b').allowed,true);
+  assert.equal(take('c').allowed,false);
+  now=1000;
+  assert.equal(take('c').allowed,true);
+  assert.equal(take('a').allowed,true);
+});
+test('defense headers enforce same-origin document policy; local HTTP excludes HSTS',()=>{
+  assert.equal(responseHeaders()['X-Frame-Options'],'DENY');
+  assert.equal(responseHeaders()['Referrer-Policy'],'no-referrer');
+  assert.match(responseHeaders()['Content-Security-Policy'],/object-src 'none'/);
+  assert.match(responseHeaders()['Content-Security-Policy'],/base-uri 'none'/);
+  assert.equal(responseHeaders()['Strict-Transport-Security'],undefined);
+  assert.equal(responseHeaders(true)['Strict-Transport-Security'],'max-age=31536000');
+  assert.ok(httpOptions.headersTimeout<=httpOptions.requestTimeout);
+});
+test('isolated managed server rejects spoofed pairing bursts, malformed and oversized JSON; valid session survives',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'rf-security-'));
+  const env={HOME:dir,PATH:process.env.PATH,RELAY_DB:join(dir,'test.sqlite'),RELAY_WORKSPACE:'security-test',PORT:'0',RELAY_WORKERS:'0'};
+  const child=spawn(process.execPath,['src/server.mjs'],{env,stdio:['ignore','pipe','inherit']});
+  const db=await database(env);
+  t.after(async()=>{if(child.exitCode===null){child.kill();await once(child,'exit')}db.db.close();rmSync(dir,{recursive:true,force:true})});
+  const [line]=await once(child.stdout,'data',{signal:AbortSignal.timeout(12000)});
+  const origin=line.toString().trim().split(' ').at(-1);
+  const get=async(path,cookie)=>fetch(origin+path,{headers:{cookie:cookie||''}});
+  const post=async(path,body,cookie='',extra={},duplex)=>fetch(origin+path,{
+    method:'POST',headers:{Origin:origin,'Content-Type':'application/json',cookie,...extra},body,...(duplex?{duplex}: {})
+  });
+  const pair=await post('/api/pair','{}');
+  assert.equal(pair.status,200);
+  const {id}=await pair.json();
+  const cookie=pair.headers.get('set-cookie').split(';')[0];
+  await governance(db,'security-test').approve(id,'owner');
+  let response=await get('/',cookie);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('x-frame-options'),'DENY');
+  assert.equal(response.headers.get('referrer-policy'),'no-referrer');
+  response=await post('/api/dag/graph','{',cookie);
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,'Invalid JSON');
+  response=await post('/api/dag/graph','[]',cookie);
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,'JSON object required');
+  const before=await (await get('/api/dag',cookie)).json();
+  response=await post('/api/dag/graph',JSON.stringify({payload:'x'.repeat(MAX_BODY_BYTES)}),cookie);
+  assert.equal(response.status,413);
+  assert.equal((await response.json()).error,'Payload too large');
+  let count=0;
+  const stream=new ReadableStream({pull(c){if(count++<2)c.enqueue(new Uint8Array(MAX_BODY_BYTES));else c.close()}});
+  response=await post('/api/dag/graph',stream,cookie,{},'half');
+  assert.equal(response.status,413);
+  assert.equal((await response.json()).error,'Payload too large');
+  for(let i=0;i<9;i++)assert.equal((await post('/api/pair','{}','',{'X-Forwarded-For':'192.0.2.'+i})).status,200);
+  response=await post('/api/pair','{}','',{'X-Forwarded-For':'198.51.100.50'});
+  assert.equal(response.status,429);
+  assert.ok(Number(response.headers.get('retry-after'))>=1);
+  const after=await (await get('/api/dag',cookie)).json();
+  assert.equal(after.version,before.version);
+  assert.deepEqual(after.graph,before.graph);
+  assert.equal((await get('/api/session',cookie)).status,200);
+});

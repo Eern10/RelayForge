@@ -2,6 +2,7 @@ import { createServer as httpServer } from 'node:http';
 import { createServer as httpsServer, request } from 'node:https';
 import { readFileSync } from 'node:fs';
 import { timingSafeEqual } from 'node:crypto';
+import {httpOptions,InputError,checkDeclaredSize} from './http-security.mjs';
 
 function tls() {
   const { RELAY_CA, RELAY_CERT, RELAY_KEY } = process.env;
@@ -28,13 +29,18 @@ export function workerServer({ jobs, token, body, json, tx, clock = Date.now, se
         !['/internal/claim', '/internal/complete', '/internal/renew'].includes(req.url)
       )
         return json(res, 404, { error: 'Unknown operation' });
+      checkDeclaredSize(req);
       const data = await body(req);
       return json(res, 200, await tx(async () => jobs[req.url.slice(10)](data, await clock())));
-    } catch {
+    } catch(e) {
+      if(e instanceof InputError){
+        res.setHeader('Connection','close');req.resume();
+        return json(res,e.status,{error:e.message});
+      }
       return json(res, 400, { error: 'Invalid request or expired lease' });
     }
   }
-  return secure ? httpsServer({ ...tls(), requestCert: true }, handler) : httpServer(handler);
+  return secure ? httpsServer({ ...httpOptions, ...tls(), requestCert: true }, handler) : httpServer(httpOptions,handler);
 }
 
 export function remoteClient(endpoint, token) {

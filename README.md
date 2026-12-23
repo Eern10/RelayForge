@@ -14,6 +14,10 @@ Connections checks provider state. Administration manages local roles and audit 
 
 Verification on this Mac covered 69 regression tests, both installed and isolated Chrome checks, 13 Linux VM tests, a 100-run local PostgreSQL load and a 40-run database recovery drill. Live OAuth, provider writes, production traffic and multi-host deployment remain unverified.
 
+## HTTP security hardening follow-up
+
+[Security controls and residual STRIDE risk](SECURITY-HARDENING.md). 72/72 tests passed, isolated browser regressions passed, and the hardened local server was activated without altering saved runs or approvals.
+
 ## Historical 1.2 changes
 
 [Create the Google and Slack OAuth apps and connect them locally](OAUTH.md). The original Mail operations view and Mission control both show per-provider setup, grant status and consent controls. VS Code tasks include Set up OAuth, Check OAuth status and Isolated OAuth regression. The setup helper imports only the expected settings into a private .env. No client secrets are collected in the editor. The terminal review gate remains mandatory.
