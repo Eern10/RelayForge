@@ -11,6 +11,7 @@ import { initialPolicyState, activeRevision, proposeRevision, promoteRevision, r
 import { monitor, prometheus, canary } from './monitor.mjs';
 import { accessPolicy } from './access.mjs';
 import { dispatcher } from './outbox.mjs';
+import {humanGmailReview,approveHumanGmail} from './human-write.mjs';
 import {listAttachments,validateMailAttachments,prepareMailReview} from './attachments.mjs';
 import { providers, vault } from './providers.mjs';
 import { workerServer } from './transport.mjs';
@@ -35,7 +36,7 @@ import {
   infer,
   mcp,
 } from '../public/core.mjs';
-import { DEFAULT_DAG, validateDag, createDagRun, stepDag, decideDag } from '../public/dag.mjs';
+import { DEFAULT_DAG, validateDag, createDagRun, stepDag, decideDag, completeMailIntake } from '../public/dag.mjs';
 process.umask(0o077);
 const stage=settings(process.env);
 const allows = accessPolicy(process.env);
@@ -462,6 +463,8 @@ const server = createServer(httpOptions, async (req, res) => {
     }
     if (req.method === 'GET' && path === '/api/dag') {
       const { id, graph } = await versions.read();
+      const runs=(await listDag()).filter(r=>actor.role==='owner'||(!r.mail&&!r.graph.nodes.some(n=>n.type==='mail_intake')));
+      if(actor.role==='owner'&&localAuth&&managed&&!disposable){const binding=await store.binding('gmail');for(const r of runs){try{const review=humanGmailReview(r,binding);if(review)r.humanGmailReview=review;}catch{}}}
       return json(res, 200, {
         agentReleases: actor.role==='owner'?publishedReleases(await get('agent_library',[])):[],
         securedHook: !!process.env.RELAY_WEBHOOK_TOKEN,
@@ -477,7 +480,7 @@ const server = createServer(httpOptions, async (req, res) => {
         graph,
         history: await versions.history(),
         published: await get('published', null),
-        runs: (await listDag()).filter(r=>actor.role==='owner'||!r.mail),
+        runs,
       });
     }
     if(req.method==='POST'&&path==='/api/dag/delivery/reconcile'){
@@ -503,6 +506,7 @@ const server = createServer(httpOptions, async (req, res) => {
     if (req.method === 'POST' && path === '/api/dag/graph') {
       const { graph, base } = await body(req);
       validateDag(graph);
+      if(graph.nodes.some(n=>n.type==='mail_intake')&&(!localAuth||actor.role!=='owner'))return json(res,403,{error:'Local Owner only for mailbox intake'});
       if(graph.nodes.some(n=>n.attachment!==undefined||n.requireAttachment!==undefined)){
         if(!localAuth||actor.role!=='owner')return json(res,403,{error:'Local Owner only for attachments'});
         validateMailAttachments(graph);
@@ -522,7 +526,7 @@ const server = createServer(httpOptions, async (req, res) => {
       await tx(async () => {
         await versions.check(base);
         if(enabled){const graph=(await versions.read(base)).graph;validateDag(graph);
-          if(graph.nodes.some(n=>n.attachment!==undefined||n.requireAttachment))throw Error('Private photo workflows cannot be published. Run manually for review.');
+          if(graph.nodes.some(n=>n.type==='mail_intake'||n.attachment!==undefined||n.requireAttachment))throw Error('Private mailbox or photo workflows cannot be exposed as webhooks.');
         }
         const previous=await get('published',null);
         if(previous)await record('workflow.publish',String(previous));
@@ -555,6 +559,7 @@ const server = createServer(httpOptions, async (req, res) => {
         if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
         if (!hook && version !== undefined) await versions.check(version);
         const snapshot = await versions.read(version);
+        if(snapshot.graph.nodes.some(n=>n.type==='mail_intake')&&(hook||!localAuth||actor.role!=='owner'))throw Error('Private pilot intake requires Local Owner.');
         const run = createDagRun(
           snapshot.graph,
           hook ? { ...input, timeout: input.timeout ?? false } : input,
@@ -577,11 +582,13 @@ const server = createServer(httpOptions, async (req, res) => {
     }
     const dm = path.match(/^\/api\/dag\/run\/([a-f0-9-]+)\/decide$/);
     if (req.method === 'POST' && dm) {
-      const { approve } = await body(req);
+      const { approve,emailProof } = await body(req);
+      if(emailProof!==undefined&&(!managed||!localAuth||disposable||actor.role!=='owner'||approve!==true))return json(res,403,{error:'Paired local owner must authorize the exact Gmail payload'});
       const r = await tx(async () => {
         const x = await findDag(dm[1]);
         if (!x) throw Error('Run not found');
-        const y = decideDag(x, approve);
+        const y=emailProof===undefined?decideDag(x,approve):approveHumanGmail(x,emailProof,await store.binding('gmail'),await clock());
+        if(emailProof!==undefined)await record('delivery.approve',x.id);
         await record(approve?'approval.accept':'approval.decline',x.id);
         await saveDag(y);
         return y;
@@ -726,6 +733,17 @@ const mailTimer=setInterval(()=>{
  if(!leader||stopping||mailTick||(!mailModule&&process.env.RELAY_MAIL_POLL!=='enabled'&&!process.env.RELAY_MAIL_ACCOUNT))return;
  mailTick=mailOperations().then(m=>m.tick()).catch(()=>console.error('Private mail maintenance paused')).finally(()=>{mailTick=null});
 },60000);
+let readingMail;
+const intakeTimer=setInterval(()=>{
+ if(!leader||stopping||readingMail)return;
+ readingMail=(async()=>{
+  const row=await db.prepare("SELECT state FROM dag_runs WHERE json_extract(state,'$.status')='waiting_mail' ORDER BY created LIMIT 1").get();
+  if(!row)return;
+  const original=JSON.parse(row.state);let result;
+  try{result=await (await mailOperations()).intakeNode();if(result===null)return;}catch{result=undefined;}
+  await tx(async()=>{if(!(await owns()))return;const latest=await findDag(original.id);if(JSON.stringify(latest)!==row.state)return;await saveDag(completeMailIntake(latest,result,await clock()));});
+ })().catch(()=>console.error('Gmail intake node paused')).finally(()=>{readingMail=null;});
+},1000);
 let sending;
 const deliveryTimer = setInterval(() => {
   if (!leader || sending || stopping) return;
@@ -749,10 +767,11 @@ async function shutdown() {
   pendingAuth?.close?.();
   clearInterval(timer);
   clearInterval(mailTimer);
+  clearInterval(intakeTimer);
   clearInterval(deliveryTimer);
   for (const child of workers) child.kill();
   const until = Date.now() + 100000;
-  while ((workers.size || ticking || sending || mailTick) && Date.now() < until)
+  while ((workers.size || ticking || sending || mailTick || readingMail) && Date.now() < until)
     await new Promise((resolve) => setTimeout(resolve, 100));
   await Promise.all(listeners.map((s) => new Promise((resolve) => s.close(resolve))));
   await db.close();

@@ -16,7 +16,7 @@ export function readiness({storage,leader,workers,waiting,stopping}){
 }
 export async function cancel({db,findDag,saveDag},id,actor,now){
   const run=await findDag(id);
-  if(!run||!['queued','waiting_worker','retry_wait','waiting_review','waiting_approval','authorized'].includes(run.status))
+  if(!run||!['queued','waiting_worker','waiting_mail','retry_wait','waiting_review','waiting_approval','authorized'].includes(run.status))
     throw Error('Cannot cancel a completed, reserved or uncertain delivery.');
   const node=run.job?.node||run.review?.node||Object.keys(run.steps).find(k=>run.steps[k].status===run.status)||'workflow';
   if(run.steps[node])run.steps[node].status='cancelled';

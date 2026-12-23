@@ -5,6 +5,7 @@ export const DAG_TYPES = {
     icon: 'Σ',
     description: 'Count words, lines and characters in upstream values on a worker.',
   },
+  mail_intake: { title: 'Gmail pilot intake', icon: 'G', description: 'Read one authorized pilot page, run the private inbox analysis graph and return counts only.' },
   gmail: { title: 'Send Gmail', icon: 'G', description: 'Send one plain-text message after human review.' },
   slack: {
     title: 'Post to Slack',
@@ -262,6 +263,9 @@ export function stepDag(run, now = Date.now(), scope) {
       s.status = r.status = 'waiting_review';
       record(r, n, 'review', 'A separate human decision is required for this write', now);
       return r;
+    } else if (n.type === 'mail_intake') {
+      s.status = r.status = 'waiting_mail'; s.output = inherited;
+      record(r,n,'queued','Waiting for scoped Gmail intake',now);return r;
     } else if (['github', 'npm', 'agent', 'summary'].includes(n.type)) {
       s.status = 'waiting_worker';
       s.output = inherited;
@@ -327,12 +331,24 @@ export function decideDag(run, approve, now = Date.now()) {
     r,
     r.graph.nodes.find((n) => n.id === id),
     'succeeded',
-    'Operator approved simulated effect',
+    'Human authorized this workflow step',
     now,
   );
   return r;
 }
 
+// Coordinator-only completion; browser preview never reads Gmail.
+export function completeMailIntake(run, result, now=Date.now()) {
+  if(run.status!=='waiting_mail') throw Error('No pending Gmail intake');
+  const r=structuredClone(run), n=r.graph.nodes.find(x=>x.type==='mail_intake'&&r.steps[x.id].status==='waiting_mail');
+  if(!n)throw Error('Missing Gmail intake node');
+  const s=r.steps[n.id];
+  if(!result){s.status=r.status='failed';record(r,n,'failed','Gmail pilot unavailable or blocked; no outgoing effect',now);return r;}
+  const {total,review,quarantine,drafts}=result;
+  if(![total,review,quarantine,drafts].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Invalid aggregate counts');
+  s.output={...s.output,values:[...s.output.values,JSON.stringify({total,review,quarantine,drafts})]};s.status='succeeded';
+  r.status=Object.values(r.steps).every(terminal)?'succeeded':'queued';record(r,n,'succeeded','Scoped Gmail page processed; private content stays in Mail Operations',now);return r;
+}
 // Evaluate only ancestors and the selected node. Never authorize or record an effect.
 export function previewNode(graph, input, target) {
   const { incoming, order } = validateDag(graph);

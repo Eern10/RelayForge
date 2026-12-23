@@ -397,6 +397,13 @@ export async function mailService({
   }
   return {
     handle,
+    async intakeNode() {
+      if (!pilot) throw Error('Pilot inactive');
+      if (polling) return null;
+      await poll();
+      const rows=await primary.list('case',100000);
+      return {total:rows.length,review:rows.filter(r=>r.status==='manual_review').length,quarantine:rows.filter(r=>r.status==='quarantined').length,drafts:rows.filter(r=>r.status==='review').length};
+    },
     allowMail,
     preflight,
     async tick() {

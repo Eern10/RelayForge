@@ -515,3 +515,17 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command .rf-inbox :focus-visible{outline:3px solid #7be4ee;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.mi-steps{animation:miEnter .25s ease-out}@keyframes miEnter{from{opacity:.35;transform:translateY(4px)}}}
 @media(max-width:800px){.rf-inbox .mi-panes{grid-template-columns:minmax(0,1fr)}.rf-inbox .mi-queue{max-height:230px}.rf-inbox .mi-detail{padding:13px}}
+
+.command .dag-workspace .dag-node.dag-approval .dag-icon{background:#49391f;border-color:#c49a4e;color:#ffdb9c}.command .dag-workspace .dag-node.state-waiting_mail{border-color:#f4ca8d}
+
+/* RelayForge Human-in-the-loop: state-driven, not an animated persona. */
+.command .dag-workspace .dag-node.dag-approval{background:linear-gradient(145deg,#332d29,#1b2635);border-color:#98784e}
+.command .dag-workspace .dag-node.dag-approval .dag-icon{display:grid;place-items:center;background:#3d3426;border:1px solid #8c754d;color:#ffcf85;border-radius:9px;box-shadow:inset 0 1px #ffffff14}
+.human-mark{width:27px;height:27px;display:block}
+.command .dag-workspace .dag-node.dag-approval .dag-node-text small{color:#e5c28e;font-size:10px;line-height:1.15}
+.command .dag-workspace .dag-node.dag-approval.state-waiting_approval{border-color:#ffd18a;box-shadow:0 0 0 2px #e7ae553d,0 0 19px #f8b35338,0 5px 0 #0b1521;background:linear-gradient(140deg,#483a29,#1f2938)}
+.command .dag-workspace .dag-node.dag-approval.state-succeeded{border-color:#86e3af;background:linear-gradient(140deg,#25463b,#192d35)}
+.command .dag-workspace .dag-node.dag-approval.state-succeeded .dag-icon{border-color:#609c7c;background:#21483b;color:#a4f4c5}
+.command .dag-workspace .dag-node.dag-approval.state-succeeded .dag-node-text small{color:#a4f4c5}
+.command .dag-workspace .dag-node.dag-approval.state-failed{border-color:#ff8f9d}
+.human-review-dock[hidden]{display:none!important}.human-review-dock{margin:10px 0}.human-review-card{padding:14px 16px;border:1px solid #bc955d;border-radius:14px;background:linear-gradient(145deg,#282b31,#162435);box-shadow:0 5px 20px #0005;display:grid;gap:10px}.human-review-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.human-review-icon{height:48px;width:48px;border-radius:13px;background:#3a3126;border:1px solid #9f7b48;color:#ffdaa0;display:grid;place-items:center}.human-review-icon .human-mark{width:34px;height:34px}.human-review-header h3,.human-review-header p{margin:0}.human-review-header .eyebrow{color:#e5bc7c}.human-review-status{margin-left:auto;color:#ffcf87;border:1px solid #9e7542;background:#493723;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:700}.human-review-evidence{margin:0;padding:10px;max-height:100px;overflow:auto;border:1px solid #445367;background:#101b29;border-radius:8px;white-space:pre-wrap;font-size:11px}.human-review-card p{margin:0}.human-review-card .controls{margin:0;gap:10px}.human-review-card .primary{background:#d6a75f;color:#182435;border-color:#f7cd8c}.human-review-card .outline{border-color:#7e6870;color:#f4c3c7}

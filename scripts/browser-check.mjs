@@ -151,7 +151,7 @@ try {
     await p.getByLabel('Evidence tool',{exact:true}).selectOption('upstream');
     await button('Save workflow').click();
     await button('▶ Run saved graph').click();
-    await button('Approve simulated effect').waitFor();
+    await button('Approve human step').waitFor();
     const snapshot=async()=> (await (await p.request.get(url+'/api/dag')).json()).runs[0];
     const r=await snapshot();
     assert.equal(await button('Execution status').getAttribute('aria-pressed'),'true');
@@ -167,7 +167,7 @@ try {
     assert.equal(r.steps.agent4.agent.completedBy,'Captain America');
     assert.equal(r.effects.length,0);
     assert.match(await p.locator('article').innerText(),/deterministic-test/);
-    await button('Approve simulated effect').click();
+    p.once('dialog',d=>d.accept()); await button('Approve human step').click();
     await p.getByText('succeeded · 1 simulated effects recorded',{exact:true}).waitFor();
     assert.equal((await snapshot()).effects.length,1);
   }
@@ -274,7 +274,7 @@ try {
     assert.equal(pinned.agentRelease.revision,1);
     assert.match(pinned.task,/Summarize the evidence/);
     await button('▶ Run saved graph').click();
-    await button('Approve simulated effect').waitFor();
+    await button('Approve human step').waitFor();
     const run=(await (await p.request.get(url+'/api/dag')).json()).runs[0];
     assert.equal(run.graph.nodes.find(n=>n.agentRelease).agentRelease.revision,1);
   }

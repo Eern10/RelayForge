@@ -14,7 +14,8 @@ const aliases = {
   transform: 'Stark / analyst',
   merge: 'Wanda / orchestrator',
   mock: 'Banner / recovery',
-  approval: 'Thor / policy gate',
+  approval: 'Human operator · explicit decision',
+  mail_intake: 'Gmail · scoped read and analysis',
   effect: 'Vision / checkpoint',
 };
 const connectorMarks={
@@ -24,6 +25,12 @@ const connectorMarks={
   github:{name:'GitHub',body:'<path fill="#f4f6f8" d="M16 2a14 14 0 0 0-4.43 27.28c.7.13.96-.3.96-.67v-2.6c-3.89.84-4.71-1.65-4.71-1.65-.64-1.61-1.56-2.04-1.56-2.04-1.27-.87.1-.85.1-.85 1.41.1 2.15 1.45 2.15 1.45 1.25 2.14 3.29 1.52 4.1 1.16.13-.91.49-1.52.89-1.87-3.1-.35-6.36-1.55-6.36-6.91 0-1.53.55-2.78 1.44-3.76-.14-.35-.63-1.78.14-3.7 0 0 1.17-.38 3.85 1.44a13.37 13.37 0 0 1 7 0c2.67-1.82 3.84-1.44 3.84-1.44.77 1.92.29 3.35.15 3.7.89.98 1.44 2.23 1.44 3.76 0 5.38-3.27 6.56-6.38 6.9.5.43.94 1.28.94 2.59v3.82c0 .37.25.81.96.67A14 14 0 0 0 16 2z"/>'},
   npm:{name:'npm',body:'<rect x="2" y="8" width="28" height="16" rx="1" fill="#cb3837"/><path d="M6 11h20v10h-4v-7h-3v7h-3v-7h-3v7H9v-7H6z" fill="#fff"/>'}
 };
+connectorMarks.mail_intake=connectorMarks.gmail;
+function humanMark(){
+ const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');svg.classList.add('human-mark');
+ svg.innerHTML='<circle cx="12.5" cy="10" r="4.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 23v-2.2c0-4.3 3.9-6.4 8-6.4 3.8 0 6.7 1.7 7.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M23.2 16.1l5.3 2.2v4.4c0 3.2-3.1 5.2-5.3 6.4-2.3-1.2-5.4-3.2-5.4-6.4v-4.4z" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"/><path d="M20.6 22.4l1.8 1.8 3.4-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+ return svg;
+}
 function connectorMark(type){
   const brand=connectorMarks[type];if(!brand)return null;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -72,7 +79,7 @@ export async function mountDag(content) {
     scaleLabel,
     dependencyDock,
     canvasTitle,
-    flowLabel, graphMeta;
+    flowLabel, graphMeta, approvalDock;
   let previewMotion = true;
   let showPreview = true;
   let previewModeButton, executionModeButton, motionToggle;
@@ -109,6 +116,7 @@ export async function mountDag(content) {
   };
   const markDirty = () => {
     dirty = true;
+    if(approvalDock)approvalDock.hidden=true;
     showPreview = true;
     updateToolbar();
     if (board && svg) {
@@ -171,7 +179,7 @@ export async function mountDag(content) {
       if(before==='skipped'||after==='skipped'||(before==='succeeded'&&e.when!=='always'&&e.when!==String(run?.steps[a.id]?.output?.condition)))state='edge-skipped';
       else if(before==='succeeded'&&after==='succeeded')state='edge-completed';
       else if(before==='succeeded'&&['running','running_worker'].includes(after))state='edge-active';
-      else if(before==='succeeded'&&['waiting_worker','retry_wait','waiting_approval','waiting_review','uncertain'].includes(after))state='edge-waiting';
+      else if(before==='succeeded'&&['waiting_worker','waiting_mail','retry_wait','waiting_approval','waiting_review','uncertain'].includes(after))state='edge-waiting';
       else if(before==='succeeded'&&after==='failed')state='edge-failed';
       const branch=e.when==='always'?'':' branch-'+e.when;
       v.path.setAttribute('class','dag-edge'+branch+(state?' '+state:''));
@@ -224,18 +232,19 @@ export async function mountDag(content) {
       card.setAttribute('aria-label', (n.label || def.title) + ', ' + def.description);
       card.setAttribute('aria-pressed', String(selected === n.id));
       const icon=el(card,'span',def.icon,'dag-icon');
-      const portraitNames={agent:run?.steps[n.id]?.agent?.completedBy || (run?.job?.node===n.id && run.job.agent) || agentRoute(n),trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',approval:'Thor',effect:'Vision',summary:'Stark'};
+      const portraitNames={agent:run?.steps[n.id]?.agent?.completedBy || (run?.job?.node===n.id && run.job.agent) || agentRoute(n),trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',effect:'Vision',summary:'Stark'};
       const support=graph.nodes.some(v=>v.id==='triage'&&v.type==='agent');
       const brand=connectorMark(n.type);
-      if(brand){icon.replaceChildren(brand);icon.classList.add('dag-brand-icon');icon.title=connectorMarks[n.type].name;}
+      if(n.type==='approval'){icon.replaceChildren(humanMark());icon.title='Human operator';}
+      else if(brand){icon.replaceChildren(brand);icon.classList.add('dag-brand-icon');icon.title=connectorMarks[n.type].name;}
       else if(support&&n.type!=='agent'){icon.textContent=({trigger:'↯',transform:'{ }',route:'⑂',slack:'#',gmail:'✉'})[n.type]||def.icon;}
       else if(portraitNames[n.type]&&typeof window.relayForgePortrait==='function'){
         icon.replaceChildren(window.relayForgePortrait(portraitNames[n.type],30));icon.classList.add('dag-character-icon');
       }
       const body = el(card, 'span', undefined, 'dag-node-text');
-      el(body, 'strong', connectorMarks[n.type]?.name || n.label || def.title);
+      el(body, 'strong', n.type==='mail_intake'?'Gmail intake':n.type==='approval'?(n.label||def.title):connectorMarks[n.type]?.name || n.label || def.title);
       const execution = run?.steps[n.id]?.agent;
-      el(body, 'small', execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : connectorMarks[n.type] ? (n.label || def.title) : aliases[n.type]);
+      el(body, 'small', n.type==='approval'?(s==='waiting_approval'?'Waiting for you':s==='succeeded'?'Approved by human':s==='failed'?'Declined / blocked':s==='skipped'?'Skipped':'Human decision'):execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : connectorMarks[n.type] ? (n.label || def.title) : aliases[n.type]);
       if(n.type==='agent'){
         const attachment=el(card,'span',undefined,'dag-agent-ports');
         for (const port of ['MODEL','MEMORY','TOOLS','RESERVE']) el(attachment,'span',port);
@@ -670,7 +679,21 @@ export async function mountDag(content) {
     if(sent.some(n=>r.steps[n.id].delivery?.status==='bounced'))return ' · delivery bounced';
     return ' · Gmail accepted; delivery unverified';
   }
+  function humanReview(container,r){
+    const legacyPending=r.status==='waiting_review'&&r.humanGmailReview?.pendingWrite;
+    const n=r.graph.nodes.find(n=>legacyPending?n.id===r.review?.node:r.steps[n.id]?.status==='waiting_approval');if(!n)return;
+    const card=el(container,'section',undefined,'human-review-card');card.setAttribute('aria-label','Pending human authorization');
+    const head=el(card,'div',undefined,'human-review-header');const ico=el(head,'div',undefined,'human-review-icon');ico.append(humanMark());const wording=el(head,'div');el(wording,'small','HUMAN IN THE LOOP · WORKFLOW PAUSED','eyebrow');el(wording,'h3',legacyPending?'Authorize pending Gmail':n.label||'Human authorization');el(wording,'p','Run #'+r.id.slice(0,8)+' · review required','muted');el(head,'span','● Awaiting you','human-review-status');
+    const preview=r.steps[n.id].output?.values||[];if(preview.length)el(card,'pre',JSON.stringify(preview.slice(-3),null,2).slice(0,1600),'human-review-evidence');
+    const email=r.humanGmailReview;
+    if(email){el(card,'h4','Review exact outgoing email');el(card,'pre','To: '+email.action.target+'\nSubject: '+email.action.subject+'\n\n'+email.action.text,'human-review-evidence');el(card,'p','Your approval authorizes this exact email once. Gmail connection '+email.binding+'.','muted');}
+    else el(card,'p','Approve this step to continue. Every other external write still requires its own exact-payload approval.','muted');
+    const actions=el(card,'div',undefined,'controls');
+    control(actions,email?'Approve & send Gmail':'Approve human step',async()=>{if(!confirm(email?'Authorize one email to '+email.action.target+' with subject '+email.action.subject+'?':'Approve this human workflow step? External writes still require separate approval.'))return;await api('/api/dag/run/'+r.id+'/decide',email?{approve:true,emailProof:email.proof}:{approve:true});await poll();},'primary');
+    if(!legacyPending)control(actions,'Decline',async()=>{await api('/api/dag/run/'+r.id+'/decide',{approve:false});await poll();},'outline');
+  }
   function paintRuns() {
+    if(approvalDock){approvalDock.replaceChildren();const live=matchingRun();approvalDock.hidden=!(live?.status==='waiting_approval'||live?.humanGmailReview?.pendingWrite);if(!approvalDock.hidden)humanReview(approvalDock,live);}
     runpanel.replaceChildren();
     const list = el(runpanel, 'div', undefined, 'panel');
     el(list, 'h2', 'DAG execution history');
@@ -736,7 +759,7 @@ export async function mountDag(content) {
         r.status === 'uncertain' ? 'Check delivery before resolving' : 'Live write · ' + r.review.action.type,
       );
       el(details, 'pre', JSON.stringify(r.review.action, null, 2), 'node-preview');
-      if (['waiting_review', 'uncertain'].includes(r.status)) {
+      if (['waiting_review', 'uncertain'].includes(r.status)&&!r.humanGmailReview?.pendingWrite) {
         el(details, 'p', 'Review in the VS Code terminal from the RelayForge folder.', 'muted');
         const cmd = 'npm run review -- ' + r.id;
         el(details, 'pre', cmd, 'node-preview');
@@ -746,22 +769,7 @@ export async function mountDag(content) {
         });
       }
     }
-    if (r.status === 'waiting_approval') {
-      const actions = el(details, 'div', undefined, 'controls');
-      control(
-        actions,
-        'Approve simulated effect',
-        async () => {
-          await api('/api/dag/run/' + r.id + '/decide', { approve: true });
-          await poll();
-        },
-        'primary',
-      );
-      control(actions, 'Decline', async () => {
-        await api('/api/dag/run/' + r.id + '/decide', { approve: false });
-        await poll();
-      });
-    }
+    if((r.status==='waiting_approval'||r.humanGmailReview?.pendingWrite)&&matchingRun()?.id!==r.id)humanReview(details,r);
     for (const event of r.events) {
       const row = el(details, 'div', undefined, 'row');
       el(
@@ -772,7 +780,7 @@ export async function mountDag(content) {
       );
       el(row, 'span', event.message + (event.provider ? ' · '+event.provider+' · '+event.worker : ''));
     }
-    for (const n of r.graph.nodes.filter((n) => ['github', 'npm', 'agent', 'summary'].includes(n.type))) {
+    for (const n of r.graph.nodes.filter((n) => ['github', 'npm', 'agent', 'summary', 'mail_intake'].includes(n.type))) {
       const step = r.steps[n.id];
       if (step.status === 'succeeded') {
         el(details, 'strong', n.label || DAG_TYPES[n.type].title);
@@ -815,6 +823,7 @@ export async function mountDag(content) {
   const nodeLibrary=el(top,'div',undefined,'dag-library-controls');
   el(nodeLibrary,'span','NODE LIBRARY','eyebrow');
   const editorNav=el(top,'div',undefined,'dag-editor-nav');
+  approvalDock=el(root,'div',undefined,'human-review-dock');approvalDock.hidden=true;
   const templatePanel=el(root,'section',undefined,'dag-template-panel');
   el(templatePanel,'h2','Workflow templates');
   el(templatePanel,'p','Load a draft to explore the graph. Nothing runs automatically.','muted');
@@ -988,11 +997,12 @@ export async function mountDag(content) {
     addNodeButton.disabled=!nodeType.options.length;
     updatePickerMark();
   });
-  const addNodeButton=control(nodeLibrary, '＋ Add node', () => {
+  function appendNode(connect=false) {
     if (graph.nodes.length >= 32) throw Error('32-node limit');
     const id = crypto.randomUUID();
     const preset = WATCH_DAG.nodes.find((n) => n.type === nodeType.value);
     const anchor=graph.nodes.find(n=>n.id===selected);
+    if(connect&&(!anchor||anchor.type==='route'))throw Error('Select a non-condition source node or connect a true/false branch manually.');
     const free=(x,y)=>x>=0&&x<=3000&&y>=0&&y<=1600&&!graph.nodes.some(n=>x<n.x+160&&x+160>n.x&&y<n.y+90&&y+90>n.y);
     const candidates=[];
     if(anchor)candidates.push([anchor.x+184,anchor.y],[anchor.x,anchor.y+110],[anchor.x+184,anchor.y+110]);
@@ -1006,11 +1016,21 @@ export async function mountDag(content) {
       x: position[0],
       y: position[1],
     });
+    if(connect)graph.edges.push({id:crypto.randomUUID(),from:anchor.id,to:id,when:'always'});
     selected = id;
     markDirty();
     paint();
     paintInspector();
-  });
+  }
+  const addNodeButton=control(nodeLibrary,'＋ Add node',()=>appendNode());
+  control(nodeLibrary,'Add & connect',()=>appendNode(true),'outline');
+  function newBlank(){
+    if(dirty)throw Error('Save or discard edits first.');
+    graph={nodes:[{id:'start',type:'trigger',x:28,y:160}],edges:[]};selected='start';markDirty();paint();paintInspector();paintRuns();updateToolbar();
+    notice.textContent='Draft · add reusable nodes, then connect each node before saving.';
+  }
+  control(templates, 'New blank workflow',newBlank);
+  control(editorNav,'New workflow',newBlank);
   control(templates, 'New write workflow', () => {
     if (dirty) throw Error('Save or discard edits first.');
     if (!writes.includes(nodeType.value))
@@ -1044,11 +1064,13 @@ export async function mountDag(content) {
       {id:'start',type:'trigger',label:'New request',x:28,y:160},
       {id:'prepare',type:'transform',label:'Prepare request',x:210,y:160},
       {id:'draft',type:'agent',label:'Wanda · Draft email',agentRole:'Wanda',provider:'apple',tool:'upstream',memory:0,task:'Write a concise email summary using only the supplied request evidence. Clearly say if evidence is missing. Do not send, invent details, or change recipients.',x:392,y:160},
+      {id:'human',type:'approval',label:'Human authorization',x:574,y:160},
       {id:'delivery',type:'gmail',label:'Review and send',target:'',subject:'RelayForge workflow update',text:'Here is the reviewed workflow summary.',includeResult:true,x:770,y:160}
     ],edges:[
       {id:'e1',from:'start',to:'prepare',when:'always'},
       {id:'e2',from:'prepare',to:'draft',when:'always'},
-      {id:'e3',from:'draft',to:'delivery',when:'always'}
+      {id:'e3',from:'draft',to:'human',when:'always'},
+      {id:'e4',from:'human',to:'delivery',when:'always'}
     ]};
     selected='delivery';markDirty();paint();paintInspector();paintRuns();updateToolbar();
     notice.textContent='Unsaved Gmail automation · choose a recipient; every live email requires review';
