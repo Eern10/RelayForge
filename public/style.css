@@ -370,3 +370,58 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .agent-showcase{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:24px;min-height:390px;border-radius:20px;border:1px solid #34495f;background:radial-gradient(ellipse at 82% 30%,#324a614c,transparent 55%),linear-gradient(125deg,#0d1926,#102232 65%,#0e1927);padding:36px 42px;overflow:hidden}.agent-showcase-copy{display:grid;gap:16px;align-content:center}.agent-showcase-copy small{font-size:11px;letter-spacing:.14em;color:#a4ecf8;font-weight:700}.agent-showcase-copy h2{font-size:clamp(32px,4.8vw,64px);line-height:.98;letter-spacing:-.05em;margin:0;white-space:pre-line;color:#f0f7ff}.agent-showcase-copy p{max-width:44ch;line-height:1.55;color:#acc2d3;margin:0}.agent-showcase-copy button{justify-self:start}.agent-showcase-deck{position:relative;min-height:330px;width:100%;overflow:visible;display:block;border:0!important;background:transparent!important;padding:0!important;cursor:pointer;color:inherit}.agent-deck-card{position:absolute;display:grid;align-content:end;gap:6px;text-align:left;left:50%;top:10px;width:min(230px,68%);height:246px;box-sizing:border-box;padding:18px;border:1px solid color-mix(in srgb,var(--tone) 62%,#293c51);border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 28%,#102134),#15233a 58%,#101a2a);box-shadow:0 12px 28px #0007;transform:translate(-50%,calc(var(--card-index)*21px));transition:transform .55s cubic-bezier(.2,.85,.2,1),box-shadow .4s;overflow:hidden;isolation:isolate}.agent-deck-card:nth-child(1){--tone:#91efcc}.agent-deck-card:nth-child(2){--tone:#ffd28a}.agent-deck-card:nth-child(3){--tone:#bdb4ff}.agent-deck-card:nth-child(4){--tone:#80e0e6}.agent-deck-card small{position:absolute;top:16px;left:16px;font-size:9px;color:#b6d9e7;letter-spacing:.09em}.agent-deck-card strong{font-size:19px;letter-spacing:.06em;color:#eff8ff}.agent-deck-card>span:not(.agent-deck-motif){font-size:12px;color:#adc3d5}.agent-deck-motif{position:absolute;top:48px;left:50%;transform:translateX(-50%) rotate(-6deg);display:grid;grid-template-columns:repeat(5,18px);gap:4px;opacity:.7;pointer-events:none;z-index:-1}.agent-deck-motif i{height:18px;border:1px solid var(--tone);border-radius:5px;box-shadow:inset 0 0 8px color-mix(in srgb,var(--tone) 20%,transparent)}.agent-deck-motif i:nth-child(3n){background:color-mix(in srgb,var(--tone) 31%,transparent)}.agent-showcase-deck[aria-expanded=true] .agent-deck-card{transform:translate(calc(-50% + (var(--card-index) - 1.5)*55px),calc(12px + var(--card-index)*15px)) rotate(calc((var(--card-index) - 1.5)*8deg));box-shadow:0 16px 25px #0009}.agent-showcase-deck:hover .agent-deck-card:nth-child(4){box-shadow:0 18px 32px #0009,0 0 24px #80e0e643}.agent-deck-label{position:absolute;left:0;right:0;bottom:0;color:#a5c3d5;font-size:11px;letter-spacing:.04em;text-align:center}@media(max-width:740px){.agent-showcase{grid-template-columns:1fr;padding:24px;gap:8px}.agent-showcase-deck{min-height:333px}}@media(prefers-reduced-motion:reduce){.agent-deck-card{transition:none}}
 
 .command .panel .agent-showcase-copy h2{font-size:clamp(34px,4.15vw,60px);line-height:1.02;letter-spacing:-.052em;margin:0;color:#f0f7ff}.agent-showcase-deck{min-height:356px}@media(max-width:740px){.agent-showcase-deck{min-height:356px}}
+
+/* Premium workflow studio: scoped to the builder, never the Agent Roster. */
+.command .dag-workspace .dag-canvas{border:1px solid #30495d;border-radius:15px;background:#0b1826;box-shadow:0 18px 52px #0005,inset 0 1px #b5edff12}
+.command .dag-workspace .dag-strip{padding:14px 13px;background:linear-gradient(105deg,#14283a,#101d2b);gap:7px}
+.command .dag-workspace .dag-strip strong{font-size:14px;letter-spacing:-.025em;margin-right:auto}
+.dag-view-modes{display:flex;gap:3px;padding:3px;border:1px solid #2d465b;border-radius:9px;background:#0c1b29}
+.command .dag-view-modes button{font-size:10px;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:#acbdce;white-space:nowrap}
+.command .dag-view-modes button[aria-pressed=true]{background:#244457;color:#d7faff;box-shadow:inset 0 1px #abeaf522}
+.command .dag-workspace .dag-motion-label{background:#163643;color:#b6f5f8;border-color:#396776}
+.command .dag-workspace .dag-board{background:radial-gradient(#3b617366 1px,transparent 1px) 0 0/24px 24px,radial-gradient(ellipse at 48% 45%,#122c3b 0%,#0a1825 65%,#081521 100%)}
+.command .dag-workspace .dag-viewport{background:#081521;min-height:440px}
+.command .dag-workspace .dag-node{border-radius:12px;border-color:#456376;background:linear-gradient(135deg,#203d50,#132738 60%,#102233);box-shadow:inset 0 1px #d7f7ff17,0 5px 0 #071725,0 10px 28px #0006}
+.command .dag-workspace .dag-node.picked{border-color:#98edf8;box-shadow:inset 0 1px #c4fcff28,0 5px 0 #071725,0 0 0 2px #75dcea38,0 10px 32px #133c4e}
+.command .dag-workspace .dag-agent{border-color:#c68eae}
+.command .dag-workspace .dag-agent.picked{border-color:#f0acd0}
+.command .dag-workspace .dag-edge{stroke:#48778d;stroke-width:2.5}
+.command .dag-workspace .dag-edge.edge-completed{stroke:#8ce6b7;stroke-width:3}
+.command .dag-workspace .dag-edge.edge-active{stroke:#74ddec;stroke-width:3;stroke-dasharray:none;animation:none}
+.command .dag-workspace .dag-edge.edge-waiting{stroke:#f2c687;stroke-width:2.8;stroke-dasharray:6 5;animation:none}
+.command .dag-workspace .dag-edge.edge-failed{stroke:#ef969d;stroke-width:2.8;stroke-dasharray:4 6}
+.command .dag-workspace .dag-edge.edge-skipped{stroke:#526777;opacity:.47}
+.command .dag-workspace .dag-flow-preview,.command .dag-workspace .dag-flow-execution{fill:none;stroke:#b9faff;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:7 32;animation:rfPremiumFlow 1.25s linear infinite;filter:drop-shadow(0 0 4px #70e9ff);pointer-events:none}
+.command .dag-workspace .dag-flow-preview.branch-true{stroke:#b2ffd5;filter:drop-shadow(0 0 3px #82e6b3)}
+.command .dag-workspace .dag-flow-preview.branch-false{stroke:#ffda9c;filter:drop-shadow(0 0 3px #f6bb7b)}
+.command .dag-workspace .dag-flow-execution{stroke:#c8ffed;stroke-width:4;animation-duration:.85s}
+@keyframes rfPremiumFlow{to{stroke-dashoffset:-39}}
+.command .dag-workspace .dag-port{fill:#c2f5ff;stroke:#18384b;stroke-width:1.6}
+.command .dag-workspace .dag-node.state-running,.command .dag-workspace .dag-node.state-running_worker{border-color:#93ecf9;box-shadow:0 0 0 2px #84e9f32a,0 0 22px #52c8e938}
+.command .dag-workspace .dag-node.state-succeeded{border-color:#8ae9b6}
+.command .dag-workspace .dag-node.state-waiting_approval,.command .dag-workspace .dag-node.state-waiting_review,.command .dag-workspace .dag-node.state-waiting_worker,.command .dag-workspace .dag-node.state-retry_wait,.command .dag-workspace .dag-node.state-uncertain{border-color:#f4ca8d}
+.command .dag-workspace .dag-node.state-failed{border-color:#ff9d9d}
+.command .dag-workspace .dag-preview-motion .dag-in-canvas-deps>svg path{stroke:#87bbc9;stroke-width:2;stroke-dasharray:4 11;animation:rfCapabilitySignal 1.8s linear infinite;filter:drop-shadow(0 0 2px #6de2ed66)}
+.command .dag-workspace .dag-preview-motion .dag-in-canvas-deps>svg path.dag-reserve-wire{stroke:#d4b180;animation-duration:3.6s;filter:none}
+@keyframes rfCapabilitySignal{to{stroke-dashoffset:-30}}
+.command .dag-workspace .dag-execution-mode .dag-in-canvas-deps>svg path.reserve-active{stroke:#a4efff;stroke-width:3;stroke-dasharray:4 11;animation:rfCapabilitySignal 1.3s linear infinite}
+.command .dag-workspace .dag-execution-mode .dag-in-canvas-deps>svg path.reserve-completed{stroke:#8ce6b7;stroke-dasharray:none}
+.command .dag-workspace .dag-dependency-card.reserve-active{border-color:#9cecff;box-shadow:0 0 14px #62d6e044}
+.command .dag-workspace .dag-dependency-card.reserve-completed{border-color:#8ce6b7}
+.command .dag-workspace .dag-canvas-legend{background:#101f2d;padding:12px 15px;gap:11px}
+.dag-legend-waiting{color:#f1cb91}.dag-legend-standby{color:#d6b18a}.dag-legend-caption{margin-left:auto;color:#8da6bb}
+.command .dag-workspace .dag-node-search{min-width:110px;width:130px;background:#0d1e2c;border:1px solid #304a5d;color:#eaf5ff;border-radius:8px;padding:8px 10px;font:inherit;font-size:12px}
+.command .dag-workspace .inspector{border-radius:14px;padding:17px;background:linear-gradient(145deg,#172b3d,#101e2d);box-shadow:0 10px 35px #0003}
+.command .dag-workspace button:focus-visible,.command .dag-workspace input:focus-visible,.command .dag-workspace select:focus-visible{outline:2px solid #88e5ee;outline-offset:2px}
+@media(max-width:760px){.command .dag-workspace .dag-viewport{min-height:300px}.dag-legend-caption{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.command .dag-workspace .dag-flow-preview,.command .dag-workspace .dag-flow-execution,.command .dag-workspace .dag-preview-motion .dag-in-canvas-deps>svg path,.command .dag-workspace .dag-execution-mode .dag-in-canvas-deps>svg path.reserve-active{animation:none!important;filter:none}}
+
+/* A canvas-first workspace keeps all underlying workflow controls reachable. */
+.command .dag-workspace>.title{margin:12px 0 4px;font-size:clamp(24px,2.3vw,34px)}
+.command .dag-workspace>.subtitle{margin:4px 0 12px;font-size:12px}
+.command .dag-workspace>.dag-toolbar{margin:7px 0;padding:9px}
+.command .dag-workspace>.rf-copilot{margin:7px 0;padding:10px 13px}
+.command .dag-workspace.dag-focus-canvas>.title,.command .dag-workspace.dag-focus-canvas>.subtitle,.command .dag-workspace.dag-focus-canvas>.dag-edit-controls,.command .dag-workspace.dag-focus-canvas>.rf-copilot,.command .dag-workspace.dag-focus-canvas>.command-management,.command .dag-workspace.dag-focus-canvas>.grid{display:none}
+.command .dag-workspace.dag-focus-canvas .dag-viewport{min-height:max(480px,calc(100vh - 240px))}
+.command .dag-workspace.dag-focus-canvas .dag-run-controls{margin:8px 0}
+@media(max-width:760px){.command .dag-workspace.dag-focus-canvas .dag-viewport{min-height:380px}}

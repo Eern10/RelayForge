@@ -61,6 +61,9 @@ export async function mountDag(content) {
     canvasTitle,
     flowLabel;
   let previewMotion = true;
+  let showPreview = true;
+  let previewModeButton, executionModeButton, motionToggle;
+  const edgeViews = new Map();
   let dependencyAgent;
   const capabilityOffsets=new Map();
   const error = (e) => {
@@ -92,7 +95,20 @@ export async function mountDag(content) {
   };
   const markDirty = () => {
     dirty = true;
+    showPreview = true;
     updateToolbar();
+    if (board && svg) {
+      for(const card of board.querySelectorAll('.dag-node')){
+        const hadStatus=Array.from(card.classList).some(c=>c.startsWith('state-'));
+        if(hadStatus){
+          for(const c of Array.from(card.classList))if(c.startsWith('state-'))card.classList.remove(c);
+          const n=graph.nodes.find(v=>v.id===card.dataset.nodeId);
+          const detail=card.querySelector('.dag-node-text small');
+          if(n&&detail)detail.textContent=aliases[n.type];
+        }
+      }
+      edges();
+    }
   };
   function updateToolbar() {
     if (saveButton) saveButton.disabled = !dirty;
@@ -102,50 +118,63 @@ export async function mountDag(content) {
         ? 'Unsaved changes · save before running'
         : 'Saved · live connectors run on execution';
   }
-  function activeRun(){ return dirty ? undefined : model.runs.find(r=>r.id===selectedRun && r.version===base); }
+  function matchingRun(){ return dirty ? undefined : model.runs.find(r=>r.id===selectedRun && r.version===base); }
+  function activeRun(){ return showPreview ? undefined : matchingRun(); }
   function edges() {
-    svg.replaceChildren();
     const run=activeRun();
-    if(flowLabel)flowLabel.textContent=run?'Recorded run · actual status':previewMotion?'Preview motion · not execution':'Preview paused';
-    board.classList.toggle('dag-preview-motion',!run&&previewMotion);
-    const ns = 'http://www.w3.org/2000/svg',
-      map = new Map(graph.nodes.map((n) => [n.id, n]));
-    for (const e of graph.edges) {
-      const a = map.get(e.from),
-        b = map.get(e.to);
-      if (!a || !b) continue;
-      const ax = a.x + 142,
-        ay = a.y + 36,
-        bx = b.x,
-        by = b.y + 36,
-        dx = Math.max(36, Math.abs(bx - ax) * 0.45);
-      const path = document.createElementNS(ns, 'path');
-      path.setAttribute('d', `M ${ax} ${ay} C ${ax + dx} ${ay} ${bx - dx} ${by} ${bx} ${by}`);
-      path.classList.add('dag-edge');
-      if (e.when !== 'always') path.classList.add('branch-' + e.when);
-      const before=run?.steps[a.id]?.status, after=run?.steps[b.id]?.status;
-      if (before==='skipped'||after==='skipped'||(before==='succeeded'&&e.when!=='always'&&e.when!==String(run?.steps[a.id]?.output?.condition))) path.classList.add('edge-skipped');
-      else if(before==='succeeded'&&after==='succeeded') path.classList.add('edge-completed');
-      else if(before==='succeeded'&&['running','running_worker','waiting_worker','retry_wait'].includes(after)) path.classList.add('edge-active');
-      for (const [x,y] of [[ax,ay],[bx,by]]) {
-        const port=document.createElementNS(ns,'circle');port.setAttribute('cx',x);port.setAttribute('cy',y);
-        port.setAttribute('r','3.5');port.classList.add('dag-port');svg.append(port);
-      }
-      svg.append(path);
-      if(!run&&previewMotion){
-        const pulse=document.createElementNS(ns,'path');
-        pulse.setAttribute('d',path.getAttribute('d'));
-        pulse.classList.add('dag-flow-preview');
-        if(e.when!=='always')pulse.classList.add('branch-'+e.when);
-        svg.append(pulse);
-      }
-      const label = document.createElementNS(ns, 'text');
-      label.setAttribute('x', String((ax + bx) / 2));
-      label.setAttribute('y', String((ay + by) / 2 - 7));
-      label.classList.add('dag-edge-label');
-      label.textContent = e.when === 'always' ? '' : e.when.toUpperCase();
-      svg.append(label);
+    const playing=!run&&previewMotion;
+    if(flowLabel)flowLabel.textContent=run?'Execution · recorded status':playing?'Preview flow · not execution':'Preview paused';
+    if(previewModeButton)previewModeButton.setAttribute('aria-pressed',String(!run));
+    if(executionModeButton){
+      executionModeButton.disabled=!matchingRun();
+      executionModeButton.setAttribute('aria-pressed',String(!!run));
     }
+    if(motionToggle)motionToggle.disabled=!!run;
+    board.classList.toggle('dag-preview-motion',playing);
+    board.classList.toggle('dag-execution-mode',!!run);
+    const ns='http://www.w3.org/2000/svg', map=new Map(graph.nodes.map(n=>[n.id,n]));
+    const keep=new Set();
+    const shape=(tag,cls,parent)=>{
+      const v=document.createElementNS(ns,tag);v.setAttribute('class',cls);parent.append(v);return v;
+    };
+    for(const e of graph.edges){
+      const a=map.get(e.from), b=map.get(e.to);
+      if(!a||!b)continue;
+      keep.add(e.id);
+      const ax=a.x+142, ay=a.y+36, bx=b.x, by=b.y+36, dx=Math.max(36,Math.abs(bx-ax)*.45);
+      const d='M '+ax+' '+ay+' C '+(ax+dx)+' '+ay+' '+(bx-dx)+' '+by+' '+bx+' '+by;
+      let v=edgeViews.get(e.id);
+      if(!v){
+        const g=shape('g','dag-edge-group',svg);
+        const path=shape('path','dag-edge',g);
+        const ports=[shape('circle','dag-port',g),shape('circle','dag-port',g)];
+        const label=shape('text','dag-edge-label',g);
+        v={g,path,ports,label,pulse:null};edgeViews.set(e.id,v);
+      }
+      const before=run?.steps[a.id]?.status, after=run?.steps[b.id]?.status;
+      let state='';
+      if(before==='skipped'||after==='skipped'||(before==='succeeded'&&e.when!=='always'&&e.when!==String(run?.steps[a.id]?.output?.condition)))state='edge-skipped';
+      else if(before==='succeeded'&&after==='succeeded')state='edge-completed';
+      else if(before==='succeeded'&&['running','running_worker'].includes(after))state='edge-active';
+      else if(before==='succeeded'&&['waiting_worker','retry_wait','waiting_approval','waiting_review','uncertain'].includes(after))state='edge-waiting';
+      else if(before==='succeeded'&&after==='failed')state='edge-failed';
+      const branch=e.when==='always'?'':' branch-'+e.when;
+      v.path.setAttribute('class','dag-edge'+branch+(state?' '+state:''));
+      v.path.setAttribute('d',d);
+      if(playing||state==='edge-active'){
+        if(!v.pulse){v.pulse=shape('path','dag-flow-preview',v.g);}
+        v.pulse.setAttribute('class',(playing?'dag-flow-preview':'dag-flow-execution')+branch);
+        v.pulse.setAttribute('d',d);
+      }else if(v.pulse){v.pulse.remove();v.pulse=null;}
+      for(const [i,[x,y]] of [[ax,ay],[bx,by]].entries()){
+        v.ports[i].setAttribute('cx',x);v.ports[i].setAttribute('cy',y);v.ports[i].setAttribute('r','3.5');
+      }
+      v.label.setAttribute('x',(ax+bx)/2);v.label.setAttribute('y',(ay+by)/2-9);
+      v.label.textContent=e.when==='always'?'':e.when.toUpperCase();
+      // Retain SVG elements while dragging, so a signal never resets its phase.
+      v.g.append(v.label,...v.ports);
+    }
+    for(const [id,v] of edgeViews)if(!keep.has(id)){v.g.remove();edgeViews.delete(id);}
   }
   function boardSize() {
     const w = Math.max(960, ...graph.nodes.map((n) => n.x + 166)),
@@ -173,6 +202,7 @@ export async function mountDag(content) {
         'dag-node dag-' + n.type + (selected === n.id ? ' picked' : '') + (s ? ' state-' + s : ''),
       );
       card.type = 'button';
+      card.dataset.nodeId=n.id;
       card.style.left = n.x + 'px';
       card.style.top = n.y + 'px';
       card.setAttribute('aria-label', (n.label || def.title) + ', ' + def.description);
@@ -211,7 +241,6 @@ export async function mountDag(content) {
         card.style.left = n.x + 'px';
         card.style.top = n.y + 'px';
         boardSize();
-        edges();
         markDirty();
         paintDependencies();
       };
@@ -222,8 +251,8 @@ export async function mountDag(content) {
         card.classList.remove('dragging');
         selected = n.id;
         if (moved) {
+          paint();
           paintInspector();
-          card.classList.add('picked');
         } else {
           paint();
           paintInspector();
@@ -249,7 +278,6 @@ export async function mountDag(content) {
           card.style.left = n.x + 'px';
           card.style.top = n.y + 'px';
           boardSize();
-          edges();
           markDirty();
           paintDependencies();
         } else if (e.key === 'Enter' || e.key === ' ') {
@@ -276,6 +304,9 @@ export async function mountDag(content) {
     el(head,'strong',agentRoute(n)+' · Agent connections');
     el(head,'small','Configured capabilities · not execution order','muted');
     const list=el(dependencyDock,'div',undefined,'dag-dependency-list');
+    const run=activeRun(), step=run?.steps[n.id], reserve=AGENT_ROUTES[agentRoute(n)];
+    const reserveActive=run?.job?.node===n.id&&run.job.agent===reserve&&['running','running_worker'].includes(step?.status);
+    const reserveCompleted=step?.status==='succeeded'&&step.agent?.completedBy===reserve;
     const entries=[
       ['MODEL',n.provider==='deterministic-test'?'Deterministic test · no AI':'Apple Intelligence · Mac'],
       ['MEMORY',n.memory?'Last '+n.memory+' agent answers':'Off'],
@@ -312,7 +343,10 @@ export async function mountDag(content) {
       const getPosition=i=>({x:Math.max(8-left,Math.min(boardWidth-left-cw-8,145*i+offsets[i].x)),y:Math.max(8-top,Math.min(2300-top,wireHeight+offsets[i].y))});
       const paths=entries.map((_,i)=>{
         const d=document.createElementNS('http://www.w3.org/2000/svg','path');
-        d.classList.add(i===3?'dag-reserve-wire':'dag-capability-wire');lines.append(d);return d;
+        d.classList.add(i===3?'dag-reserve-wire':'dag-capability-wire');
+        if(i===3&&reserveActive)d.classList.add('reserve-active');
+        if(i===3&&reserveCompleted)d.classList.add('reserve-completed');
+        lines.append(d);return d;
       });
       function extendBoard(){
         const bottom=Math.max(...entries.map((_,i)=>top+getPosition(i).y+ch+10));
@@ -330,7 +364,9 @@ export async function mountDag(content) {
         else icon.textContent=['◇','▤','⌘','⇄'][i];
         const info=el(item,'div',undefined,'dag-capability-info');
         const titles=[n.provider==='deterministic-test'?'Deterministic test':'Apple Intelligence','Run context','Evidence tool',AGENT_ROUTES[agentRoute(n)]];
-        const subtitles=[n.provider==='deterministic-test'?'TEST · NO AI':'LOCAL MODEL',n.memory?'Last '+n.memory+' answers':'MEMORY OFF',value,'STANDBY'];
+        const subtitles=[n.provider==='deterministic-test'?'TEST · NO AI':'LOCAL MODEL',n.memory?'Last '+n.memory+' answers':'MEMORY OFF',value,reserveActive?'ACTIVE · RECORDED':reserveCompleted?'RECOVERED · RECORDED':'STANDBY'];
+        if(i===3&&reserveActive)item.classList.add('reserve-active');
+        if(i===3&&reserveCompleted)item.classList.add('reserve-completed');
         el(info,'strong',titles[i]);el(info,'small',subtitles[i]);
         item.title=label+' · '+value+' · Drag to reposition';
         item.tabIndex=0;item.setAttribute('role','group');item.setAttribute('aria-label',titles[i]+' connection, draggable');
@@ -600,7 +636,9 @@ export async function mountDag(content) {
           r.status.replaceAll('_', ' '),
         () => {
           selectedRun = r.id;
+          showPreview = false;
           paint();
+          paintDependencies();
           paintRuns();
         },
         'run ' + (r.id === selectedRun ? 'sel' : ''),
@@ -694,7 +732,7 @@ export async function mountDag(content) {
     if (refresh) paintVersions();
     if (changed) {
       if (!selectedRun) selectedRun = model.runs[0]?.id;
-      paint();
+      if (!dirty && !board.querySelector('.dragging')) { paint(); paintDependencies(); }
       paintRuns();
     }
   }
@@ -833,7 +871,7 @@ export async function mountDag(content) {
     if (base !== model.version)
       el(versions, 'span', 'A newer version exists. Load it to continue.', 'danger-text');
   }
-  const top = el(root, 'div', undefined, 'dag-toolbar');
+  const top = el(root, 'div', undefined, 'dag-toolbar dag-edit-controls');
   const nodeType = dropdown(
     top,
     Object.entries(DAG_TYPES)
@@ -842,7 +880,20 @@ export async function mountDag(content) {
     'Node type',
   );
   nodeType.value = 'gmail';
-  control(top, '＋ Add node', () => {
+  const nodeSearch=el(top,'input',undefined,'dag-node-search');
+  nodeSearch.type='search';nodeSearch.placeholder='Find node…';nodeSearch.setAttribute('aria-label','Search node types');
+  top.insertBefore(nodeSearch,nodeType);
+  const nodeOptions=Array.from(nodeType.options).map(o=>[o.value,o.textContent]);
+  nodeSearch.addEventListener('input',()=>{
+    const q=nodeSearch.value.trim().toLowerCase(), old=nodeType.value;
+    nodeType.replaceChildren();
+    for(const [value,name] of nodeOptions.filter(([v,n])=>(v+' '+n).toLowerCase().includes(q))){
+      const option=el(nodeType,'option',name);option.value=value;
+    }
+    if(Array.from(nodeType.options).some(o=>o.value===old))nodeType.value=old;
+    addNodeButton.disabled=!nodeType.options.length;
+  });
+  const addNodeButton=control(top, '＋ Add node', () => {
     if (graph.nodes.length >= 32) throw Error('32-node limit');
     const id = crypto.randomUUID();
     const preset = WATCH_DAG.nodes.find((n) => n.type === nodeType.value);
@@ -970,8 +1021,10 @@ export async function mountDag(content) {
     canvas = el(layout, 'section', undefined, 'dag-canvas');
   const strip = el(canvas, 'div', undefined, 'dag-strip');
   canvasTitle=el(strip, 'strong', 'Workflow canvas');
-  el(strip, 'span', 'TRUE / FALSE · DAG', 'tag');
-  flowLabel=el(strip,'span','Preview motion · not execution','tag dag-motion-label');
+  const modes=el(strip,'div',undefined,'dag-view-modes');
+  previewModeButton=control(modes,'Preview flow',()=>{showPreview=true;paint();paintDependencies();});
+  executionModeButton=control(modes,'Execution status',()=>{if(!matchingRun())return;showPreview=false;paint();paintDependencies();});
+  flowLabel=el(strip,'span','Preview flow · not execution','tag dag-motion-label');
   control(strip, '−', () => {
     zoom = Math.max(0.4, zoom - 0.1);
     boardSize();
@@ -983,11 +1036,17 @@ export async function mountDag(content) {
     boardSize();
     edges();
   });
-  const motionToggle=control(strip,'Pause motion',()=>{
+  motionToggle=control(strip,'Pause motion',()=>{
     previewMotion=!previewMotion;
     motionToggle.textContent=previewMotion?'Pause motion':'Play motion';
     edges();
   });
+  const focusButton=control(strip,'Focus canvas',()=>{
+    const focused=root.classList.toggle('dag-focus-canvas');
+    focusButton.textContent=focused?'Exit focus':'Focus canvas';
+    focusButton.setAttribute('aria-pressed',String(focused));
+  });
+  focusButton.setAttribute('aria-pressed','false');
   control(strip,'Fit view',()=>{
     const w=Math.max(960,...graph.nodes.map(n=>n.x+166));
     zoom=Math.max(.25,Math.min(1.25,(viewport.clientWidth-16)/w));boardSize();edges();
@@ -1000,10 +1059,13 @@ export async function mountDag(content) {
   svg.setAttribute('aria-hidden', 'true');
   board.append(svg);
   const legend=el(canvas,'div',undefined,'dag-canvas-legend');
-  el(legend,'span','● Completed route');el(legend,'span','◉ Active route');el(legend,'span','○ Inactive route');
+  el(legend,'span','● Completed');el(legend,'span','◉ Executing');el(legend,'span','○ Inactive');
+  el(legend,'span','◈ Waiting / review','dag-legend-waiting');
+  el(legend,'span','⇄ Standby capability','dag-legend-standby');
+  el(legend,'span','Preview signals are illustrative.','dag-legend-caption');
   dependencyDock=el(canvas,'section',undefined,'dag-dependency-dock');
   inspector = el(layout, 'section', undefined, 'inspector');
-  const runbar = el(root, 'section', undefined, 'dag-toolbar');
+  const runbar = el(root, 'section', undefined, 'dag-toolbar dag-run-controls');
   el(runbar, 'strong', 'Run a synthetic event');
   const p = dropdown(
     runbar,
@@ -1033,7 +1095,10 @@ export async function mountDag(content) {
       try { r=await api('/api/dag/run',input,pendingAdmission.key); pendingAdmission=null; }
       finally { updateToolbar(); }
       selectedRun = r.id;
+      showPreview = false;
       await poll();
+      paint();
+      paintDependencies();
     },
     'primary',
   );

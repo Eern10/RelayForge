@@ -63,10 +63,22 @@ try {
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.waitForFunction(()=>document.querySelector('.dag-flow-preview')?.getAnimations().some(a=>a.playState==='running'));
   assert.equal(await moving(),true);
+  assert.equal(await button('Preview flow').getAttribute('aria-pressed'),'true');
+  assert.match(await p.locator('.dag-motion-label').innerText(),/not execution/);
+  await p.evaluate(()=>{window.__wireBefore=document.querySelector('.dag-flow-preview');window.__wireGeometry=window.__wireBefore.getAttribute('d');});
+  await p.locator('.dag-node').first().press('ArrowRight');
+  assert.equal(await p.evaluate(()=>window.__wireBefore.isConnected&&document.querySelector('.dag-flow-preview')===window.__wireBefore),true);
+  assert.notEqual(await p.evaluate(()=>window.__wireBefore.getAttribute('d')),await p.evaluate(()=>window.__wireGeometry));
   await button('Pause motion').click();
   assert.equal(await pulse.count(),0);
   await button('Play motion').click();
   await p.emulateMedia({reducedMotion:'reduce'});
+  await button('Focus canvas').click();
+  assert.equal(await button('Exit focus').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('.dag-edit-controls').isVisible(),false);
+  assert.ok(await p.locator('.dag-board').isVisible());
+  await button('Exit focus').click();
+  assert.equal(await p.locator('.dag-edit-controls').isVisible(),true);
   const nodes=await p.locator('.dag-node:visible').count();
   assert.ok(nodes>4);
   await capture('mission');
@@ -89,6 +101,16 @@ try {
     await current.press('ArrowUp');
     assert.notDeepEqual((await positions())[i],after[i]);
   }
+  if(!readonly){
+    const original=await p.locator('.dag-flow-preview').count();
+    await p.getByLabel('Search node types').fill('transform');
+    assert.equal(await p.getByLabel('Node type',{exact:true}).locator('option').count(),1);
+    await button('＋ Add node').click();
+    await p.getByLabel('Search node types').fill('');
+    await button('＋ Connect node').click();
+    assert.equal(await p.locator('.dag-flow-preview').count(),original+1);
+    assert.equal(await button('▶ Run saved graph').isDisabled(),true);
+  }
   await p.reload();
   await button('Agent team').waitFor();
   if(!readonly){
@@ -103,6 +125,15 @@ try {
     await button('Approve simulated effect').waitFor();
     const snapshot=async()=> (await (await p.request.get(url+'/api/dag')).json()).runs[0];
     const r=await snapshot();
+    assert.equal(await button('Execution status').getAttribute('aria-pressed'),'true');
+    assert.equal(await p.locator('.dag-flow-preview').count(),0);
+    assert.ok(await p.locator('.dag-edge.edge-waiting').count()>0);
+    await button('Preview flow').click();
+    assert.ok(await p.locator('.dag-flow-preview').count()>0);
+    assert.match(await p.locator('.dag-motion-label').innerText(),/not execution/);
+    await button('Execution status').click();
+    assert.equal(await p.locator('.dag-flow-preview').count(),0);
+    assert.equal((await snapshot()).effects.length,0);
     assert.equal(r.events.filter(e=>e.kind==='failover').length,5);
     assert.equal(r.steps.agent4.agent.completedBy,'Captain America');
     assert.equal(r.effects.length,0);
