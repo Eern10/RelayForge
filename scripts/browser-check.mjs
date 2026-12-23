@@ -141,6 +141,11 @@ try {
     }
     if(v==='agentbuilder'){
       await p.getByRole('heading',{name:'Agent Builder',exact:true}).waitFor();
+      const deck=p.locator('.agent-showcase-deck');
+      assert.equal(await deck.locator('.agent-deck-card').count(),4);
+      await deck.click();assert.equal(await deck.getAttribute('aria-expanded'),'true');
+      await deck.click();assert.equal(await deck.getAttribute('aria-expanded'),'false');
+
       if(!readonly){
         await p.getByPlaceholder('Agent name').fill('Synthetic support analyst');
         await p.locator('.agent-builder select').nth(1).selectOption('deterministic-test');

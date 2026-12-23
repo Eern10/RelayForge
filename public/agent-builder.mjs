@@ -4,6 +4,19 @@ export async function mountAgentBuilder(root,api,principal){
  const box=el('section');box.className='panel agent-builder';root.append(box);
  box.append(el('h2','Agent Builder'),el('p','Create reusable read-only agents. Test local inference against supplied evidence before publishing a version. No connector writes, schedules or workflow execution.'));
  if(principal.role!=='owner'){box.append(el('p','Owner access required.'));return;}
+ // Cinematic presentation is a non-executing design preview. Form controls stay separate.
+ const showcase=el('section');showcase.className='agent-showcase';box.append(showcase);
+ const intro=el('div');intro.className='agent-showcase-copy';showcase.append(intro);
+ intro.append(el('small','RELAYFORGE / AGENT STUDIO'),el('h2','Build intelligence.\nKeep control.'),el('p','Design a reusable agent, validate its evidence and retain the exact revision your workflow executes.'));
+ const jump=el('button','Configure agent ↓');jump.type='button';jump.className='primary';intro.append(jump);
+ const deck=el('button');deck.type='button';deck.className='agent-showcase-deck';deck.setAttribute('aria-expanded','false');deck.setAttribute('aria-label','Expand visual preview of the four agent lifecycle cards');showcase.append(deck);
+ for(const [i,[title,sub]] of [['VERSION','A durable draft'],['EVIDENCE','Read-only context'],['EVALUATION','Compare against baseline'],['REVIEW','Human approval']].entries()){
+  const card=el('span');card.className='agent-deck-card';card.style.setProperty('--card-index',String(i));
+  card.append(el('small','RELAYFORGE / '+(i+1)+' OF 4'),el('strong',title),el('span',sub));const motif=el('span');motif.className='agent-deck-motif';motif.setAttribute('aria-hidden','true');for(let j=0;j<25;j++)motif.append(el('i'));card.append(motif);deck.append(card);
+ }
+ const deckLabel=el('span','Interactive design preview · click to fan out');deckLabel.className='agent-deck-label';deck.append(deckLabel);
+ deck.onclick=()=>{const open=deck.getAttribute('aria-expanded')!=='true';deck.setAttribute('aria-expanded',String(open));deck.setAttribute('aria-label',(open?'Collapse':'Expand')+' visual preview of the four agent lifecycle cards');deckLabel.textContent=open?'Design preview · click to collapse':'Interactive design preview · click to fan out';};
+
  const list=el('select');list.setAttribute('aria-label','Agent profile');
  const name=el('input');name.maxLength=70;name.placeholder='Agent name';
  const instructions=el('textarea');instructions.maxLength=320;instructions.rows=4;instructions.placeholder='Instructions, role and limits';
@@ -11,7 +24,7 @@ export async function mountAgentBuilder(root,api,principal){
  const tool=el('select');for(const [v,l] of [['provided-evidence','Read supplied evidence'],['none','No evidence tool']]){const o=el('option',l);o.value=v;tool.append(o);}
  const question=el('input');question.maxLength=200;question.placeholder='Ask a test question';
  const evidence=el('textarea');evidence.maxLength=1800;evidence.rows=3;evidence.placeholder='Synthetic evidence only, no private records or secrets';
- const columns=el('div');columns.className='agent-builder-columns';box.append(columns);const config=el('section'),chat=el('section');config.className='agent-builder-card';chat.className='agent-builder-card';columns.append(config,chat);config.append(el('h3','01 / Configuration'));chat.append(el('h3','02 / Test conversation'));
+ const columns=el('div');columns.className='agent-builder-columns';box.append(columns);const config=el('section'),chat=el('section');config.className='agent-builder-card';chat.className='agent-builder-card';columns.append(config,chat);jump.onclick=()=>{config.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});};config.append(el('h3','01 / Configuration'));chat.append(el('h3','02 / Test conversation'));
  const field=(label,n,parent=config)=>{const l=el('label',label);l.append(n);parent.append(l);};
  field('Agent profile',list);field('Name',name);field('Model',provider);field('Instructions',instructions);field('Capability',tool);
  const evaluation=el('pre');evaluation.className='agent-evaluation';
