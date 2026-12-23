@@ -981,6 +981,21 @@ export async function mountDag(content) {
     paintInspector();
     paintRuns();
   });
+  control(templates,'Gmail automation',()=>{
+    if(dirty)throw Error('Save or discard edits before loading a template.');
+    graph={nodes:[
+      {id:'start',type:'trigger',label:'New request',x:28,y:160},
+      {id:'prepare',type:'transform',label:'Prepare request',x:210,y:160},
+      {id:'draft',type:'agent',label:'Wanda · Draft email',agentRole:'Wanda',provider:'apple',tool:'upstream',memory:0,task:'Write a concise email summary using only the supplied request evidence. Clearly say if evidence is missing. Do not send, invent details, or change recipients.',x:392,y:160},
+      {id:'delivery',type:'gmail',label:'Review and send',target:'',subject:'RelayForge workflow update',text:'Here is the reviewed workflow summary.',includeResult:true,x:770,y:160}
+    ],edges:[
+      {id:'e1',from:'start',to:'prepare',when:'always'},
+      {id:'e2',from:'prepare',to:'draft',when:'always'},
+      {id:'e3',from:'draft',to:'delivery',when:'always'}
+    ]};
+    selected='delivery';markDirty();paint();paintInspector();paintRuns();updateToolbar();
+    notice.textContent='Unsaved Gmail automation · choose a recipient; every live email requires review';
+  });
   control(templates,'Support routing',()=>{
     if(dirty)throw Error('Save or discard edits before loading a template.');
     graph={nodes:[

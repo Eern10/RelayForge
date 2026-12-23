@@ -490,3 +490,6 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .dag-picker-mark{display:grid;place-items:center;width:29px;height:29px;border:1px solid #b5cede;background:#f6f9fc;color:#203d50;border-radius:6px;flex:0 0 29px;font-weight:750}
 .dag-picker-mark svg{width:24px;height:24px}
 .dag-picker-mark:has([data-service-logo=github]){background:#13191f;border-color:#728294}
+/* A visible, same-tab OAuth link avoids blocked popup windows. */
+.command .oauth-consent-link:not([hidden]){display:inline-flex;align-items:center;justify-content:center;margin:8px 0 12px;padding:11px 16px;border:1px solid #8ae8ee;border-radius:8px;background:#9be9ed;color:#0c2e36;font-size:13px;font-weight:740;text-decoration:none}
+.command .oauth-consent-link[hidden]{display:none}

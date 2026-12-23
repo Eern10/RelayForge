@@ -18,6 +18,9 @@ export function mountConnections(parent){
   refresh.type='button';
   const note=add(root,'p','Reading local configuration…','muted');
   note.setAttribute('role','status');
+  const consentLink=add(root,'a','','primary oauth-consent-link');
+  consentLink.hidden=true;
+  consentLink.rel='noreferrer';
   const grid=add(root,'div','','oauth-grid');
   const guide=add(root,'details');
   add(guide,'summary','First-time setup in VS Code');
@@ -32,6 +35,7 @@ export function mountConnections(parent){
       const result=await res.json();
       if(!root.isConnected)return;
       grid.replaceChildren();
+      if(!result.pending){consentLink.hidden=true;consentLink.removeAttribute('href');}
       note.textContent=result.pending?'Complete '+services[result.pending][0]+' consent and refresh status.':
         result.localAuth?'Each external action requires a separate terminal review.':'Use the local coordinator terminal to manage accounts.';
       for(const s of result.services){
@@ -70,10 +74,8 @@ export function mountConnections(parent){
         connect.disabled=!!(s.issue||result.pending||!result.localAuth);
         connect.onclick=async()=>{
           if(s.linked&&!confirm('Replace the existing '+name+' connection after consent?'))return;
-          const tab=window.open('about:blank','_blank');
-          if(!tab){note.textContent='Allow a sign-in tab or use npm run connect -- '+s.provider;return}
-          tab.opener=null;
           connect.disabled=true;
+          consentLink.hidden=true;consentLink.removeAttribute('href');
           try{
             const response=await fetch('/api/connections/start',{method:'POST',
               headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:s.provider})});
@@ -81,9 +83,12 @@ export function mountConnections(parent){
             if(!response.ok)throw Error(data.error);
             const target=new URL(data.url);
             if(target.origin!==(s.provider==='slack'?'https://slack.com':'https://accounts.google.com'))throw Error('Unexpected provider');
-            tab.location.replace(target.href);
+            consentLink.href=target.href;
+            consentLink.textContent='Open '+name+' authorization →';
+            consentLink.hidden=false;
             await load();
-          }catch(e){tab.close();connect.disabled=false;note.textContent=e.message}
+            if(!consentLink.hidden)note.textContent='Open the authorization link above, complete consent, then return to RelayForge and refresh status.';
+          }catch(e){connect.disabled=false;consentLink.hidden=true;note.textContent=e.message}
         };
       }
     }catch(e){note.textContent=e.message}
