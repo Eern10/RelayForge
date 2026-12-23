@@ -425,3 +425,57 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command .dag-workspace.dag-focus-canvas .dag-viewport{min-height:max(480px,calc(100vh - 240px))}
 .command .dag-workspace.dag-focus-canvas .dag-run-controls{margin:8px 0}
 @media(max-width:760px){.command .dag-workspace.dag-focus-canvas .dag-viewport{min-height:380px}}
+
+/* Canvas-first editor layout, separate from the dashboard and Agent Roster. */
+.command:has(.dag-workspace) main{padding:13px 16px 28px;max-width:none;width:100%}
+.command:has(.dag-workspace) main>header{padding:5px 0 10px}
+.command:has(.dag-workspace) main>header .workspace-header .eyebrow{display:none}
+.command:has(.dag-workspace) main>header .workspace-header strong{font-size:12px;color:#9bacbd}
+@media(min-width:761px){.command:has(.dag-workspace) .shell{grid-template-columns:174px minmax(0,1fr)}
+.command:has(.dag-workspace) .shell>aside{padding:15px 9px;gap:13px;background:#0c141e}
+.command:has(.dag-workspace) .logo{font-size:16px;gap:7px}
+.command:has(.dag-workspace) .logo small{font-size:8px}
+.command:has(.dag-workspace) .command-workspace{display:none}
+.command:has(.dag-workspace) nav button{font-size:11px;gap:6px;min-height:34px;padding:8px 6px}}
+.command .dag-workspace{--studio-line:#2b3545;--studio-surface:#151e2b}
+.dag-editor-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0 14px}
+.dag-editor-identity{min-width:160px;display:grid;gap:4px}
+.dag-editor-title{font-size:clamp(23px,2.5vw,34px);line-height:1.06;letter-spacing:-.055em;margin:0;color:#f5f7fb}
+.dag-editor-meta{font:11px ui-monospace,monospace;color:#a6bfcc}
+.dag-editor-notice{font-size:10px;line-height:1.35;max-width:45ch}
+.dag-editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.command .dag-editor-actions>.primary{background:#202f41;color:#dcecf8;border:1px solid #536d88;box-shadow:none;white-space:nowrap}
+.command .dag-editor-actions .dag-run-controls{background:transparent;box-shadow:none;border:0;margin:0;padding:0;gap:7px}
+.command .dag-editor-actions .dag-run-controls strong{font:10px ui-monospace,monospace;text-transform:uppercase;color:#aebecf}
+.command .dag-editor-actions .dag-run-controls .primary{background:#9be9ed;color:#08262d;font-size:12px;border:0;box-shadow:0 4px 17px #75e1ea25}
+.command .dag-workspace>.dag-edit-controls{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 9px;background:#101924;border:1px solid #2c3d50;border-radius:10px;background-image:none;padding:8px}
+.dag-library-controls,.dag-editor-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dag-library-controls .eyebrow{white-space:nowrap;font-size:9px}
+.command .dag-editor-nav button{padding:6px 8px;font-size:11px;background:transparent;border-color:transparent;color:#aec1d1}
+.command .dag-editor-nav button:hover{background:#24374a;border-color:#436478}
+.command .dag-workspace .dag-layout{grid-template-columns:minmax(0,1fr) minmax(205px,244px);gap:0;border:1px solid #34465a;border-radius:15px;background:#0b1420;overflow:hidden;align-items:stretch}
+.command .dag-workspace .dag-canvas{border:0;border-radius:0;background:#0b1420;box-shadow:none}
+.command .dag-workspace .dag-canvas::before,.command .dag-workspace .inspector::before{display:none}
+.command .dag-workspace .dag-strip{background:#121d2c;border-bottom:1px solid #324358;padding:9px 10px;gap:7px}
+.command .dag-workspace .dag-strip strong{font-size:12px;color:#e6f3fa}
+.command .dag-workspace .dag-viewport{min-height:max(425px,calc(100vh - 320px));background:radial-gradient(#62738755 1px,transparent 1px) 0 0/18px 18px,radial-gradient(ellipse at 48% 30%,#142b3c,#0b1522 62%,#090f18)}
+.command .dag-workspace .dag-board{background:transparent}
+.command .dag-workspace .inspector{border:0;border-left:1px solid #33465b;border-radius:0;box-shadow:none;background:#131e2e;padding:15px;min-width:0}
+.command .dag-workspace .dag-node{background:linear-gradient(140deg,#253b50,#17293a);border:1px solid #637a90;border-radius:9px;box-shadow:0 5px 0 #0a1624,0 10px 20px #0005;padding:8px;gap:7px}
+.command .dag-workspace .dag-node .dag-icon{width:33px;height:33px;flex:0 0 33px}
+.command .dag-workspace .dag-node .dag-character-icon{background:transparent;border:0}
+.command .dag-workspace .dag-node .dag-brand-icon,.dag-inspector-brand .dag-brand-icon{display:grid;place-items:center;background:#f6f9fc;border:1px solid #d1dce5;border-radius:8px}
+.dag-brand-icon svg{display:block;width:26px;height:26px}
+.command .dag-workspace .dag-github .dag-brand-icon,.dag-inspector-brand .dag-brand-icon:has([data-service-logo=github]){background:#13191f;border-color:#728294}
+.dag-inspector-brand{display:flex;gap:10px;align-items:center}
+.dag-inspector-brand .dag-brand-icon{width:42px;height:42px;flex:0 0 42px}
+.dag-inspector-brand h2{font-size:16px;margin:0!important}
+.dag-inspector-brand small{font-size:10px}
+.dag-template-panel{border:1px solid #34465a;border-radius:12px;padding:14px;margin:12px 0;background:#111c29}
+.dag-template-panel h2{margin:0 0 6px;font-size:15px}
+.dag-template-panel p{margin:0 0 10px;font-size:12px}
+.dag-template-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.command .dag-workspace.dag-focus-canvas>.dag-template-panel{display:none}
+.command .dag-workspace.dag-focus-canvas .dag-viewport{min-height:max(500px,calc(100vh - 255px))}
+@media(max-width:1000px){.command .dag-workspace .dag-layout{grid-template-columns:1fr}.command .dag-workspace .inspector{border-left:0;border-top:1px solid #33465b}.dag-editor-head{align-items:start;flex-wrap:wrap}.dag-editor-actions{justify-content:flex-start}}
+@media(max-width:760px){.command .dag-workspace .dag-viewport{min-height:380px}.command .dag-workspace .dag-editor-head{padding:10px 0}.dag-editor-actions .dag-run-controls{flex-wrap:wrap}.dag-library-controls{max-width:100%}}

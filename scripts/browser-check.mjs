@@ -54,6 +54,31 @@ try {
     assert.deepEqual(after,before);
     await p.reload();
   }
+  await p.getByRole('heading',{name:'Workflow editor',exact:true}).waitFor();
+  if(!readonly){
+    await button('Support routing').click();
+    assert.equal(await p.locator('.dag-node [data-service-logo=gmail]').count(),1);
+    assert.equal(await p.locator('.dag-node [data-service-logo=slack]').count(),1);
+    await p.locator('.dag-node.dag-gmail').click();
+    assert.equal(await p.locator('.dag-inspector-brand [data-service-logo=gmail]').count(),1);
+    await p.getByLabel('Node type',{exact:true}).selectOption('sheets');
+    await button('＋ Add node').click();
+    assert.equal(await p.locator('.dag-node [data-service-logo=sheets]').count(),1);
+    const free=await p.locator('.dag-node').evaluateAll(nodes=>{
+      const positions=nodes.map(n=>[parseFloat(n.style.left),parseFloat(n.style.top)]);
+      return positions.every(([x,y],i)=>positions.every(([a,b],j)=>i===j||x+142<=a||a+142<=x||y+72<=b||b+72<=y));
+    });
+    assert.equal(free,true);
+    await p.getByRole('button',{name:'Fit view',exact:true}).click();
+    if(process.env.RF_PREMIUM_DESIGN_SHOT){
+      await p.evaluate(()=>window.scrollTo(0,0));
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      await p.screenshot({path:process.env.RF_PREMIUM_DESIGN_SHOT});
+      await p.emulateMedia({reducedMotion:'reduce'});
+    }
+    assert.equal(await button('▶ Run saved graph').isDisabled(),true);
+    await p.reload();
+  }
   await button('Agent team').click();
   const cards=p.locator('.dag-in-canvas-deps .dag-dependency-card');
   await cards.first().waitFor();

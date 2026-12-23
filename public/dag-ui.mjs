@@ -17,6 +17,19 @@ const aliases = {
   approval: 'Thor / policy gate',
   effect: 'Vision / checkpoint',
 };
+const connectorMarks={
+  gmail:{name:'Gmail',body:'<rect x="3" y="5" width="26" height="22" rx="3" fill="#fff"/><path d="M5 9v16" stroke="#4285f4" stroke-width="5"/><path d="M27 9v16" stroke="#34a853" stroke-width="5"/><path d="M5 9l11 8 11-8" fill="none" stroke="#ea4335" stroke-width="5" stroke-linejoin="round"/><path d="M5 9l-1-1" stroke="#c5221f" stroke-width="4"/><path d="M27 9l1-1" stroke="#fbbc04" stroke-width="4"/>'},
+  slack:{name:'Slack',body:'<g fill="#36c5f0"><path d="M13 3a3 3 0 0 0 0 6h3V6a3 3 0 0 0-3-3z"/><rect x="3" y="10" width="13" height="6" rx="3"/></g><g fill="#2eb67d"><path d="M29 13a3 3 0 0 0-6 0v3h3a3 3 0 0 0 3-3z"/><rect x="17" y="3" width="6" height="13" rx="3"/></g><g fill="#ecb22e"><path d="M19 29a3 3 0 0 0 0-6h-3v3a3 3 0 0 0 3 3z"/><rect x="16" y="17" width="13" height="6" rx="3"/></g><g fill="#e01e5a"><path d="M3 19a3 3 0 0 0 6 0v-3H6a3 3 0 0 0-3 3z"/><rect x="10" y="17" width="6" height="13" rx="3"/></g>'},
+  sheets:{name:'Google Sheets',body:'<path d="M6 2h13l7 7v21H6z" fill="#0f9d58"/><path d="M19 2v7h7" fill="#86d2a2"/><path d="M10 14h12v11H10zM10 18h12m-12 3.5h12M15 14v11m4-11v11" fill="none" stroke="#fff" stroke-width="1.5"/>'},
+  github:{name:'GitHub',body:'<path fill="#f4f6f8" d="M16 2a14 14 0 0 0-4.43 27.28c.7.13.96-.3.96-.67v-2.6c-3.89.84-4.71-1.65-4.71-1.65-.64-1.61-1.56-2.04-1.56-2.04-1.27-.87.1-.85.1-.85 1.41.1 2.15 1.45 2.15 1.45 1.25 2.14 3.29 1.52 4.1 1.16.13-.91.49-1.52.89-1.87-3.1-.35-6.36-1.55-6.36-6.91 0-1.53.55-2.78 1.44-3.76-.14-.35-.63-1.78.14-3.7 0 0 1.17-.38 3.85 1.44a13.37 13.37 0 0 1 7 0c2.67-1.82 3.84-1.44 3.84-1.44.77 1.92.29 3.35.15 3.7.89.98 1.44 2.23 1.44 3.76 0 5.38-3.27 6.56-6.38 6.9.5.43.94 1.28.94 2.59v3.82c0 .37.25.81.96.67A14 14 0 0 0 16 2z"/>'},
+  npm:{name:'npm',body:'<rect x="2" y="8" width="28" height="16" rx="1" fill="#cb3837"/><path d="M6 11h20v10h-4v-7h-3v7h-3v-7h-3v7H9v-7H6z" fill="#fff"/>'}
+};
+function connectorMark(type){
+  const brand=connectorMarks[type];if(!brand)return null;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('data-service-logo',type);svg.innerHTML=brand.body;return svg;
+}
 const el = (p, tag, text, cls) => {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -59,7 +72,7 @@ export async function mountDag(content) {
     scaleLabel,
     dependencyDock,
     canvasTitle,
-    flowLabel;
+    flowLabel, graphMeta;
   let previewMotion = true;
   let showPreview = true;
   let previewModeButton, executionModeButton, motionToggle;
@@ -111,6 +124,7 @@ export async function mountDag(content) {
     }
   };
   function updateToolbar() {
+    if(graphMeta)graphMeta.textContent=graph.nodes.length+' nodes · '+graph.edges.length+' connections · v'+base;
     if (saveButton) saveButton.disabled = !dirty;
     if (runButton) runButton.disabled = dirty;
     if (notice && !notice.classList.contains('danger-text'))
@@ -189,6 +203,7 @@ export async function mountDag(content) {
     board.querySelectorAll('.dag-node').forEach((n) => n.remove());
     boardSize();
     const run = activeRun();
+    if(graphMeta)graphMeta.textContent=graph.nodes.length+' nodes · '+graph.edges.length+' connections · v'+base;
     if(canvasTitle)canvasTitle.textContent=graph.nodes.some(n=>n.id==='triage'&&n.type==='agent')?'Customer support routing':'Workflow canvas';
     for (const n of graph.nodes) {
       const def = DAG_TYPES[n.type],
@@ -210,14 +225,16 @@ export async function mountDag(content) {
       const icon=el(card,'span',def.icon,'dag-icon');
       const portraitNames={agent:run?.steps[n.id]?.agent?.completedBy || (run?.job?.node===n.id && run.job.agent) || agentRoute(n),trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',approval:'Thor',effect:'Vision',summary:'Stark'};
       const support=graph.nodes.some(v=>v.id==='triage'&&v.type==='agent');
-      if(support&&n.type!=='agent'){icon.textContent=({trigger:'↯',transform:'{ }',route:'⑂',slack:'#',gmail:'✉'})[n.type]||def.icon;}
+      const brand=connectorMark(n.type);
+      if(brand){icon.replaceChildren(brand);icon.classList.add('dag-brand-icon');icon.title=connectorMarks[n.type].name;}
+      else if(support&&n.type!=='agent'){icon.textContent=({trigger:'↯',transform:'{ }',route:'⑂',slack:'#',gmail:'✉'})[n.type]||def.icon;}
       else if(portraitNames[n.type]&&typeof window.relayForgePortrait==='function'){
         icon.replaceChildren(window.relayForgePortrait(portraitNames[n.type],30));icon.classList.add('dag-character-icon');
       }
       const body = el(card, 'span', undefined, 'dag-node-text');
       el(body, 'strong', n.label || def.title);
       const execution = run?.steps[n.id]?.agent;
-      el(body, 'small', execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : aliases[n.type]);
+      el(body, 'small', execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : connectorMarks[n.type]?.name || aliases[n.type]);
       if(n.type==='agent'){
         const attachment=el(card,'span',undefined,'dag-agent-ports');
         for (const port of ['MODEL','MEMORY','TOOLS','RESERVE']) el(attachment,'span',port);
@@ -405,6 +422,10 @@ export async function mountDag(content) {
       if(typeof window.relayForgePortrait==='function')head.append(window.relayForgePortrait(agentRoute(n),48));
       const names=el(head,'div');
       el(names,'h2',agentRoute(n));el(names,'small','AI agent · '+(n.label||'Agent task'),'muted');
+    }else if(connectorMarks[n.type]){
+      const head=el(inspector,'div',undefined,'dag-inspector-brand');
+      const mark=el(head,'span',undefined,'dag-brand-icon');mark.append(connectorMark(n.type));
+      const names=el(head,'div');el(names,'h2',DAG_TYPES[n.type].title);el(names,'small',connectorMarks[n.type].name,'muted');
     }else el(inspector, 'h2', DAG_TYPES[n.type].title);
     el(inspector, 'p', aliases[n.type], 'tag');
     el(inspector, 'p', DAG_TYPES[n.type].description, 'muted');
@@ -736,8 +757,24 @@ export async function mountDag(content) {
       paintRuns();
     }
   }
-  el(root, 'h1', 'Mission control', 'title');
-  el(root, 'p', 'v1.3 · Read APIs, analyze data and review every live write before delivery.', 'subtitle');
+  const editorHead=el(root,'div',undefined,'dag-editor-head');
+  const identity=el(editorHead,'div',undefined,'dag-editor-identity');
+  el(identity,'div','WORKSPACE / AUTOMATION','eyebrow');
+  el(identity,'h1','Workflow editor','dag-editor-title');
+  graphMeta=el(identity,'small',undefined,'dag-editor-meta');
+  const actions=el(editorHead,'div',undefined,'dag-editor-actions');
+  const top=el(root,'div',undefined,'dag-toolbar dag-edit-controls');
+  const nodeLibrary=el(top,'div',undefined,'dag-library-controls');
+  el(nodeLibrary,'span','NODE LIBRARY','eyebrow');
+  const editorNav=el(top,'div',undefined,'dag-editor-nav');
+  const templatePanel=el(root,'section',undefined,'dag-template-panel');
+  el(templatePanel,'h2','Workflow templates');
+  el(templatePanel,'p','Load a draft to explore the graph. Nothing runs automatically.','muted');
+  const templates=el(templatePanel,'div',undefined,'dag-template-buttons');
+  templates.addEventListener('click',e=>{
+    if(e.target.closest('button'))requestAnimationFrame(()=>root.scrollIntoView({block:'start'}));
+  });
+
   const versions = el(root, 'div', undefined, 'dag-toolbar');
   const runtime = el(root, 'div', undefined, 'dag-toolbar');
   const health = el(runtime, 'strong');
@@ -871,18 +908,17 @@ export async function mountDag(content) {
     if (base !== model.version)
       el(versions, 'span', 'A newer version exists. Load it to continue.', 'danger-text');
   }
-  const top = el(root, 'div', undefined, 'dag-toolbar dag-edit-controls');
   const nodeType = dropdown(
-    top,
+    nodeLibrary,
     Object.entries(DAG_TYPES)
       .filter(([k]) => k !== 'trigger')
       .map(([k, v]) => [k, v.title]),
     'Node type',
   );
   nodeType.value = 'gmail';
-  const nodeSearch=el(top,'input',undefined,'dag-node-search');
+  const nodeSearch=el(nodeLibrary,'input',undefined,'dag-node-search');
   nodeSearch.type='search';nodeSearch.placeholder='Find node…';nodeSearch.setAttribute('aria-label','Search node types');
-  top.insertBefore(nodeSearch,nodeType);
+  nodeLibrary.insertBefore(nodeSearch,nodeType);
   const nodeOptions=Array.from(nodeType.options).map(o=>[o.value,o.textContent]);
   nodeSearch.addEventListener('input',()=>{
     const q=nodeSearch.value.trim().toLowerCase(), old=nodeType.value;
@@ -893,23 +929,30 @@ export async function mountDag(content) {
     if(Array.from(nodeType.options).some(o=>o.value===old))nodeType.value=old;
     addNodeButton.disabled=!nodeType.options.length;
   });
-  const addNodeButton=control(top, '＋ Add node', () => {
+  const addNodeButton=control(nodeLibrary, '＋ Add node', () => {
     if (graph.nodes.length >= 32) throw Error('32-node limit');
     const id = crypto.randomUUID();
     const preset = WATCH_DAG.nodes.find((n) => n.type === nodeType.value);
+    const anchor=graph.nodes.find(n=>n.id===selected);
+    const free=(x,y)=>x>=0&&x<=3000&&y>=0&&y<=1600&&!graph.nodes.some(n=>x<n.x+160&&x+160>n.x&&y<n.y+90&&y+90>n.y);
+    const candidates=[];
+    if(anchor)candidates.push([anchor.x+184,anchor.y],[anchor.x,anchor.y+110],[anchor.x+184,anchor.y+110]);
+    for(let y=26;y<=1600;y+=108)for(let x=28;x<=3000;x+=184)candidates.push([x,y]);
+    const position=candidates.find(([x,y])=>free(x,y));
+    if(!position)throw Error('No free node placement. Move an existing node first.');
     graph.nodes.push({
       ...preset,
       id,
       type: nodeType.value,
-      x: 30 + (graph.nodes.length % 6) * 172,
-      y: 20 + Math.floor(graph.nodes.length / 6) * 106,
+      x: position[0],
+      y: position[1],
     });
     selected = id;
     markDirty();
     paint();
     paintInspector();
   });
-  control(top, 'New write workflow', () => {
+  control(templates, 'New write workflow', () => {
     if (dirty) throw Error('Save or discard edits first.');
     if (!writes.includes(nodeType.value))
       throw Error('Select Send Gmail, Post to Slack or Append Sheets row first.');
@@ -926,7 +969,7 @@ export async function mountDag(content) {
     paintInspector();
     paintRuns();
   });
-  control(top,'Support routing',()=>{
+  control(templates,'Support routing',()=>{
     if(dirty)throw Error('Save or discard edits before loading a template.');
     graph={nodes:[
       {id:'start',type:'trigger',label:'New support request',x:28,y:180},
@@ -945,7 +988,7 @@ export async function mountDag(content) {
     selected='triage';markDirty();paint();paintInspector();paintRuns();
     notice.textContent='Unsaved support draft · configure test destinations before saving; every write needs approval';
   });
-  control(top, 'Agent team', () => {
+  control(templates, 'Agent team', () => {
     if (dirty) throw Error('Save or discard edits before loading a template.');
     const testing = model.workers.some(w => w.capabilities.includes('agent-test'));
     graph = teamWorkflow(testing ? 'deterministic-test' : 'apple');
@@ -953,7 +996,7 @@ export async function mountDag(content) {
     markDirty(); paint(); paintInspector(); paintRuns();
     notice.textContent = testing ? 'Unsaved · deterministic test team, no AI' : 'Unsaved · Apple Intelligence team';
   });
-  control(top, 'Repository monitor', () => {
+  control(templates, 'Repository monitor', () => {
     if (dirty) throw Error('Save or discard edits before loading the template.');
     graph = structuredClone(WATCH_DAG);
     selected = 'repo';
@@ -962,7 +1005,7 @@ export async function mountDag(content) {
     paintInspector();
     paintRuns();
   });
-  control(top, 'Reset demo', () => {
+  control(templates, 'Reset demo', () => {
     graph = structuredClone(DEFAULT_DAG);
     selected = graph.nodes[0].id;
     markDirty();
@@ -970,7 +1013,7 @@ export async function mountDag(content) {
     paintInspector();
   });
   saveButton = control(
-    top,
+    actions,
     'Save workflow',
     async () => {
       validateDag(graph);
@@ -985,7 +1028,7 @@ export async function mountDag(content) {
     },
     'primary',
   );
-  notice = el(top, 'span', undefined, 'muted');
+  notice = el(identity,'span',undefined,'dag-editor-notice muted');
   const copilot=el(root,'details',undefined,'panel rf-copilot');
   el(copilot,'summary','Workflow draft assistant · local rules');
   el(copilot,'p','Describe a supported task. Preview a proposed graph; nothing is saved, published or run automatically. Do not enter secrets or private customer data.','muted');
@@ -1002,6 +1045,7 @@ export async function mountDag(content) {
     markDirty();paint();paintInspector();paintRuns();updateToolbar();
     notice.textContent='Unsaved assistant draft · '+(planned.missing.length?'configure missing fields before saving':'review before saving and running');
     planned=undefined;apply.disabled=true;prompt.value='';preview.textContent='Review the graph in Mission Control.';
+    root.scrollIntoView({block:'start'});
   },'primary');
   apply.disabled=true;
   prompt.addEventListener('input',()=>{planned=undefined;apply.disabled=true;preview.textContent=''});
@@ -1065,8 +1109,8 @@ export async function mountDag(content) {
   el(legend,'span','Preview signals are illustrative.','dag-legend-caption');
   dependencyDock=el(canvas,'section',undefined,'dag-dependency-dock');
   inspector = el(layout, 'section', undefined, 'inspector');
-  const runbar = el(root, 'section', undefined, 'dag-toolbar dag-run-controls');
-  el(runbar, 'strong', 'Run a synthetic event');
+  const runbar = el(actions, 'section', undefined, 'dag-toolbar dag-run-controls');
+  el(runbar, 'strong', 'Synthetic event');
   const p = dropdown(
     runbar,
     [
@@ -1102,12 +1146,21 @@ export async function mountDag(content) {
     },
     'primary',
   );
-  root.insertBefore(runbar,layout);
+  // Keep frequently used node and run controls above the canvas; secondary
+  // tools sit after the working graph and remain reachable by named controls.
+  root.append(templatePanel,copilot);
+  control(editorNav,'Templates',()=>templatePanel.scrollIntoView({block:'start'}));
+  control(editorNav,'Draft assistant',()=>{copilot.open=true;copilot.scrollIntoView({block:'start'});});
+
   const management=el(root,'details',undefined,'command-management');
   el(management,'summary','Workflow configuration · versions, scheduling and connectors');
   management.append(versions,runtime,integrations,example);
   runpanel = el(root, 'div', undefined, 'grid');
+  control(editorNav,'Executions',()=>runpanel.scrollIntoView({block:'start'}));
+  control(editorNav,'Configuration',()=>{management.open=true;management.scrollIntoView({block:'start'});});
   paintVersions();
+  const initialWidth=Math.max(960,...graph.nodes.map(n=>n.x+166));
+  zoom=Math.max(.35,Math.min(1,(viewport.clientWidth-20)/initialWidth));
   paint();
   paintInspector();
   paintRuns();
