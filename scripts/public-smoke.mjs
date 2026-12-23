@@ -1,9 +1,14 @@
-// Fixed public origin, no credentials, redirects, writes or concurrency.
+// Explicitly selected HTTPS public lab; no credentials, redirects, or provider writes.
 import { readFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 
-const origin = 'https://relayforge-flow-lab.ornatedingo32.chatgpt.site';
+const rawOrigin = process.env.RELAY_PUBLIC_LAB_ORIGIN;
+if (!rawOrigin) throw Error('Set RELAY_PUBLIC_LAB_ORIGIN to the verified HTTPS public lab origin.');
+const parsedOrigin = new URL(rawOrigin);
+if (parsedOrigin.protocol !== 'https:' || parsedOrigin.origin !== rawOrigin || parsedOrigin.username || parsedOrigin.password)
+  throw Error('Use an exact HTTPS origin without a path, credentials, query or fragment.');
+const origin = parsedOrigin.origin;
 const timings = [];
 for (let i = 0; i < 3; i++) {
   for (const file of ['index.html', 'lab.css', 'lab.js', 'dag.mjs']) {

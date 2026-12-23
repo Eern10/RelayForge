@@ -1,8 +1,8 @@
 # RelayForge 1.0
 
-[Public workflow lab](https://relayforge-flow-lab.ornatedingo32.chatgpt.site/) · [Private studio on this Mac](http://127.0.0.1:4173/) · [Local monitor](http://127.0.0.1:4173/#monitor)
+[Historical public workflow lab (ChatGPT-hosted prototype)](https://relayforge-flow-lab.ornatedingo32.chatgpt.site/) · [Private studio on this Mac](http://127.0.0.1:4173/) · [Local monitor](http://127.0.0.1:4173/#monitor)
 
-The public site uses a provider subdomain. It serves four static files from community/dist. Visitors can configure a ticket route, simulate a timeout, approve or decline, inspect the log and export the workflow as JSON. Each browser runs the shared DAG engine. Refreshing clears the simulation. Live credentials, OAuth callbacks, provider writes, workflow history and database access stay in the private studio. Keep the two origins separate.
+At this historical release, the public site used a provider subdomain. This link is not the current local Command Centre or a verified current deployment. It serves four static files from community/dist. Visitors can configure a ticket route, simulate a timeout, approve or decline, inspect the log and export the workflow as JSON. Each browser runs the shared DAG engine. Refreshing clears the simulation. Live credentials, OAuth callbacks, provider writes, workflow history and database access stay in the private studio. Keep the two origins separate.
 
 ## Verification
 
@@ -14,7 +14,7 @@ The public site uses a provider subdomain. It serves four static files from comm
 
 ## VS Code
 
-Use Terminal → Run Task and choose **RelayForge · Check public lab** to repeat the bounded read-only HTTPS test. **RelayForge · Offline three-host plan** regenerates .local/hosts-preview.yaml using the digest in .local/image.json. To rebuild from source, start the local registry and run the Linux image build first. The registry listens on loopback only.
+Set RELAY_PUBLIC_LAB_ORIGIN to the verified HTTPS origin of the intended public lab, then run `npm run public:check`. The bounded smoke test reads assets and runs synthetic approval scenarios; it never sends provider writes. No new public origin has been verified. **RelayForge · Offline three-host plan** regenerates .local/hosts-preview.yaml using the digest in .local/image.json. To rebuild from source, start the local registry and run the Linux image build first. The registry listens on loopback only.
 
 ## Future deployment on existing infrastructure
 

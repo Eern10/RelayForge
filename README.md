@@ -2,15 +2,26 @@
 
 ![RelayForge workflow architecture — animated illustration](docs/media/relayforge-flow.svg)
 
-**A local-first, n8n-inspired workflow platform with editable nodes, real human authorization, agent failover and durable execution evidence.** Built with Node.js, JavaScript, SQLite/PostgreSQL, LangGraph, LangChain and Apple Foundation Models. The product UI uses native web modules, SVG, CSS, and Figma-inspired motion.
+**Build workflows that can pause for people, recover from worker failures, and record what actually happened.** RelayForge is a local-first automation platform, inspired by n8n, with an editable node graph and an execution engine that keeps provider writes behind authorization.
+
+[System architecture](#system-architecture) · [Engineering review](docs/engineering-review.md) · [Run locally](#run-and-explore)
+
+### The current workspace
+
+![Actual RelayForge Workshop execution awaiting human authorization — isolated fixture](docs/media/workshop-approval.png)
+
+[See the editable support-routing canvas](docs/media/workshop-editor.png).
+
+The Workshop theme uses paper, ink, clay and olive to distinguish editing, authorization and execution states. These screenshots show the actual local application using a disposable database and synthetic data. The approval screenshot uses the deterministic-test adapter, not eleven independent AI models or a live provider send. No provider connection is implied by a node's logo.
 
 ### See it work
 
-[![Human approval pause in the actual RelayForge editor — click for video](docs/media/workflow-preview.png)](docs/media/workflow-editor.webm)
+[![Human approval pause in the previous editor theme — click for video](docs/media/workflow-preview.png)](docs/media/workflow-editor.webm)
 
-- [Live running editor demo (video)](docs/media/workflow-editor.webm) — nodes added individually, a real local execution pauses for a human, then completes. Isolated test data; no external mail is sent in the video.
-- [Inbox intelligence demo (video)](docs/media/inbox-intelligence.webm) — actual local app processing six synthetic scenarios with routing, review and quarantine.
-- [Verified live Gmail results and limitations](docs/portfolio-evidence.md) — sanitized execution evidence from real provider calls, separate from simulations.
+- [Editor execution recording](docs/media/workflow-editor.webm) — an isolated local workflow pauses for human authorization, then completes. Recorded before the Workshop redesign.
+- [Inbox intelligence recording](docs/media/inbox-intelligence.webm) — six synthetic scenarios exercise routing, review and quarantine.
+- [Live Gmail evidence and limitations](docs/portfolio-evidence.md) — sanitized provider results, separate from simulations.
+- [Historical public prototype release](RELEASE-1.md) — earlier ChatGPT-hosted lab, not the current local Command Centre.
 
 ### Agent team · animated mission handoff
 
@@ -27,9 +38,13 @@ Six lead roles and five standby routes, shown in the existing character-inspired
 | Gmail | Real provider acceptance for approved sends, separate reader grant, bounded pilot intake, duplicate prevention and correlated permanent-bounce detection |
 | Agent orchestration | Worker-isolated primary/reserve recovery; local Apple model and deterministic test adapter |
 | Inbox intelligence | LangGraph checkpoints, hybrid local vector retrieval, evidence gates, escalation and policy rollback |
-| Validation | **108 automated tests passed**; latest live Gmail workflow completed all five nodes |
+| Validation | **111 automated tests passed**; five-node live Gmail workflow verified; isolated browser checks cover all 16 views |
 
 **Boundaries:** local working prototype, not a generally deployed production product. Slack and Sheets are connector implementations with live grants pending. Cloud Kubernetes/AWS configuration is not a live deployment. Learned vector embeddings, broader classification validation and sustained production reliability remain open. The permanent bounce feature distinguishes provider acceptance from confirmed delivery failure.
+
+## Engineering decisions and review
+
+[Provider reliability and delivery-evidence review](docs/engineering-review.md) documents the concrete defects, regression tests, design tradeoffs, and remaining validation work. RelayForge is developed with AI assistance; its functional claims are supported by tests and recorded executions, not authorship inference.
 
 ## Tech stack
 
