@@ -6,7 +6,8 @@ const token = process.env.RELAY_WORKER_TOKEN;
 const port = Number(process.env.RELAY_PORT || 4174);
 if (!token || token.length < 32 || !Number.isInteger(port))
   throw Error('Configure RELAY_WORKER_TOKEN and a numeric local port');
-const worker = 'worker-' + crypto.randomUUID().slice(0, 8);
+const worker = process.env.RELAY_WORKER_ID || ('worker-' + crypto.randomUUID().slice(0, 8));
+if(!/^[-a-zA-Z0-9_]{1,64}$/.test(worker))throw Error('Invalid worker identity');
 const capabilities = process.env.RELAY_ISOLATED_TEST === '1' ? ['summary'] : ['github', 'npm', 'summary'];
 capabilities.push(...modelCapabilities());
 if (capabilities.includes('github') && (process.env.RELAY_GITHUB_TOKEN || process.platform === 'darwin')) capabilities.push('private');

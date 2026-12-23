@@ -6,8 +6,13 @@ export const username=s=>typeof s==='string' && /^[a-z][a-z0-9_-]{1,31}$/.test(s
 export function permitted(role,method,path){
   if(!roles.includes(role))return false;
   if(path.startsWith('/api/admin')||path.startsWith('/api/connections')||path.startsWith('/api/ledger'))return role==='owner';
-  if(method==='GET')return true;
   if(role==='owner')return true;
+  // Least privilege: newly introduced API routes are not implicitly readable
+  // by lower-privilege roles. Explicitly review every new route.
+  if(method==='GET')return ['/api/session','/api/instance','/api/health','/api/monitor','/api/operations',
+    '/api/dag','/api/state','/api/improvement','/api/benchmark','/api/distill'].includes(path)
+    || /^\/api\/dag\/(?:versions|diff)\/\d+$/.test(path);
+  if(method!=='POST')return false;
   if(['/api/mcp','/api/infer','/api/logout'].includes(path))return true;
   return role==='editor' && ['/api/graph','/api/run','/api/dag/graph','/api/dag/run'].includes(path);
 }

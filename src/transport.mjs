@@ -17,12 +17,20 @@ function tls() {
   };
 }
 
-export function workerServer({ jobs, token, body, json, tx, clock = Date.now, secure = false }) {
+export function workerServer({ jobs, token, body, json, tx, clock = Date.now, secure = false, identities = null }) {
   const expected = Buffer.from('Bearer ' + token);
   async function handler(req, res) {
     try {
       const given = Buffer.from(req.headers.authorization || '');
-      if (req.headers.origin || given.length !== expected.length || !timingSafeEqual(given, expected))
+      const matches=candidate=>given.length===candidate.length && timingSafeEqual(given,candidate);
+      let boundWorker;
+      if(identities){
+        // Small, process-local registry; each automatically launched worker has its own
+        // randomly generated token, not the shared remote-worker credential.
+        for(const [credential,identity] of identities)
+          if(matches(Buffer.from('Bearer '+credential)))boundWorker=identity;
+      }
+      if (req.headers.origin || (identities ? !boundWorker : !matches(expected)))
         return json(res, 403, { error: 'Worker authentication required' });
       if (
         req.method !== 'POST' ||
@@ -31,6 +39,8 @@ export function workerServer({ jobs, token, body, json, tx, clock = Date.now, se
         return json(res, 404, { error: 'Unknown operation' });
       checkDeclaredSize(req);
       const data = await body(req);
+      if(boundWorker && data.worker!==boundWorker)
+        return json(res,403,{error:'Worker identity does not match credential'});
       return json(res, 200, await tx(async () => jobs[req.url.slice(10)](data, await clock())));
     } catch(e) {
       if(e instanceof InputError){

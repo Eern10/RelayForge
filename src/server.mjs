@@ -113,14 +113,22 @@ const count = Number(process.env.RELAY_WORKERS ?? 2);
 if (workerToken.length < 32 || !Number.isInteger(count) || count < 0 || count > 16)
   throw Error('Use a worker token of at least 32 characters and 0–16 workers');
 const workers = new Set();
+// Bind automatically spawned single-host SQLite workers to unique credentials.
+// Standalone/cluster workers retain their separately configured transport profile.
+const localWorkerIdentities = mode==='sqlite' && !process.env.RELAY_PUBLIC_ORIGIN &&
+  process.env.RELAY_CLUSTER!=='1' && count>0 ? new Map() : null;
 let stopping = false;
 function launch() {
   if (stopping) return;
+  const workerId='worker-'+randomBytes(8).toString('hex');
+  const credential=localWorkerIdentities?randomBytes(32).toString('hex'):workerToken;
+  if(localWorkerIdentities)localWorkerIdentities.set(credential,workerId);
   const env = {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
     RELAY_PORT: String(pool.address().port),
-    RELAY_WORKER_TOKEN: workerToken,
+    RELAY_WORKER_TOKEN: credential,
+    RELAY_WORKER_ID: workerId,
   };
   if (process.env.RELAY_GITHUB_TOKEN) env.RELAY_GITHUB_TOKEN = process.env.RELAY_GITHUB_TOKEN;
   if (process.env.RELAY_ISOLATED_TEST === "1") env.RELAY_ISOLATED_TEST = "1";
@@ -132,6 +140,7 @@ function launch() {
   workers.add(child);
   child.on('exit', () => {
     workers.delete(child);
+    localWorkerIdentities?.delete(credential);
     if (!stopping) setTimeout(launch, 2000);
   });
 }
@@ -440,6 +449,7 @@ const server = createServer(httpOptions, async (req, res) => {
         run.version = snapshot.id;
         run.source = hook ? 'webhook' : 'manual';
         await saveDag(run);
+        await audit(db,hook?'webhook':actor.name,'run.admitted',run.id);
         if (event) await versions.remember(event, run.id);
         return { run, duplicate: false };
       });
@@ -482,7 +492,7 @@ const server = createServer(httpOptions, async (req, res) => {
         if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
         const policy=activeRevision(await loadPolicy());
         const run=newRun(await get('graph', BASE_GRAPH), scenario,policy.id,policy.rules);
-        await save(run); return run;
+        await save(run); await record('studio.run.admitted',run.id); return run;
       });
       return json(res, 201, r);
     }
@@ -495,6 +505,7 @@ const server = createServer(httpOptions, async (req, res) => {
         if ((await active.get()).n >= capacity) throw Error('Run capacity reached');
         const y = repair(x);
         await save(y);
+        await record('studio.run.repaired',y.id);
         return y;
       });
       return json(res, 200, r);
@@ -585,7 +596,7 @@ async function tick() {
 }
 const timer = setInterval(tick, 150);
 
-const pool = workerServer({ jobs, token: workerToken, body, json, tx, clock });
+const pool = workerServer({ jobs, token: workerToken, body, json, tx, clock, identities:localWorkerIdentities });
 const remote = process.env.RELAY_TLS_PORT
   ? workerServer({ jobs, token: workerToken, body, json, tx, clock, secure: true })
   : null;
