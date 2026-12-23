@@ -480,6 +480,15 @@ const server = createServer(httpOptions, async (req, res) => {
         runs: (await listDag()).filter(r=>actor.role==='owner'||!r.mail),
       });
     }
+    if(req.method==='POST'&&path==='/api/dag/delivery/reconcile'){
+      if(actor.role!=='owner'||!localAuth||disposable)return json(res,403,{error:'Local Owner required'});
+      if(!limitRequest(req,res,agentChatLimit))return;
+      const {id,node}=await body(req);
+      try{
+        const {reconcileDelivery}=await import('./mail-delivery.mjs');
+        return json(res,200,await reconcileDelivery({db,tx,findDag,saveDag,store,account:process.env.RELAY_MAIL_ACCOUNT,actor:actor.name,runId:id,node}));
+      }catch{return json(res,400,{error:'Delivery verification unavailable. Check the read-only binding and exact Gmail receipt. No email sent.'});}
+    }
     const diff = path.match(/^\/api\/dag\/diff\/(\d+)$/);
     if(req.method==='GET'&&diff){
       const from=await versions.read(Number(diff[1])),to=await versions.read();

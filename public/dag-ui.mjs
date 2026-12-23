@@ -664,6 +664,12 @@ export async function mountDag(content) {
     );
     remove.disabled = n.type === 'trigger';
   }
+  function emailOutcome(r){
+    const sent=r.graph.nodes.filter(n=>n.type==='gmail'&&r.steps[n.id]?.status==='succeeded');
+    if(!sent.length)return '';
+    if(sent.some(n=>r.steps[n.id].delivery?.status==='bounced'))return ' · delivery bounced';
+    return ' · Gmail accepted; delivery unverified';
+  }
   function paintRuns() {
     runpanel.replaceChildren();
     const list = el(runpanel, 'div', undefined, 'panel');
@@ -681,7 +687,7 @@ export async function mountDag(content) {
           ' · ' +
           r.input.priority +
           ' · ' +
-          r.status.replaceAll('_', ' '),
+          r.status.replaceAll('_', ' ') + emailOutcome(r),
         () => {
           selectedRun = r.id;
           showPreview = false;
@@ -703,9 +709,24 @@ export async function mountDag(content) {
     el(
       details,
       'p',
-      r.status.replaceAll('_', ' ') + ' · ' + r.effects.length + ' simulated effects recorded',
-      r.status === 'succeeded' ? 'ok' : 'muted',
+      r.status.replaceAll('_', ' ') + ' · ' + r.effects.length + ' simulated effects recorded' + emailOutcome(r),
+      emailOutcome(r).includes('bounced')?'danger-text':r.status === 'succeeded' ? 'ok' : 'muted',
     );
+    for(const n of r.graph.nodes.filter(n=>n.type==='gmail'&&r.steps[n.id]?.status==='succeeded')){
+      const step=r.steps[n.id],delivery=step.delivery;
+      const card=el(details,'section',undefined,'panel');
+      el(card,'h3','Gmail delivery status');
+      el(card,'p','Provider submission accepted · receipt '+step.receipt,'muted');
+      el(card,'strong',delivery?.status==='bounced'?'BOUNCED · '+delivery.code:'DELIVERY NOT CONFIRMED',delivery?.status==='bounced'?'danger-text':'muted');
+      el(card,'p',delivery?.reason||'Gmail acceptance does not prove that the recipient exists or received the email.');
+      if(delivery?.checkedAt)el(card,'small','Last checked '+new Date(delivery.checkedAt).toLocaleString());
+      if(model.connections.includes('gmail_read')&&delivery?.status!=='bounced'){
+        control(card,'Verify Gmail delivery',async()=>{
+          await api('/api/dag/delivery/reconcile',{id:r.id,node:n.id});
+          await poll();paintRuns();
+        },'primary');
+      }
+    }
     if (dirty || r.version !== base)
       el(details, 'p', 'This run uses a different snapshot from the canvas.', 'muted');
     if (r.review) {

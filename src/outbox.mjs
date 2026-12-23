@@ -34,7 +34,8 @@ function finish(r, result, now) {
     r.steps[node].status = 'succeeded';
     r.steps[node].receipt = result.receipt;
     r.steps[node].output.values.push(action.type + ' receipt: ' + result.receipt);
-    event(r, 'succeeded', 'Write confirmed · ' + result.receipt, now);
+    if(action.type==='gmail')r.steps[node].delivery={status:'accepted_unverified',reason:'Gmail accepted the submission; final delivery is not confirmed.',checkedAt:now};
+    event(r, 'succeeded', (action.type==='gmail'?'Gmail accepted · ':'Write confirmed · ') + result.receipt, now);
     delete r.review;
     r.status = 'queued';
     r.due = 0;
