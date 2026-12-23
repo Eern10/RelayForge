@@ -112,7 +112,7 @@ try {
     assert.equal((await snapshot()).effects.length,1);
   }
   const views=await p.locator('nav button').evaluateAll(els=>els.map(e=>e.dataset.view));
-  assert.equal(views.length,15);
+  assert.equal(views.length,16);
   for(const v of views){
     await view(v);
     if(v==='home'){await p.locator('.rf-open-instance').click();continue}
@@ -139,6 +139,22 @@ try {
       await p.locator('.oauth-card').last().waitFor();
       if(!readonly)assert.equal(await p.locator('.oauth-card button:disabled').count(),3);
     }
+    if(v==='agentbuilder'){
+      await p.getByRole('heading',{name:'Agent Builder',exact:true}).waitFor();
+      if(!readonly){
+        await p.getByPlaceholder('Agent name').fill('Synthetic support analyst');
+        await p.locator('.agent-builder select').nth(1).selectOption('deterministic-test');
+        await p.getByPlaceholder('Ask a test question').fill('What happened?');
+        await p.getByPlaceholder('Synthetic evidence only, no private records or secrets').fill('A synthetic timeout occurred.');
+        await button('Test agent').click();
+        await p.getByText(/DETERMINISTIC TEST/).waitFor();
+        await button('Save agent draft').click();
+        await p.getByText(/Draft r1 · Not published/).waitFor();
+        await button('Publish saved revision').click();
+        await p.getByText(/Draft r1 · Published r1/).waitFor();
+      }
+      await capture('agentbuilder');
+    }
     if(v!=='agents') continue;
     await p.locator('#handoff-full').waitFor();
     assert.equal(await p.locator('.character-portrait svg:visible').count(),11);
@@ -163,7 +179,7 @@ try {
   await capture('mobile');
   if(readonly)await p.evaluate(()=>fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));
   assert.deepEqual(errors,[]);
-  console.log('Both OAuth panels, 15 views, four independent drags, 11 visible portraits and 5 standby slots verified.',readonly?'Read-only check.':'Test-provider pipeline, five failovers, approval and animation verified.');
+  console.log('Both OAuth panels, 16 views, four independent drags, 11 visible portraits and 5 standby slots verified.',readonly?'Read-only check.':'Agent Builder draft/test/publish, test-provider pipeline, five failovers, approval and animation verified.');
 }finally{
   await browser?.close();
   if(server?.exitCode===null){ server.kill(); await once(server,'exit'); }

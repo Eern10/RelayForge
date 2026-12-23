@@ -29,7 +29,7 @@ function apple({ task, evidence, agent, reserve }) {
 
 function deterministicTest(input) {
   if (process.env.RELAY_TEST_PROVIDER !== '1') throw Error('Model unavailable');
-  if (process.env.RELAY_TEST_PRIMARY_FAILURE === '1' && !input.reserve) throw Error('Model unavailable');
+  if (process.env.RELAY_TEST_PRIMARY_FAILURE === '1' && !input.reserve && !input.preview) throw Error('Model unavailable');
   const { priority, values, memory = [] } = JSON.parse(input.evidence);
   return '[DETERMINISTIC TEST] ' + input.agent + ' · ' + priority + ' · inputs=' + values.length + ' · memory=' + memory.length;
 }
@@ -40,7 +40,7 @@ export async function inferModel(input) {
   const {task,evidence,agent,reserve}=input;
   if(typeof task!=='string'||!task.trim()||task.length>600||typeof evidence!=='string'||Buffer.byteLength(evidence)>20000)
     throw Error('Invalid model input');
-  const answer=await adapters[provider].infer({task,evidence,agent,reserve:!!reserve});
+  const answer=await adapters[provider].infer({task,evidence,agent,reserve:!!reserve,preview:input.preview===true});
   if(typeof answer!=='string'||!answer.trim()||answer.length>3000)throw Error('Response invalid');
   return answer;
 }

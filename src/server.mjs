@@ -1,3 +1,4 @@
+import {changeAgent,publishAgent,chatAgent} from './agent-library.mjs';
 import {summarize} from './analytics.mjs';
 import {adapters} from './models.mjs';
 import {compareGraphs,release,settings} from './release.mjs';
@@ -148,6 +149,7 @@ const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/monitor.mjs': ['monitor.mjs', 'text/javascript; charset=utf-8'],
+  '/agent-builder.mjs': ['agent-builder.mjs', 'text/javascript; charset=utf-8'],
   '/app.mjs': ['app.mjs', 'text/javascript; charset=utf-8'],
   '/core.mjs': ['core.mjs', 'text/javascript; charset=utf-8'],
   '/platform.mjs': ['platform.mjs','text/javascript; charset=utf-8'],
@@ -164,6 +166,8 @@ function json(res, status, v) {
 const body=readJson;
 const pairLimit=ingressLimiter({limit:10});
 const hookLimit=ingressLimiter({limit:600});
+const agentChatLimit=ingressLimiter({limit:8});
+let agentChatBusy=false;
 function limitRequest(req,res,limiter){
   const result=limiter(req.socket.remoteAddress || 'unknown');
   if(result.allowed)return true;
@@ -263,6 +267,27 @@ const server = createServer(httpOptions, async (req, res) => {
     if (!allows(path, req.headers.authorization)) {
       if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
       return json(res, 401, { error: 'Authentication required' });
+    }
+    if(path.startsWith('/api/agent-library')){
+      if(actor.role!=='owner')return json(res,403,{error:'Owner access required'});
+      const library=()=>get('agent_library',[]);
+      if(req.method==='GET'&&path==='/api/agent-library')return json(res,200,await library());
+      if(req.method==='POST'&&path==='/api/agent-library/save'){
+        const input=await body(req);
+        return json(res,200,await tx(async()=>{const next=changeAgent(await library(),input);await put('agent_library',next);await audit(db,actor.name,'agent.draft.saved',input.id||next.at(-1).id);return next;}));
+      }
+      if(req.method==='POST'&&path==='/api/agent-library/publish'){
+        const input=await body(req);
+        return json(res,200,await tx(async()=>{const next=publishAgent(await library(),input);await put('agent_library',next);await audit(db,actor.name,'agent.version.published',input.id);return next;}));
+      }
+      if(req.method==='POST'&&path==='/api/agent-library/test'){
+        if(!limitRequest(req,res,agentChatLimit))return;
+        if(agentChatBusy)return json(res,429,{error:'Another local agent test is running'});
+        const {spec,question,evidence}=await body(req);
+        if(agentChatBusy)return json(res,429,{error:'Another local agent test is running'});
+        agentChatBusy=true;
+        try{return json(res,200,await chatAgent(spec,question,evidence));}finally{agentChatBusy=false;}
+      }
     }
     if(req.method==='GET'&&path==='/api/operations'){
       const duplicates=await db.prepare("SELECT count(*) n FROM rf_audit WHERE action='run.deduplicated'").get();

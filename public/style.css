@@ -354,3 +354,7 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command nav button[data-view=settings]::before{content:'⚙'}
 @media(min-width:761px){.command .shell>aside{overflow-y:auto}}
 @media(max-width:760px){.command .rf-platform .panel{padding:14px}.command .rf-platform .title{font-size:25px}.command .rf-queue code{max-width:100%;word-break:break-all}}
+
+.agent-builder{display:grid;gap:12px;max-width:980px;margin:18px 0}.agent-builder label{display:grid;gap:6px;max-width:760px}.agent-builder input,.agent-builder select,.agent-builder textarea{width:100%;box-sizing:border-box;color:inherit;background:#111b2a;border:1px solid #435570;border-radius:8px;padding:10px;font:inherit}.agent-builder pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.agent-builder{max-width:1280px;padding:24px}.agent-builder-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}.agent-builder-card{display:grid;align-content:start;gap:14px;padding:20px;border:1px solid #34465c;border-radius:16px;background:linear-gradient(135deg,#142135,#101925)}.agent-builder-card h3{margin:0;color:#a4ecf8;font-size:14px;letter-spacing:.05em}.agent-builder-card button{justify-self:start}.agent-builder-card pre{min-height:96px;padding:12px;background:#0b1421;border-radius:10px}.agent-builder-card label{font-size:13px;font-weight:600}@media(max-width:800px){.agent-builder-columns{grid-template-columns:1fr}}
