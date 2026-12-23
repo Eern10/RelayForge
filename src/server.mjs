@@ -109,7 +109,7 @@ async function mailOperations(){
  if(mode!=='sqlite'||(!managed&&!disposable)||process.env.LANGCHAIN_TRACING_V2==='true'||process.env.LANGSMITH_TRACING==='true')throw Error('Use local private mail mode');
  return mailModule??=import('./mail-service.mjs').then(({mailService})=>mailService({db,tx,workspace,store,findDag,saveDag,fixture:disposable}));
 }
-const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns,allowMail:async r=>mailModule? (await mailModule).allowMail(r):false });
+const dispatch = dispatcher({ db, tx, findDag, saveDag, store, clock, owns,allowMail:async r=>(await mailOperations()).allowMail(r),preflight:async r=>(await mailOperations()).preflight(r) });
 const active = db.prepare(
   "SELECT (SELECT count(*) FROM dag_runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')) + (SELECT count(*) FROM runs WHERE json_extract(state,'$.status') NOT IN ('failed','succeeded','cancelled')) AS n",
 );
@@ -714,7 +714,7 @@ if (remote) {
 }
 let mailTick;
 const mailTimer=setInterval(()=>{
- if(!leader||stopping||mailTick||(!mailModule&&process.env.RELAY_MAIL_POLL!=='enabled'))return;
+ if(!leader||stopping||mailTick||(!mailModule&&process.env.RELAY_MAIL_POLL!=='enabled'&&!process.env.RELAY_MAIL_ACCOUNT))return;
  mailTick=mailOperations().then(m=>m.tick()).catch(()=>console.error('Private mail maintenance paused')).finally(()=>{mailTick=null});
 },60000);
 let sending;

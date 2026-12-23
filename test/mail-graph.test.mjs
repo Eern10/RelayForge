@@ -53,3 +53,16 @@ test('resume from interrupt through existing DAG and terminal gate with one mock
  await dispatch();await dispatch();assert.equal(calls,1);assert.equal(run.steps.reply.receipt,'synthetic');
  run.status='succeeded';await mail.maintain();assert.equal((await store.get('case',r.id)).status,'succeeded')
 })
+test('conversation closes on outbound, reopens on new inbound, refuses conflicting evidence and spoofs',async t=>{
+ const {store}=await setup(t);const m=engine(store),thread=example(3);
+ const original=await m.ingest(thread);
+ thread.messages.push({id:'ours',direction:'outbound',from:'desk@example.invalid',subject:'Account',body:'Did that resolve it?',at:1800000000000});
+ const answered=await m.ingest(thread);assert.equal(answered.status,'answered');assert.equal(answered.due,null);
+ await assert.rejects(m.decide(original.id,original.proof,true));
+ await indexText(store,{...documents[2],id:'conflict',text:'For login assistance, contact a support agent.'});
+ thread.messages.push({id:'back',direction:'inbound',from:'case@example.invalid',subject:'Access',body:'Login is still broken.',at:1800000002000});
+ const reopened=await m.ingest(thread);assert.equal(reopened.conversation,'reopened');assert.equal(reopened.status,'manual_review');assert.equal(reopened.draft,undefined);
+ const spoof=example(1);spoof.messages[0].from='a@example.org, b@example.org';assert.equal((await m.ingest(spoof)).status,'quarantined');
+ await assert.rejects(m.ingest({id:'bad',messages:[{id:'x',at:-1}]}));
+ await assert.rejects(m.ingest({...thread,messages:[{...thread.messages.at(-1),body:'Changed with same ID'}]}))
+})

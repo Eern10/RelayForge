@@ -54,6 +54,7 @@ export function dispatcher({
   store,
   send = deliver,
   allowMail = async()=>false,
+  preflight = allowMail,
   owns = async () => true,
   clock = Date.now,
 }) {
@@ -83,7 +84,7 @@ export function dispatcher({
       const { action, binding, node } = review;
       let token;
       try {
-        token = await store.access(action.type, binding);
+        if(!snapshot.mail||await preflight(snapshot))token = await store.access(action.type, binding);
       } catch {}
       const claimed = await tx(async () => {
         if (!(await owns())) return false;

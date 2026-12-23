@@ -51,7 +51,7 @@ export async function mailService({db,tx,workspace,store:vault,findDag,saveDag,e
  const metadata=await api('messages/'+message,{format:'minimal'});
  if(!metadata.labelIds?.includes(label)||metadata.threadId!==r.thread.id)throw Error('Outside pilot');
  await tx(async()=>{
- if(await primary.get('label',proof)||await primary.get('thread',r.thread.id)!==r.id)throw Error('Duplicate or stale action');
+ if(await primary.get('label',proof)||await primary.get('thread',hash(r.thread.id))!==r.id)throw Error('Duplicate or stale action');
  await primary.put('label',proof,{status:'reserved',id:r.id,choice});await primary.log('label.reserve',proof,'owner')
  });
  let status='uncertain';
@@ -66,17 +66,17 @@ export async function mailService({db,tx,workspace,store:vault,findDag,saveDag,e
  return !!(r?.status==='terminal_review'&&r.run===run.id&&r.proof===run.mail.proof&&
  r.draft.target===a.target&&r.draft.text===a.text&&r.draft.subject===a.subject&&
  r.draft.threadId===a.threadId&&r.draft.inReplyTo===a.inReplyTo&&!a.attachment&&
- await primary.get('thread',r.thread.id)===r.id&&await verified(primary,r.cites,r.decision.department,r.thread.id))
+ await primary.get('thread',hash(r.thread.id))===r.id&&await verified(primary,r.cites,r.decision.department,r.thread.id))
  }
  async function summary(store){
- const rows=await store.list('case'),now=Date.now(),day=rows.filter(r=>r.stamp>now-86400000);
+ const rows=await store.list('case',100000),now=Date.now(),day=rows.filter(r=>r.stamp>now-86400000);
  const items=rows.map(r=>({id:r.id,source:r.source,at:r.stamp,status:r.status,priority:r.decision?.priority,queues:r.queues,category:r.decision?.category,sla:sla(r,now),uncertain:r.uncertain}));
  const latencies=day.map(r=>r.latencyMs).filter(Number.isFinite).sort((a,b)=>a-b);
  const complaints={};for(const r of day)if(r.decision?.intent==='complaint'){const k=r.decision.category;complaints[k]=(complaints[k]||0)+1}
  const active=await store.get('policy','active')||'mail-v1';
  const feedback=await store.list('feedback');
  const report=mailCandidate(active,feedback);
- return {items:items.sort((a,b)=>(b.priority||0)-(a.priority||0)),daily:day.length,complaints,
+ return {total:items.length,items:items.sort((a,b)=>(b.priority||0)-(a.priority||0)).slice(0,2000),daily:day.length,complaints,
  errors:day.filter(r=>r.status==='dead_letter'||r.decision?.modelStatus==='invalid_or_unavailable').length,
  p95:latencies[Math.max(0,Math.ceil(.95*latencies.length)-1)]??null,modelAttempts:day.filter(r=>r.decision?.modelStatus).length,cost:null,
  active,feedback:feedback.length,report,sources:(await store.list('knowledge')).map(({id,version})=>({id,version}))}
@@ -86,6 +86,22 @@ export async function mailService({db,tx,workspace,store:vault,findDag,saveDag,e
  const box=boxes[source==='gmail'?1:0];if(!box)throw Error('Pilot inactive');
  const {store,mail}=box;
  if(op==='summary')return {...await summary(store),pilot,live,labels:pilot&&env.RELAY_MAIL_LABEL_WRITES==='approved'&&!!await vault.binding('gmail_labels'),blocked:pilot&&!!(await primary.get('cursor',label))?.blocked};
+ if(op==='retention'){
+ const days=z.number().int().min(7).max(3650).parse(data.days);
+ return tx(async()=>{
+ const rows=(await store.list('case',100000)).filter(r=>r.stamp<Date.now()-days*86400000&&!r.run&&['cancelled','answered','resolved','superseded','simulated'].includes(r.status)).slice(0,100);
+ const batch=hash([days,rows.map(r=>[r.id,r.digest,r.status])]);
+ if(data.confirm===true){
+ if(batch!==data.batch)throw Error('Preview changed');
+ for(const r of rows){
+ await store.put('retired',r.id,{id:r.id,digest:r.digest,at:r.thread.messages.at(-1).at});
+ for(const kind of ['case','feedback','checkpoint'])await store.remove(kind,r.id)
+ }
+ await store.log('retention',batch,'owner')
+ }
+ return {batch,count:rows.length}
+ })
+ }
  if(op==='verify')return {integrity:await store.verify()};
  if(op==='demo'&&source==='synthetic'){
  for(const doc of documents)if(!await demo.get('knowledge',doc.id))await indexText(demo,doc);
@@ -125,5 +141,13 @@ export async function mailService({db,tx,workspace,store:vault,findDag,saveDag,e
  }
  throw Error('Unknown mail operation')
  }
- return {handle,allowMail,async tick(){for(const {mail} of boxes)await mail.maintain();if(pilot&&env.RELAY_MAIL_POLL==='enabled'&&!(await primary.get('cursor',label))?.blocked)await poll()}}
+ async function preflight(run){
+ if(!await allowMail(run))return false;
+ const api=await client('gmail_read');
+ const t=await api('threads/'+run.mail.threadId,{format:'minimal'});
+ const r=await primary.get('case',run.mail.id);
+ return t.id===run.mail.threadId&&t.messages.some(m=>m.labelIds?.includes(label))&&
+ hash(t.messages.map(m=>m.id).sort())===hash(r.thread.messages.map(m=>m.id).sort())
+ }
+ return {handle,allowMail,preflight,async tick(){for(const {mail} of boxes)await mail.maintain();if(pilot&&env.RELAY_MAIL_POLL==='enabled'&&!(await primary.get('cursor',label))?.blocked)await poll()}}
 }

@@ -91,7 +91,7 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  return await tx(async()=>{
  const current=await get('case',id);
  if(!current||['superseded','cancelled'].includes(current.status))return current;
- const saved={...r,latencyMs:Math.round(performance.now()-start),stamp:now()};
+ const saved={...r,reminders:current.reminders||[],latencyMs:Math.round(performance.now()-start),stamp:now()};
  await put('case',id,saved);await log(saved.status,[id,hash(saved)]);
  return saved
  })
@@ -108,10 +108,13 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  if(out)thread.messages.at(-1).direction='outbound';
  const id=makeId(store.scope,last.id),digest=hash([thread,last.ref,raw.risk,raw.files]);
  const prior=await tx(async()=>{
+ const tomb=await get('retired',id);
+ if(tomb){if(tomb.digest!==digest)throw Error('Retired message conflict');return {...tomb,status:'retired'}}
  const existing=await get('case',id);if(existing){if(existing.digest!==digest)throw Error('Conflicting message');return existing}
- const head=await get('thread',thread.id);
+ const head=await get('thread',hash(thread.id));
  if(head){
  const c=await get('case',head);
+ if(!c&&(await get('retired',head))?.at>=last.at)throw Error('Retired context');
  if(c&&latest(c).at>=last.at)throw Error('Out of order');
  if(c){
  if(c.run){const run=await findDag(c.run);if(['waiting_review','authorized'].includes(run.status)){run.status='cancelled';delete run.review;await saveDag(run)}}
@@ -119,7 +122,7 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  }
  }
  const row={id,digest,thread,ref:last.ref||'',risk:!!raw.risk,files:raw.files||[],source,useModel,policy:await get('policy','active')||'mail-v1',versions,trace:[],stamp:now(),status:'processing'};
- await put('case',id,row);await put('thread',thread.id,id);await log('admit',id)
+ await put('case',id,row);await put('thread',hash(thread.id),id);await log('admit',id)
  });
  if(prior)return {...prior,duplicate:true};
  return execute({record:await get('case',id)},id)
@@ -131,7 +134,7 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  return execute(new Command({resume:approve?proof:'cancel'}),id)
  }
  async function maintain(){
- const rows=await list('case');
+ const rows=await list('case',100000);
  for(const r of rows){
  if(busy.has(r.id))continue;
  if(r.status==='processing'){
@@ -139,6 +142,10 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  await execute(cp?null:{record:r},r.id);continue
  }
  if(r.run&&r.status==='terminal_review'){
+ const cp=await saver.getTuple(config(r.id));
+ if(cp?.checkpoint.channel_values.record?.status==='approved'){
+ await execute(null,r.id);continue
+ }
  const run=await findDag(r.run);
  if(['succeeded','failed','uncertain','cancelled'].includes(run.status)){
  if(run.status==='uncertain'&&r.uncertain)continue;
@@ -159,7 +166,7 @@ export function engine(store,{source='synthetic',saveDag,findDag,binding,infer,l
  return {ingest,decide,maintain,app,config,async retry(id){
  const r=await tx(async()=>{
  const current=await get('case',id);
- if(current?.status!=='dead_letter'||current.run||(current.retries||0)>=3||await get('thread',current.thread.id)!==id)throw Error('Retry unavailable');
+ if(current?.status!=='dead_letter'||current.run||(current.retries||0)>=3||await get('thread',hash(current.thread.id))!==id)throw Error('Retry unavailable');
  const next={...current,status:'processing',retries:(current.retries||0)+1};await put('case',id,next);await store.remove('checkpoint',id);await log('retry',id,'owner');return next
  });
  return execute({record:r},id)

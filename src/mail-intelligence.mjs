@@ -98,12 +98,14 @@ export async function analyze(thread,useModel,infer=inferMail){
  const change=baseline({id:thread.id,messages:[{...latest,subject:''}]});
  if(!useModel&&change.category!=='unknown'&&r.security==='none'){r.category=change.category;r.department=change.department;r.intent='update'}
  }
- return {...r,spans:spans(thread)}
+ return classification.extend({department:z.enum(Object.values(departments)),urgency:z.enum(['critical','high','standard','low']),priority:z.number().int().min(0).max(100)}).passthrough().parse({...r,urgency:r.priority>=90?'critical':r.priority>=70?'high':r.priority>=40?'standard':'low',spans:spans(thread)})
 }
 export function draft(record){
  const {thread,decision:r,cites}=record,m=thread.messages.at(-1);
  const lead=r.sentiment==='negative'?'I’m sorry this has been frustrating.':'Thank you for your message.';
  const context=r.intent==='update'?'I understand your request has changed.':thread.messages.length>1?'Thank you for following up.':'';
- const body=[lead,context,cites[0].pageContent].filter(Boolean).join('\n\n');
+ const reference=r.latestEntities.references[0];
+ const topic=reference?'Regarding '+reference+':':'';
+ const body=[lead,context,topic,cites[0].pageContent].filter(Boolean).join('\n\n');
  return {target:m.from,subject:m.subject,text:body,threadId:thread.id,inReplyTo:record.ref,attachments:[]}
 }

@@ -115,6 +115,15 @@ export async function mountMail(root,api,lab=false){
  }
  picker.onchange=()=>{filter=picker.value;draw().catch(e=>feedback.textContent=e.message)};
  await draw();
+ const cleanup=el(body,'details');el(cleanup,'summary','Private history retention');
+ line(cleanup,'Eligible closed cases older than 90 days only. Back up first. Audit and deduplication records remain.');
+ act(cleanup,'Preview 90-day cleanup',async()=>{
+ const result=await call('retention',{days:90});
+ if(result.count&&confirm('Permanently remove '+result.count+' closed case histories and their feedback?')){
+ await call('retention',{days:90,batch:result.batch,confirm:true});await refresh();return 'Cleanup completed.'
+ }
+ return result.count+' eligible. Nothing removed.'
+ });
  const kb=el(body,'details');el(kb,'summary','Approved knowledge · '+s.sources.length+' sources');
  line(kb,'Owner-approved public guidance only. No secrets or customer details. Use a higher version to replace a source.');
  for(const doc of s.sources){const rec=row(kb);el(rec,'span',doc.id+' v'+doc.version);act(rec,'Delete '+doc.id,async()=>{if(!confirm('Remove this indexed document?'))return 'Cancelled.';await call('delete',{id:doc.id,confirm:true});await refresh()})}

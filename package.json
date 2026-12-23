@@ -38,7 +38,8 @@
     "schema:apply": "node --env-file-if-exists=.env scripts/schema.mjs",
     "mail:model": "mkdir -p data && swiftc -parse-as-library native/MailClassifier.swift -o data/mail-classifier",
     "mail:bench": "node scripts/mail-bench.mjs",
-    "mail:probe": "node scripts/mail-model.mjs"
+    "mail:probe": "node scripts/mail-model.mjs",
+    "mail:demo": "node scripts/mail-demo.mjs"
   },
   "dependencies": {
     "@langchain/core": "^1.5.7",
