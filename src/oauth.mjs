@@ -10,7 +10,7 @@ export async function connectionStatus(store,env=process.env) {
     try { store.check(); config(provider,env); }
     catch(e) { issue=e instanceof TypeError?'Invalid callback URL':e.message; }
     const binding=await store.binding(provider);
-    services.push({provider,scope,issue,linked:!!binding,reference:binding?.slice(0,8),
+    services.push({provider,scope,issue,status:issue?'unavailable':'configured',...await store.inspect(provider),linked:!!binding,reference:binding?.slice(0,8),
       mode:provider==='slack'?(env.SLACK_OAUTH_MODE==='desktop'?'user':'bot'):'user'});
   }
   return services;

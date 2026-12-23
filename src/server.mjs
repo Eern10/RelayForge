@@ -213,6 +213,19 @@ const server = createServer(async (req, res) => {
       if (path !== '/hooks/admissions') res.setHeader('WWW-Authenticate', 'Basic realm="RelayForge"');
       return json(res, 401, { error: 'Authentication required' });
     }
+    if (req.method==='GET' && path==='/api/instance'){
+      const m=await snapshot();
+      const services=await connectionStatus(store);
+      return json(res,200,{version:JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version,
+        mode,workers:m.workers.length,alerts:m.alerts,storage:m.database.readonly==='off'?'writable':'read-only',
+        providers:services.map(({provider,status})=>({provider,status})),environment:process.env.NODE_ENV||'development'});
+    }
+    if(req.method==='POST' && path==='/api/connections/manage'){
+      if(!localAuth || req.headers.origin !== 'http://'+req.headers.host)return json(res,403,{error:'Local operator required'});
+      const {provider,reference,action,confirm}=await body(req);
+      if(action!=='test' && confirm!==true)throw Error('Confirmation required');
+      return json(res,200,await store.manage(provider,reference,action));
+    }
     if (req.method === 'GET' && path === '/api/connections') {
       return json(res,200,{localAuth,services:await connectionStatus(store),pending:pendingAuth?.provider});
     }

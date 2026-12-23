@@ -267,7 +267,7 @@ function launchHome(){
  const page=add(content,'section',undefined,'rf-launch');
  const head=add(page,'header',undefined,'rf-launch-top');
  const wordmark=add(head,'div',undefined,'rf-launch-brand');add(wordmark,'span','RF','rf-launch-logo');const words=add(wordmark,'div');add(words,'strong','RelayForge');add(words,'small','WORKFLOW AUTOMATION STUDIO');
- add(head,'span','● Local instance online','rf-launch-status');
+ const pulse=add(head,'span','Checking instance…','rf-launch-status');
  const hero=add(page,'div',undefined,'rf-launch-hero');add(hero,'p','YOUR WORKSPACE · YOUR AUTOMATION','rf-launch-kicker');add(hero,'h1','Start automating.');add(hero,'p','Build dependable workflows with intelligent agents, safe recovery and human approval.');
  const canvas=add(page,'div',undefined,'rf-launch-grid');
  const card=add(canvas,'section',undefined,'rf-launch-card');add(card,'p','01 / CONNECT TO INSTANCE','rf-launch-kicker');add(card,'h2','Open your workspace');add(card,'p','Choose your running RelayForge instance to open Mission Control.','rf-launch-muted');
@@ -278,7 +278,18 @@ function launchHome(){
  const open=add(form,'button','Open instance  →','primary rf-open-instance');open.type='submit';
  form.onsubmit=e=>{e.preventDefault();const name=input.value.trim().toLowerCase();if(!['relayforge','local',location.host.toLowerCase()].includes(name)){message.textContent='Instance not registered. Use relayforge to open your local workspace.';return;}goView('builder').catch(err=>message.textContent=err.message);};
  const edge=add(canvas,'div',undefined,'rf-launch-connector');edge.setAttribute('aria-hidden','true');add(edge,'span');
- const instance=add(canvas,'div',undefined,'rf-launch-instance');const icon=add(instance,'div','RF','rf-instance-symbol');add(icon,'span','●','rf-instance-dot');add(instance,'strong','Your instance');add(instance,'small','MISSION CONTROL');add(instance,'span','Local · ready','rf-launch-ready');
+ const instance=add(canvas,'div',undefined,'rf-launch-instance');const icon=add(instance,'div','RF','rf-instance-symbol');add(icon,'span','●','rf-instance-dot');add(instance,'strong','Your instance');add(instance,'small','MISSION CONTROL');const readiness=add(instance,'span','Checking…','rf-launch-ready');
+ async function check(){
+   pulse.textContent='Checking instance…';
+   try{
+     const data=await api('/api/instance');
+     pulse.textContent='v'+data.version+' · '+(data.alerts.length?'Needs attention':'Online');
+     readiness.textContent=data.mode+' · '+data.storage+' · '+data.workers+' workers';
+     message.textContent=[...data.alerts,...data.providers.map(p=>p.provider+' '+p.status)].join(' · ');
+   }catch{pulse.textContent='Unavailable';readiness.textContent='Check service';message.textContent='Status unavailable. Check your session and retry.'}
+ }
+ check();
+ button(form,'Refresh diagnostics',check,'outline');
  const actions=add(page,'section',undefined,'rf-launch-actions');
  const makeAction=(icon,title,detail,dest)=>{const tile=button(actions,'',()=>goView(dest),'rf-launch-tile');add(tile,'span',icon,'rf-tile-icon');const text=add(tile,'div');add(text,'strong',title);add(text,'small',detail);add(tile,'span','→','rf-tile-arrow');};
  makeAction('◉','Instance console','Monitor workers, runs and health.','monitor');

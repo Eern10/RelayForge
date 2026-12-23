@@ -38,12 +38,31 @@ export function mountConnections(parent){
         const [name,description,href]=services[s.provider];
         const card=add(grid,'section','','oauth-card');
         add(card,'strong',name);
-        add(card,'span',s.linked?'Grant stored · '+s.reference:s.issue?'Setup required':'Ready to connect',s.linked?'ok':'muted');
+        add(card,'span',s.status+(s.reference?' · '+s.reference:''),s.linked?'ok':'muted');
         add(card,'p',description+(s.provider==='slack'?' as '+(s.mode==='user'?'you':'a bot'):'')+'.');
         add(card,'code',s.scope.split('/').at(-1));
         if(s.issue)add(card,'small',s.issue==='Set SLACK_CLIENT_ID and SLACK_CLIENT_SECRET'
           ? 'Run npm run oauth:setup for desktop Slack. Only bot mode needs a client secret.'
           : s.issue);
+        if(s.linked){
+          add(card,'small',s.expires?'Access expiry '+new Date(s.expires).toLocaleString():'No recorded expiry');
+          const controls=add(card,'div','','controls');
+          for(const action of ['test','disconnect','revoke']){
+            const b=add(controls,'button',action==='test'?'Test connection':action==='disconnect'?'Disconnect':'Revoke');
+            b.disabled=!result.localAuth||s.status==='mock'&&action!=='disconnect';
+            b.onclick=async()=>{
+              if(action!=='test'&&!confirm(action==='revoke'?'Revoke access at the provider? This may invalidate other Google grants for the same app.':'Remove only this local connection?'))return;
+              b.disabled=true;note.textContent='Checking connection…';
+              try{
+                const res=await fetch('/api/connections/manage',{method:'POST',headers:{'Content-Type':'application/json'},
+                  body:JSON.stringify({provider:s.provider,reference:s.reference,action,confirm:true})});
+                const result=await res.json();
+                if(!res.ok)throw Error(result.error);
+                await load();note.textContent=result.message;
+              }catch(e){note.textContent=e.message;b.disabled=false}
+            };
+          }
+        }
         const link=add(card,'a',s.provider==='slack'?'Slack app settings':'Google API settings');
         link.href=href;link.target='_blank';link.rel='noreferrer noopener';
         const connect=add(card,'button',(s.linked?'Reconnect ':'Connect ')+name,'primary');

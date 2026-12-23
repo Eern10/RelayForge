@@ -84,7 +84,53 @@ export async function vault(db, env = process.env, request = fetch) {
       cipher.getAuthTag(),
     ]).toString('base64');
   }
+  function open(row) {
+    const {provider:p,binding:b}=row;
+      const raw = Buffer.from(row.secret, 'base64'),
+        cipher = createDecipheriv('aes-256-gcm', key(), raw.subarray(0, 12));
+      cipher.setAAD(Buffer.from(p + ':' + b));
+      cipher.setAuthTag(raw.subarray(-16));
+      return JSON.parse(Buffer.concat([cipher.update(raw.subarray(12, -16)), cipher.final()]));
+  }
+  async function inspect(p) {
+    const row=await read(p);
+    if(!row)return {};
+    try {
+      const t=open(row);
+      return {expires:t.expires??null, refreshable:!!t.refresh,
+        status:t.mock?'mock':!t.access?'unavailable':t.expires && t.expires<=Date.now()?'expired':'authorized'};
+    } catch {return {status:'unavailable'}}
+  }
   return {
+    inspect,
+    async manage(p,reference,action){
+      if(!Object.hasOwn(providers,p)||!['test','disconnect','revoke'].includes(action))throw Error('Invalid connection operation');
+      const row=await read(p);
+      if(!row||row.binding.slice(0,8)!==reference)throw Error('Connection changed. Refresh first.');
+      if(action!=='disconnect'){
+        try{
+          const t=open(row);
+          if(t.mock || !t.access)throw Error();
+          if(action==='test'){
+            if(t.expires && t.expires<=Date.now())return {message:'Access token expired. Reconnect or refresh before use.'};
+            if(p!=='slack')return {message:'Local grant decrypts and has not expired. Google reachability unverified.'};
+            const res=await request('https://slack.com/api/auth.test',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+t.access}});
+            if(!res.ok || (await res.json()).ok!==true)throw Error();
+            return {message:'Slack validated this access token.'};
+          }
+          const slack=p==='slack';
+          const res=await request(slack?'https://slack.com/api/auth.revoke':'https://oauth2.googleapis.com/revoke',{
+            method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+            ...(slack?{headers:{Authorization:'Bearer '+t.access}}:{body:new URLSearchParams({token:t.refresh||t.access})})
+          });
+          if(!res.ok)throw Error();
+          if(slack){const result=await res.json();if(!result.ok||!result.revoked)throw Error()}
+        }catch{throw Error('Provider verification failed. Local grant retained. Check the provider before retrying.')}
+      }
+      const removed=await db.prepare('DELETE FROM oauth WHERE provider=? AND binding=?').run(p,row.binding);
+      if(!removed.changes)throw Error('Connection changed. Refresh first.');
+      return {message:action==='revoke'?'Provider confirmed revocation. Check any related grants.':'Local grant removed. Provider access may still exist.'};
+    },
     check: key,
     binding: async (p) => (await read(p))?.binding,
     remove: (p) => db.prepare('DELETE FROM oauth WHERE provider=?').run(p),
@@ -100,11 +146,8 @@ export async function vault(db, env = process.env, request = fetch) {
     async access(p, b) {
       const row = await read(p);
       if (!row || row.binding !== b) throw Error('Connection changed');
-      const raw = Buffer.from(row.secret, 'base64'),
-        cipher = createDecipheriv('aes-256-gcm', key(), raw.subarray(0, 12));
-      cipher.setAAD(Buffer.from(p + ':' + b));
-      cipher.setAuthTag(raw.subarray(-16));
-      const t = JSON.parse(Buffer.concat([cipher.update(raw.subarray(12, -16)), cipher.final()]));
+      const t = open(row);
+      if (t.mock) throw Error('Mock grant cannot authorize a delivery');
       if (!t.expires || t.expires > Date.now() + 60000) return t.access;
       if (!t.refresh) throw Error('Reconnect account');
       const next = await exchange(
