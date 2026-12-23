@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import assert from 'node:assert/strict';
@@ -26,6 +26,44 @@ try {
   await p.goto(url);
   const button=name=>p.getByRole('button',{name,exact:true});
   const view=v=>p.locator('[data-view="'+v+'"]').click();
+  const capture=async name=>{
+    if(readonly && process.env.RF_SHOTS)await p.screenshot({path:process.env.RF_SHOTS+'/'+name+'.png'});
+  };
+  if(readonly){
+    await p.waitForSelector('.rf-pair pre:text("npm run pair"),.rf-open-instance');
+    if(await p.locator('.rf-pair').count()){
+      assert.equal(process.env.RF_APPROVE_CHECK,'1','Set RF_APPROVE_CHECK=1 to pair this temporary Chrome session');
+      const id=(await p.locator('.rf-pair pre').innerText()).match(/[a-f0-9]{16}/)[0];
+      execFileSync(process.execPath,['--env-file-if-exists=.env','scripts/pair.mjs',id,'owner'],{stdio:'pipe'});
+    }
+  }
+  await p.locator('.rf-open-instance').waitFor();
+  await p.waitForFunction(()=>!document.querySelector('.rf-launch-status').textContent.includes('Checking'));
+  await capture('launcher');
+  await p.locator('.rf-open-instance').click();
+  await button('Agent team').click();
+  const cards=p.locator('.dag-in-canvas-deps .dag-dependency-card');
+  await cards.first().waitFor();
+  await capture('mission');
+  const positions=()=>cards.evaluateAll(items=>items.map(e=>[e.style.left,e.style.top]));
+  const wires=()=>p.locator('.dag-in-canvas-deps path').evaluateAll(items=>items.map(e=>e.getAttribute('d')));
+  assert.equal(await cards.count(),4);
+  for(let i=0;i<4;i++){
+    const current=cards.nth(i);
+    await current.scrollIntoViewIfNeeded();
+    const before=await positions(),paths=await wires();
+    const {x,y,width,height}=await current.boundingBox();
+    await p.mouse.move(x+width/2,y+height/2);await p.mouse.down();
+    await p.mouse.move(x+width/2+8,y+height/2+28,{steps:5});await p.mouse.up();
+    const after=await positions();
+    assert.notDeepEqual(after[i],before[i]);
+    assert.notDeepEqual(await wires(),paths);
+    for(let j=0;j<4;j++)if(j!==i)assert.deepEqual(after[j],before[j]);
+    assert.equal(await p.locator('.dag-in-canvas-deps .dag-dependency-card:visible').count(),4);
+    await current.press('ArrowUp');
+    assert.notDeepEqual((await positions())[i],after[i]);
+  }
+  await p.reload();
   await button('Agent team').waitFor();
   if(!readonly){
     await p.waitForFunction(async()=> (await (await fetch('/api/dag')).json()).workers.length===2);
@@ -33,7 +71,7 @@ try {
     await button('Agent team').click();
     assert.equal(await p.getByLabel('Model provider').inputValue(),'deterministic-test');
     await p.getByLabel('Run memory',{exact:true}).selectOption('1');
-    await p.getByLabel('Evidence tool').selectOption('upstream');
+    await p.getByLabel('Evidence tool',{exact:true}).selectOption('upstream');
     await button('Save workflow').click();
     await button('▶ Run saved graph').click();
     await button('Approve simulated effect').waitFor();
@@ -48,9 +86,15 @@ try {
     assert.equal((await snapshot()).effects.length,1);
   }
   const views=await p.locator('nav button').evaluateAll(els=>els.map(e=>e.dataset.view));
-  assert.equal(views.length,10);
+  assert.equal(views.length,15);
   for(const v of views){
     await view(v);
+    if(v==='home'){await p.locator('.rf-open-instance').click();continue}
+    if(['ops','admin','connections','settings'].includes(v)){
+      await p.locator('.rf-platform > [role=status]').filter({hasText:/Updated/}).waitFor();
+      if(v==='connections')await p.locator('.oauth-card').last().waitFor();
+      await capture(v);
+    }
     await p.waitForFunction(()=>document.querySelector('article').innerText.length>30);
     if(v==='mail'){
       await p.locator('.oauth-card').first().waitFor();
@@ -65,6 +109,7 @@ try {
     await p.locator('#handoff-full').waitFor();
     assert.equal(await p.locator('.character-portrait svg:visible').count(),11);
     assert.equal(await p.locator('.standby-slot:visible').count(),5);
+    await capture("agents");
     if(!readonly){
       await p.locator('#handoff-full').click();
       await p.getByText('11 / 11 COMPLETE',{exact:true}).waitFor();
@@ -77,8 +122,14 @@ try {
   await p.getByText(/^OAuth connections ·/).click();
   await p.locator('.oauth-card').last().waitFor();
   assert.equal(await p.locator('.oauth-card:visible').count(),3);
+  await p.setViewportSize({width:390,height:844});
+  await view('ops');
+  await p.locator('.rf-platform > [role=status]').filter({hasText:/Updated/}).waitFor();
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await capture('mobile');
+  if(readonly)await p.evaluate(()=>fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));
   assert.deepEqual(errors,[]);
-  console.log('Both OAuth panels, 10 views, 11 visible portraits and 5 standby slots verified.',readonly?'Read-only check.':'Test-provider pipeline, five failovers, approval and animation verified.');
+  console.log('Both OAuth panels, 15 views, four independent drags, 11 visible portraits and 5 standby slots verified.',readonly?'Read-only check.':'Test-provider pipeline, five failovers, approval and animation verified.');
 }finally{
   await browser?.close();
   if(server?.exitCode===null){ server.kill(); await once(server,'exit'); }

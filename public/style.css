@@ -329,3 +329,26 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command nav button[data-view=home]::before{content:'⚿'}
 @media(max-width:650px){.rf-launch-grid{display:block}.rf-launch-connector,.rf-launch-instance{display:none}.rf-launch-actions{grid-template-columns:1fr}.rf-launch-status{font-size:10px}.rf-launch{gap:18px}}
 @media(prefers-reduced-motion:reduce){.rf-launch-connector span{animation:none}}
+.command .rf-pair{align-items:center;justify-content:center}
+.command .rf-pair .rf-launch-card{width:min(100%,560px);margin:auto}
+.command .rf-launch-validation{color:#b0d1da;overflow-wrap:anywhere}
+.command .rf-platform{min-width:0;max-width:1260px;margin:auto}
+.command .rf-pagebar,.command .rf-queue,.command .rf-platform .controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.command .rf-pagebar .title,.command .rf-queue code{margin-right:auto}
+.command .rf-platform .panel{padding:22px;margin:16px 0;min-width:0}
+.command .rf-platform .table-wrap{overflow:auto;margin:15px 0;max-width:100%}
+.command .rf-platform .table-wrap td{white-space:normal;min-width:95px;vertical-align:top;overflow-wrap:anywhere}
+.command .rf-platform .table-wrap th{white-space:nowrap}
+.command .rf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:10px;margin:18px 0}
+.command .rf-kpis .metric{padding:15px;border-radius:12px}
+.command .rf-kpis strong{display:block;font-size:21px;margin-top:6px;overflow-wrap:anywhere}
+.command .rf-kpis span{color:#a6c3ce;font-size:14px}
+.command .rf-queue{padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.command .rf-platform :is(input,select){border:1px solid #416273;border-radius:8px;background:#102532;padding:10px;color:inherit;max-width:100%}
+.command .rf-platform :focus-visible,.command .rf-pair :focus-visible{outline:3px solid #8de8ed;outline-offset:3px}
+.command nav button[data-view=connections]::before{content:'◎'}
+.command nav button[data-view=ops]::before{content:'◫'}
+.command nav button[data-view=admin]::before{content:'⌘'}
+.command nav button[data-view=settings]::before{content:'⚙'}
+@media(min-width:761px){.command .shell>aside{overflow-y:auto}}
+@media(max-width:760px){.command .rf-platform .panel{padding:14px}.command .rf-platform .title{font-size:25px}.command .rf-queue code{max-width:100%;word-break:break-all}}
