@@ -479,3 +479,14 @@ body.command{--bg:#08121b;--side:#0c1822;--surface:#11232e;--text:#eaf7fb;--mute
 .command .dag-workspace.dag-focus-canvas .dag-viewport{min-height:max(500px,calc(100vh - 255px))}
 @media(max-width:1000px){.command .dag-workspace .dag-layout{grid-template-columns:1fr}.command .dag-workspace .inspector{border-left:0;border-top:1px solid #33465b}.dag-editor-head{align-items:start;flex-wrap:wrap}.dag-editor-actions{justify-content:flex-start}}
 @media(max-width:760px){.command .dag-workspace .dag-viewport{min-height:380px}.command .dag-workspace .dag-editor-head{padding:10px 0}.dag-editor-actions .dag-run-controls{flex-wrap:wrap}.dag-library-controls{max-width:100%}}
+
+/* Branded provider tiles are readable even at the fitted canvas scale. */
+.command .dag-workspace .dag-node:has(.dag-brand-icon){display:grid;grid-template-columns:51px minmax(0,1fr);gap:7px;padding:7px;background:linear-gradient(145deg,#263b50,#172536);border-color:#7e95ac}
+.command .dag-workspace .dag-node .dag-brand-icon{width:51px;height:51px;flex:0 0 51px;border-radius:10px;background:#fff;box-shadow:0 4px 12px #0006}
+.command .dag-workspace .dag-node .dag-brand-icon svg{height:43px;width:43px}
+.command .dag-workspace .dag-node:has(.dag-brand-icon) .dag-node-text strong{font-size:13px;line-height:1.05;color:#f5f8fc;word-break:normal}
+.command .dag-workspace .dag-node:has(.dag-brand-icon) .dag-node-text small{font-size:10px;line-height:1.1;color:#c2d4e5}
+.command .dag-workspace .dag-node.dag-github .dag-brand-icon{background:#13191f}
+.dag-picker-mark{display:grid;place-items:center;width:29px;height:29px;border:1px solid #b5cede;background:#f6f9fc;color:#203d50;border-radius:6px;flex:0 0 29px;font-weight:750}
+.dag-picker-mark svg{width:24px;height:24px}
+.dag-picker-mark:has([data-service-logo=github]){background:#13191f;border-color:#728294}

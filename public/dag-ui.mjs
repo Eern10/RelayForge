@@ -91,6 +91,7 @@ export async function mountDag(content) {
         notice.textContent = '';
         notice.classList.remove('danger-text');
         await fn();
+        if (!notice.textContent) updateToolbar();
       } catch (e) {
         error(e);
       }
@@ -117,7 +118,7 @@ export async function mountDag(content) {
           for(const c of Array.from(card.classList))if(c.startsWith('state-'))card.classList.remove(c);
           const n=graph.nodes.find(v=>v.id===card.dataset.nodeId);
           const detail=card.querySelector('.dag-node-text small');
-          if(n&&detail)detail.textContent=aliases[n.type];
+          if(n&&detail)detail.textContent=connectorMarks[n.type]?(n.label||DAG_TYPES[n.type].title):aliases[n.type];
         }
       }
       edges();
@@ -232,9 +233,9 @@ export async function mountDag(content) {
         icon.replaceChildren(window.relayForgePortrait(portraitNames[n.type],30));icon.classList.add('dag-character-icon');
       }
       const body = el(card, 'span', undefined, 'dag-node-text');
-      el(body, 'strong', n.label || def.title);
+      el(body, 'strong', connectorMarks[n.type]?.name || n.label || def.title);
       const execution = run?.steps[n.id]?.agent;
-      el(body, 'small', execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : connectorMarks[n.type]?.name || aliases[n.type]);
+      el(body, 'small', execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : connectorMarks[n.type] ? (n.label || def.title) : aliases[n.type]);
       if(n.type==='agent'){
         const attachment=el(card,'span',undefined,'dag-agent-ports');
         for (const port of ['MODEL','MEMORY','TOOLS','RESERVE']) el(attachment,'span',port);
@@ -916,6 +917,16 @@ export async function mountDag(content) {
     'Node type',
   );
   nodeType.value = 'gmail';
+  const pickerMark=el(nodeLibrary,'span',undefined,'dag-picker-mark');
+  const updatePickerMark=()=>{
+    pickerMark.replaceChildren();
+    const mark=connectorMark(nodeType.value);
+    if(mark){pickerMark.append(mark);pickerMark.title=connectorMarks[nodeType.value].name;}
+    else {pickerMark.textContent=DAG_TYPES[nodeType.value]?.icon||'＋';pickerMark.title=DAG_TYPES[nodeType.value]?.title||'Choose a node';}
+  };
+  nodeLibrary.insertBefore(pickerMark,nodeType);
+  nodeType.addEventListener('change',updatePickerMark);
+  updatePickerMark();
   const nodeSearch=el(nodeLibrary,'input',undefined,'dag-node-search');
   nodeSearch.type='search';nodeSearch.placeholder='Find node…';nodeSearch.setAttribute('aria-label','Search node types');
   nodeLibrary.insertBefore(nodeSearch,nodeType);
@@ -928,6 +939,7 @@ export async function mountDag(content) {
     }
     if(Array.from(nodeType.options).some(o=>o.value===old))nodeType.value=old;
     addNodeButton.disabled=!nodeType.options.length;
+    updatePickerMark();
   });
   const addNodeButton=control(nodeLibrary, '＋ Add node', () => {
     if (graph.nodes.length >= 32) throw Error('32-node limit');

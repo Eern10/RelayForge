@@ -59,6 +59,10 @@ try {
     await button('Support routing').click();
     assert.equal(await p.locator('.dag-node [data-service-logo=gmail]').count(),1);
     assert.equal(await p.locator('.dag-node [data-service-logo=slack]').count(),1);
+    assert.equal(await p.locator('.dag-node.dag-gmail .dag-node-text strong').innerText(),'Gmail');
+    assert.equal(await p.locator('.dag-node.dag-slack .dag-node-text strong').innerText(),'Slack');
+    assert.ok(await p.locator('.dag-node.dag-gmail .dag-brand-icon').evaluate(e=>parseFloat(getComputedStyle(e).width)>=48));
+    assert.equal(await p.locator('.dag-picker-mark [data-service-logo=gmail]').count(),1);
     await p.locator('.dag-node.dag-gmail').click();
     assert.equal(await p.locator('.dag-inspector-brand [data-service-logo=gmail]').count(),1);
     await p.getByLabel('Node type',{exact:true}).selectOption('sheets');
