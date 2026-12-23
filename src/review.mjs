@@ -47,6 +47,7 @@ const status = await tx(async () => {
   const row = await db.prepare('SELECT state FROM dag_runs WHERE id=?').get(id);
   if (row.state !== JSON.stringify(run) || (await store.binding(action.type)) !== binding)
     throw Error('Run or account changed. Review again.');
+  if(run.mail&&decision==='approve'&&(run.mail.binding!==binding||process.env.RELAY_MAIL_STAGE!=='review'))throw Error('Mail approval disabled or account has changed');
   const result = decideWrite(run, decision, binding, await clock());
   await db.prepare('UPDATE dag_runs SET state=? WHERE id=?').run(JSON.stringify(result), id);
   if(uncertain)await db.prepare('UPDATE rf_effects SET status=?,updated=? WHERE item=?').run(decision,await clock(),id+':'+node);

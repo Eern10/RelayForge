@@ -1,0 +1,55 @@
+{
+  "schema": "relayforge.mail/1",
+  "version": 1,
+  "nodes": [
+    "ingest",
+    "normalize",
+    "risk",
+    "classify",
+    "retrieve",
+    "verify",
+    "score",
+    "route",
+    "draft",
+    "approval",
+    "dispatch",
+    "receipt",
+    "followup",
+    "quarantine",
+    "manual"
+  ],
+  "connections": {
+    "__start__": "ingest",
+    "ingest": "normalize",
+    "normalize": "risk",
+    "risk": {
+      "unsafe": "quarantine",
+      "outbound": "followup",
+      "ok": "classify"
+    },
+    "classify": {
+      "abstain": "manual",
+      "ok": "retrieve"
+    },
+    "retrieve": "verify",
+    "verify": "score",
+    "score": "route",
+    "route": {
+      "grounded": "draft",
+      "missing": "manual"
+    },
+    "draft": "approval",
+    "approval": {
+      "approved": "dispatch",
+      "cancel": "followup"
+    },
+    "dispatch": "receipt",
+    "receipt": "followup",
+    "manual": "followup",
+    "quarantine": "__end__",
+    "followup": "__end__"
+  },
+  "duplicate": "reuse",
+  "recovery": "last-checkpoint",
+  "maxSteps": 20
+}

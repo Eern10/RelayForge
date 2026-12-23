@@ -53,6 +53,7 @@ export function dispatcher({
   saveDag,
   store,
   send = deliver,
+  allowMail = async()=>false,
   owns = async () => true,
   clock = Date.now,
 }) {
@@ -93,7 +94,8 @@ export function dispatcher({
         if (
           !token ||
           binding !== (await store.binding(action.type)) ||
-          JSON.stringify(reviewedMailAction(n,r.steps[node].output)) !== JSON.stringify(action) ||
+          (r.mail && (binding!==r.mail.binding || !await allowMail(r))) ||
+          JSON.stringify(reviewedMailAction(n,r.steps[node].output,r.mail)) !== JSON.stringify(action) ||
           now - review.approvedAt > 600000
         ) {
           await saveDag(

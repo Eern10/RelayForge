@@ -12,11 +12,15 @@ export function attachmentReference(v){
   return {name:v.name,mediaType:v.mediaType,sha256:v.sha256,size:v.size};
 }
 
-export function reviewedMailAction(node,output){
+export function reviewedMailAction(node,output,mail){
   const action=reviewedAction(node,output);
   if(node.type!=='gmail'&&(node.attachment!==undefined||node.requireAttachment!==undefined))throw Error('Only Gmail supports attachments');
   if(node.requireAttachment!==undefined&&typeof node.requireAttachment!=='boolean')throw Error('Invalid attachment requirement');
   if(node.requireAttachment&&!node.attachment)throw Error('Select the required photo before saving');
+  if(mail){
+    if(node.type!=='gmail'||node.attachment||!/^<[^<>\s]{1,100}@[^<>\s]{1,100}>$/.test(mail.inReplyTo)||!/^[a-f0-9]+$/i.test(mail.threadId))throw Error('Invalid mail context');
+    action.threadId=mail.threadId;action.inReplyTo=mail.inReplyTo;
+  }
   if(node.attachment!==undefined)action.attachment=attachmentReference(node.attachment);
   return action;
 }

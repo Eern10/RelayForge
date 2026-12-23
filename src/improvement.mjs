@@ -59,3 +59,10 @@ export function rollbackRevision(state,target,approve,now=Date.now()) {
   if(approve!==true||!target||target!==active.parent||!state.versions.some(v=>v.id===target)) throw Error('Explicit approval of the previous active revision is required');
   return {...state,active:target,audit:[...state.audit,{at:now,action:'rollback',from:state.active,to:target}]};
 }
+
+// A bounded mail rule shares the Improvement Lab's versioned, human-gated process.
+export function mailPolicy(result,text,version){
+ if(result.security!=='none'||result.modelStatus||result.category!=='unknown'||version!=='mail-v2')return result;
+ if(/\b(?:factura|reembolso|pago)\b/i.test(text))return {...result,category:'billing',department:'Finance',status:'routed',priority:Math.max(result.priority,35),reasons:[...result.reasons,'Reviewed Spanish billing vocabulary']};
+ return result
+}

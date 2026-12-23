@@ -177,6 +177,10 @@ export function payload(a,readAttachment=loadAttachment) {
     const subject = '=?UTF-8?B?' + Buffer.from(a.subject).toString('base64') + '?=';
     const b64=value=>Buffer.from(value).toString('base64').match(/.{1,76}/g)?.join('\r\n')||'';
     const headers=['To: '+a.target,'Subject: '+subject,'MIME-Version: 1.0'];
+    if(a.threadId){
+      if(!/^[a-f0-9]+$/i.test(a.threadId)||!/^<[^<>\s]{1,100}@[^<>\s]{1,100}>$/.test(a.inReplyTo))throw Error('Invalid thread headers');
+      headers.push('In-Reply-To: '+a.inReplyTo,'References: '+a.inReplyTo);
+    }
     const plain=['Content-Type: text/plain; charset=utf-8','Content-Transfer-Encoding: base64','',b64(a.text)];
     let message;
     if(a.attachment){
@@ -189,7 +193,7 @@ export function payload(a,readAttachment=loadAttachment) {
     }else message=[...headers,...plain].join('\r\n');
     return [
       'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
-      { raw: Buffer.from(message).toString('base64url') },
+      { ...(a.threadId?{threadId:a.threadId}:{}),raw: Buffer.from(message).toString('base64url') },
     ];
   }
   if (a.type === 'slack')
