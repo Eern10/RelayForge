@@ -44,3 +44,13 @@ export async function inferModel(input) {
   if(typeof answer!=='string'||!answer.trim()||answer.length>3000)throw Error('Response invalid');
   return answer;
 }
+
+// Dedicated structured Apple path, with no tools or credential-bearing environment.
+export function inferMail({evidence}){
+ const file=fileURLToPath(new URL('../data/mail-classifier',import.meta.url));
+ if(process.platform!=='darwin'||!existsSync(file)||Buffer.byteLength(evidence)>20000)throw Error('Mail model unavailable');
+ return new Promise((resolve,reject)=>{
+ const child=execFile(file,[],{timeout:45000,killSignal:'SIGKILL',maxBuffer:8192,env:{PATH:'/usr/bin:/bin'}},(error,out)=>error?reject(Error('Mail model unavailable')):resolve(out.trim()));
+ child.stdin.on('error',()=>{});child.stdin.end(evidence)
+ })
+}

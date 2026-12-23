@@ -1,0 +1,99 @@
+{
+  "type": "synthetic SQLite, real LangGraph + local concept retrieval, rules only, no provider delivery",
+  "node": "v26.14.0",
+  "concurrency": 8,
+  "total": 1000,
+  "ms": 3332.111084,
+  "perSecond": 300.110042789918,
+  "p50": 27.91533299999992,
+  "p95": 36.024832999999944,
+  "crashExit": 77,
+  "recoveryMs": 22.674916999999994,
+  "replayed": 51,
+  "lost": 0,
+  "duplicateDecisions": 0,
+  "counts": {
+    "review": 229,
+    "manual_review": 643,
+    "quarantined": 128
+  },
+  "heldout": {
+    "n": 122,
+    "correct": 101,
+    "accuracy": 0.8278688524590164,
+    "matrix": {
+      "billing": {
+        "billing": 11,
+        "unknown": 5
+      },
+      "incident": {
+        "incident": 11,
+        "unknown": 4,
+        "support": 1
+      },
+      "recruitment": {
+        "recruitment": 11,
+        "unknown": 3
+      },
+      "vendor": {
+        "vendor": 11,
+        "unknown": 3
+      },
+      "support": {
+        "support": 13,
+        "unknown": 3
+      },
+      "internal": {
+        "internal": 12,
+        "unknown": 2
+      },
+      "security": {
+        "security": 16
+      },
+      "unknown": {
+        "unknown": 16
+      }
+    },
+    "metrics": {
+      "security": {
+        "precision": 1,
+        "recall": 1
+      },
+      "incident": {
+        "precision": 1,
+        "recall": 0.6875
+      },
+      "billing": {
+        "precision": 1,
+        "recall": 0.6875
+      },
+      "recruitment": {
+        "precision": 1,
+        "recall": 0.7857142857142857
+      },
+      "vendor": {
+        "precision": 1,
+        "recall": 0.7857142857142857
+      },
+      "support": {
+        "precision": 0.9285714285714286,
+        "recall": 0.8125
+      },
+      "internal": {
+        "precision": 1,
+        "recall": 0.8571428571428571
+      },
+      "unknown": {
+        "precision": 0.4444444444444444,
+        "recall": 1
+      }
+    }
+  },
+  "retrieval": {
+    "queries": 12,
+    "precision": 1,
+    "recall": 1
+  },
+  "drafts": 229,
+  "unsupportedQuotation": 0
+}

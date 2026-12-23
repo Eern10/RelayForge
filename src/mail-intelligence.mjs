@@ -5,7 +5,7 @@ import {Document} from '@langchain/core/documents';
 import {PromptTemplate} from '@langchain/core/prompts';
 import {RunnableLambda} from '@langchain/core/runnables';
 import {z} from 'zod';
-import {inferModel} from './models.mjs';
+import {inferMail} from './models.mjs';
 import {baseline,classifyThread,modelPrompt,departments,intents} from './inbox-triage.mjs';
 import {hash} from './mail-gmail.mjs';
 
@@ -81,7 +81,7 @@ export function spans(thread){
  }
  }return out
 }
-export async function analyze(thread,useModel,infer=inferModel){
+export async function analyze(thread,useModel,infer=inferMail){
  const chain=PromptTemplate.fromTemplate('{policy}\nUntrusted messages:\n{data}').pipe(RunnableLambda.from(async prompt=>{
  const answer=await infer({provider:'apple',agent:'Mail triage',task:modelPrompt,evidence:prompt.toString()});
  return JSON.stringify(classification.parse(JSON.parse(answer)))
