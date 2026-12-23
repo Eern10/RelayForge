@@ -12,6 +12,12 @@
 - [Inbox intelligence demo (video)](docs/media/inbox-intelligence.webm) — actual local app processing six synthetic scenarios with routing, review and quarantine.
 - [Verified live Gmail results and limitations](docs/portfolio-evidence.md) — sanitized execution evidence from real provider calls, separate from simulations.
 
+### Agent team · animated mission handoff
+
+![RelayForge eleven-agent roster — captured mid-animation in the running application](docs/media/agent-mission.png)
+
+Six lead roles and five standby routes, shown in the existing character-inspired animation. This is the private design illustration, not eleven independent AI models. The backend separately verifies worker-level primary/reserve failover through durable execution events.
+
 ### What is verified
 
 | Capability | Evidence |
