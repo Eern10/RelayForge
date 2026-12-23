@@ -105,8 +105,19 @@ export async function platform(root,view,user,api,navigate){
     if(view==='ops'){
       const {stats:s,monitor:m,evidence,waiting}=await api('/api/operations');
       const overview=panel('Execution outcomes','Latest '+s.sample+' graph runs · duplicate admissions prevented since audit began');
-      grid(overview,[['Completed',s.succeeded],['Failed',s.failed],['Recovered',s.recovered],['Cancelled',s.cancelled],['Uncertain',s.uncertain],['Duplicates stopped',s.duplicates],['Mean approval',s.approvals?(s.meanApprovalMs/1000).toFixed(1)+' s':'No samples'],['Workers',m.workers.length]]);
+      grid(overview,[['Completed',s.succeeded],['Failed',s.failed],['Recovered',s.recovered],['Cancelled',s.cancelled],['Uncertain',s.uncertain],['Duplicate admissions stopped',s.duplicates],['Mean approval',s.approvals?(s.meanApprovalMs/1000).toFixed(1)+' s':'No samples'],['Workers',m.workers.length]]);
       add(overview,'p',m.alerts.join(' · ')||'No current monitor alerts.');
+      const rates=s.rates;
+      if(rates){
+        const ratePanel=panel('Reliability metrics','Based on persisted execution history, not a simulated dashboard. Success excludes pending/uncertain runs; recovery measures closed success/failure runs that retried or failed over.');
+        const pct=v=>v==null?'No samples':v.toFixed(1)+'%';
+        const duration=v=>v==null?'No samples':(v/1000).toFixed(2)+' s';
+        grid(ratePanel,[['Completion success',pct(rates.successRate)],['Recovered after retry',pct(rates.recoveryRate)],
+          ['P95 execution duration',duration(rates.p95ExecutionMs)],['P95 approval wait',duration(rates.p95ApprovalMs)]]);
+        add(ratePanel,'p',rates.closedRuns+' closed runs · '+rates.recoveryEligible+' eligible recovery outcomes · '+rates.executionSamples+' duration samples · '+s.approvals+' approval samples','muted');
+        add(ratePanel,'p','Duration ends at the last recorded event and includes approval wait. External exactly-once delivery is not guaranteed. Model cost is unavailable.','muted');
+      }
+
       add(overview,'p','Model attempts · '+(Object.entries(s.modelAttempts).map(([k,v])=>k+' '+v).join(' · ')||'none')+' · Cost unavailable','muted');
       action(overview,'Live monitor',()=>navigate('monitor'));
       const advice=panel('Evidence and recommendations','Read-only guidance from persisted events. Review the trace before taking action.');

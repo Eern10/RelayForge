@@ -65,3 +65,28 @@ test('cleanup removes only the reviewed batch',async()=>{
  assert.equal((await retention(f.db,7,Date.now())).eligible,0);
  f.db.close();
 });
+
+test('100 isolated lost-acknowledgement recovery trials retain exactly one mock acceptance each',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'rf-recovery-matrix-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const path=join(dir,'matrix.sqlite');
+ let f=await fixture(path);
+ try{
+  let accepted=0;
+  const send=async()=>{accepted++;throw Error('fixture: acknowledgement lost')};
+  const graph={nodes:[{type:'trigger',id:'a',x:0,y:0},{type:'slack',target:'C1234567',text:'mock recovery',id:'b',x:90,y:0}],edges:[{id:'e',from:'a',to:'b',when:'always'}]};
+  for(let i=0;i<100;i++){
+    const r=decideWrite(stepDag(stepDag(createDagRun(graph,{priority:'urgent',timeout:false}))), 'approve','bound');
+    f.saveDag(r);const original=f.saveDag;
+    await assert.rejects(dispatcher({...f,send,saveDag:s=>{if(s.status==='uncertain')throw Error('fixture: coordinator crash');original(s)}})(),/crash/);
+    f.db.close();f=await fixture(path);
+    assert.equal(f.findDag(r.id).status,'dispatching');
+    await dispatcher({...f,send})(Date.now()+61000);
+    await dispatcher({...f,send})();
+    assert.equal(f.findDag(r.id).status,'uncertain');
+    assert.equal(accepted,i+1);
+  }
+  assert.equal(f.db.prepare("SELECT count(*) n FROM rf_effects WHERE status='uncertain'").get().n,100);
+  assert.equal(f.db.prepare('SELECT count(*) n FROM dag_runs').get().n,100);
+  assert.equal(accepted,100);
+ }finally{f.db.close()}
+});
