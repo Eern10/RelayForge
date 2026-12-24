@@ -90,15 +90,14 @@ Each technology is grouped by its actual role in RelayForge. The status column d
 
 ![RelayForge full-stack architecture: UI, coordinator, execution, local AI, persistence, human authorization, external providers and planned cloud deployment](docs/media/system-architecture.svg)
 
-**Green** indicates implemented or locally verified components; **white/dashed** indicates prepared or unverified production infrastructure. External delivery requires explicit approval of the exact payload. SQLite is the live local mail database; PostgreSQL supports general workflow persistence but the email subsystem is SQLite-only today.
+**Green** indicates implemented or locally verified components; **amber/dashed** indicates locally tested but unpublished scalability work; **white/dashed** indicates prepared or unverified production infrastructure. External delivery requires explicit approval of the exact payload. SQLite is the live local mail database; PostgreSQL supports general workflow persistence but the email subsystem is SQLite-only today.
 
-<details><summary>Detailed Inbox Intelligence architecture (existing diagram from the codebase)</summary>
+### Detailed Inbox Intelligence architecture (existing VS Code diagram)
 
 ![Existing inbox intelligence detailed architecture](docs/mail-architecture.svg)
 
 [Editable Graphviz source](docs/mail-architecture.dot) · [Inbox operator guide](docs/mail-operations.md)
 
-</details>
 
 ### Learn the architecture
 
