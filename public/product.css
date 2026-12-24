@@ -301,3 +301,7 @@ body.command.rf-product.rf-dark .command-management>summary{color:var(--ink)}
 .dag-delivery-negative{color:#9c3630;background:#fff1eb}
 body.rf-dark .dag-delivery-confirmed{color:#a6e2a8;background:#102619}
 body.rf-dark .dag-delivery-negative{color:#ffaaa3;background:#2b1212}
+
+.dag-history-filters { flex-wrap: wrap; }
+.dag-history-filters input { flex: 1 1 18rem; min-width: 0; }
+.dag-history-filters select { width: auto; max-width: 100%; }

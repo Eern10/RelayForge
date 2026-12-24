@@ -1,6 +1,16 @@
-import {mountConnections} from '/connections.mjs';
-import { teamWorkflow, advancedTeamWorkflow, planWorkflow } from '/team.mjs';
-import { writes, DAG_TYPES, WATCH_DAG, DEFAULT_DAG, validateDag, previewNode, AGENT_ROUTES, agentRoute } from '/dag.mjs';
+import {mountConnections} from './connections.mjs';
+import { teamWorkflow, advancedTeamWorkflow, planWorkflow } from './team.mjs';
+import { writes, DAG_TYPES, WATCH_DAG, DEFAULT_DAG, validateDag, previewNode, AGENT_ROUTES, agentRoute } from './dag.mjs';
+
+// A successful workflow step alone cannot establish recipient delivery.
+export function gmailDeliveryState(step) {
+  if (step.delivery?.status === 'bounced') return 'bounced';
+  if (typeof step.receipt !== 'string' || !step.receipt.trim()) return 'missing';
+  if (step.delivery?.status === 'recipient_inbox_confirmed') return 'inbox';
+  if (step.recipientConfirmation?.receipt === step.receipt) return 'operator';
+  return 'unverified';
+}
+
 const aliases = {
   summary: 'Worker pool',
   gmail: 'Gmail · review',
@@ -688,8 +698,10 @@ export async function mountDag(content) {
   function emailOutcome(r){
     const sent=r.graph.nodes.filter(n=>n.type==='gmail'&&r.steps[n.id]?.status==='succeeded');
     if(!sent.length)return '';
-    if(sent.some(n=>r.steps[n.id].delivery?.status==='bounced'))return ' · delivery bounced';
-    if(sent.every(n=>r.steps[n.id].delivery?.status==='recipient_inbox_confirmed'||r.steps[n.id].recipientConfirmation?.receipt===r.steps[n.id].receipt))return ' · delivery confirmed';
+    const states = sent.map(n => gmailDeliveryState(r.steps[n.id]));
+    if (states.includes('bounced')) return ' · delivery bounced';
+    if (states.includes('missing')) return ' · Gmail receipt missing';
+    if (states.every(state => state === 'inbox' || state === 'operator')) return ' · delivery confirmed';
     return ' · Gmail accepted; delivery unverified';
   }
   function humanReview(container,r){
@@ -707,12 +719,35 @@ export async function mountDag(content) {
   }
   function paintRuns() {
     if(approvalDock){approvalDock.replaceChildren();const live=matchingRun();approvalDock.hidden=!(live?.status==='waiting_approval'||live?.humanGmailReview?.pendingWrite);if(!approvalDock.hidden)humanReview(approvalDock,live);}
-    runpanel.replaceChildren();
-    const list = el(runpanel, 'div', undefined, 'panel');
-    el(list, 'h2', 'DAG execution history');
+    paintHistory();
+    details.replaceChildren();
+    paintTrace();
+  }
+
+  function paintHistory() {
+    const query = search.value.trim().toLowerCase().replace(/^#/, '');
+    const matches = model.runs.filter(r => {
+      const fields = [r.id, r.source || 'manual', r.version ? 'v' + r.version : 'legacy',
+        r.input.priority, r.status, r.status.replaceAll('_', ' '), emailOutcome(r)];
+      if (!fields.some(value => value?.toLowerCase().includes(query))) return false;
+      switch (filter.value) {
+        case 'review': return ['waiting_approval', 'waiting_review'].includes(r.status);
+        case 'failed': return r.status === 'failed';
+        case 'succeeded': return r.status === 'succeeded';
+        case 'failover': return r.events.some(e => e.kind === 'failover');
+        case 'bounced': return r.graph.nodes.some(n => n.type === 'gmail' && r.steps[n.id]?.delivery?.status === 'bounced');
+        default: return true;
+      }
+    });
+    const hidden = selectedRun && !matches.some(r => r.id === selectedRun);
+    count.textContent = matches.length + ' of ' + model.runs.length + ' runs' +
+      (hidden ? ' · Selected trace outside results' : '');
+    reset.disabled = !search.value && !filter.value;
+    list.replaceChildren();
     if (!model.runs.length)
       el(list, 'p', 'Run the saved graph to see branch decisions, retries and approvals.');
-    for (const r of model.runs) {
+    else if (!matches.length) el(list, 'p', 'No matching runs. Try another search or clear filters.');
+    for (const r of matches) {
       const b = control(
         list,
         (r.source || 'manual') +
@@ -733,10 +768,13 @@ export async function mountDag(content) {
         },
         'run ' + (r.id === selectedRun ? 'sel' : ''),
       );
+      if (r.created) el(b, 'small', ' · ' + new Date(r.created).toLocaleString());
       b.setAttribute('aria-pressed', String(r.id === selectedRun));
     }
+  }
+
+  function paintTrace() {
     const r = model.runs.find((x) => x.id === selectedRun);
-    const details = el(runpanel, 'div', undefined, 'panel');
     el(details, 'h2', 'Execution trace');
     if (!r) {
       el(details, 'p', 'Select a run.');
@@ -748,6 +786,7 @@ export async function mountDag(content) {
       r.status.replaceAll('_', ' ') + ' · ' + r.effects.length + ' simulated effects recorded' + emailOutcome(r),
       emailOutcome(r).includes('bounced')?'danger-text':r.status === 'succeeded' ? 'ok' : 'muted',
     );
+    el(details, 'small', 'Run #' + r.id, 'muted');
     const agentNodes=r.graph.nodes.filter(n=>n.type==='agent');
     if(agentNodes.length){
       const proof=el(details,'section',undefined,'panel dag-agent-evidence');
@@ -769,11 +808,16 @@ export async function mountDag(content) {
       const step=r.steps[n.id],delivery=step.delivery;
       const card=el(details,'section',undefined,'panel');
       el(card,'h3','Gmail delivery status');
-      el(card,'p','Provider submission accepted · receipt '+step.receipt,'muted');
-      const operatorConfirmed=step.recipientConfirmation?.receipt===step.receipt;
-      const inboxConfirmed=delivery?.status==='recipient_inbox_confirmed';
-      const confirmed=operatorConfirmed||inboxConfirmed;
-      const bounced=delivery?.status==='bounced';
+      const state = gmailDeliveryState(step);
+      if (state === 'missing') {
+        el(card, 'p', 'Gmail receipt missing. Delivery cannot be verified.', 'danger-text');
+        continue;
+      }
+      if (step.receipt) el(card,'p','Provider submission accepted · receipt '+step.receipt,'muted');
+      const operatorConfirmed = state === 'operator';
+      const inboxConfirmed = state === 'inbox';
+      const confirmed = operatorConfirmed || inboxConfirmed;
+      const bounced = state === 'bounced';
       const badge=el(card,'strong',bounced?'✕ BOUNCED · '+delivery.code:confirmed?'✓ DELIVERY CONFIRMED':'✕ DELIVERY NOT CONFIRMED','dag-delivery-badge '+(confirmed&&!bounced?'dag-delivery-confirmed':'dag-delivery-negative'));
       badge.setAttribute('role','status');
       el(card,'p',bounced?delivery.reason:inboxConfirmed?delivery.reason:operatorConfirmed?'Recipient receipt confirmed by the local operator. This is a human acknowledgement, not a Gmail provider delivery receipt.':delivery?.reason||'Gmail acceptance alone does not prove receipt.');
@@ -1333,6 +1377,27 @@ export async function mountDag(content) {
   el(management,'summary','Workflow configuration · versions, scheduling and connectors');
   management.append(versions,runtime,integrations,example);
   runpanel = el(root, 'div', undefined, 'grid');
+  const historyPanel = el(runpanel, 'div', undefined, 'panel');
+  el(historyPanel, 'h2', 'DAG execution history');
+  const filters = el(historyPanel, 'div', undefined, 'controls dag-history-filters');
+  const search = el(filters, 'input');
+  search.type = 'search';
+  search.placeholder = 'Run ID, source, version, priority or status';
+  search.setAttribute('aria-label', 'Search executions');
+  const filter = dropdown(filters, [
+    ['', 'All runs'], ['review', 'Needs review'], ['failed', 'Failed'],
+    ['succeeded', 'Succeeded'], ['failover', 'Used failover'], ['bounced', 'Gmail bounced'],
+  ], 'Filter executions');
+  const reset = control(filters, 'Clear filters', () => {
+    search.value = filter.value = '';
+    paintHistory();
+    search.focus();
+  }, 'outline');
+  const count = el(historyPanel, 'p', undefined, 'muted');
+  count.setAttribute('role', 'status');
+  const list = el(historyPanel, 'div');
+  const details = el(runpanel, 'div', undefined, 'panel');
+  search.oninput = filter.onchange = paintHistory;
   control(editorNav,'Executions',()=>runpanel.scrollIntoView({block:'start'}));
   control(editorNav,'Configuration',()=>{management.open=true;management.scrollIntoView({block:'start'});});
   paintVersions();

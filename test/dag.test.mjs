@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {gmailDeliveryState} from '../public/dag-ui.mjs';
 import {DEFAULT_DAG,validateDag,createDagRun,stepDag,decideDag,completeMailIntake,previewNode} from '../public/dag.mjs';
 const clone=()=>structuredClone(DEFAULT_DAG);
 function until(r,status){for(let i=0;i<100&&!status.includes(r.status);i++)r=stepDag(r,Date.now()+2000+i*1000);return r}
@@ -26,3 +27,17 @@ test('preview excludes siblings and respects the configured priority',()=>{
 });
 
 test('editable Gmail intake cannot run in preview, only coordinator completion reaches human gate',()=>{const graph={nodes:[{id:'start',type:'trigger',x:0,y:10},{id:'read',type:'mail_intake',x:200,y:10},{id:'human',type:'approval',x:400,y:10},{id:'record',type:'effect',x:600,y:10}],edges:[['start','read'],['read','human'],['human','record']].map(([from,to],i)=>({id:'mail'+i,from,to,when:'always'}))};const input={priority:'standard',timeout:false};let r=until(createDagRun(graph,input),['waiting_mail']);assert.equal(previewNode(graph,input,'read').step.status,'waiting_mail');assert.equal(r.steps.human.status,'pending');assert.equal(r.effects.length,0);assert.equal(completeMailIntake(r).status,'failed');r=until(completeMailIntake(r,{total:3,review:1,quarantine:2,drafts:0}),['waiting_approval']);assert.equal(r.steps.read.status,'succeeded');assert.equal(r.effects.length,0);assert.equal(decideDag(r,false).status,'failed');r=until(decideDag(r,true),['succeeded','failed']);assert.equal(r.status,'succeeded');assert.equal(r.effects.length,1);});
+
+test('Gmail delivery needs matching evidence and a bounce overrides confirmation', () => {
+  const step = {status: 'succeeded'};
+  assert.equal(gmailDeliveryState(step), 'missing');
+  step.receipt = 'abcd1234';
+  step.recipientConfirmation = {receipt: 'abcd5678'};
+  assert.equal(gmailDeliveryState(step), 'unverified');
+  step.recipientConfirmation.receipt = step.receipt;
+  assert.equal(gmailDeliveryState(step), 'operator');
+  step.delivery = {status: 'recipient_inbox_confirmed'};
+  assert.equal(gmailDeliveryState(step), 'inbox');
+  step.delivery.status = 'bounced';
+  assert.equal(gmailDeliveryState(step), 'bounced');
+});

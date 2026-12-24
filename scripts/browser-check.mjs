@@ -163,6 +163,17 @@ try {
     await button('Approve human step').waitFor();
     const snapshot=async()=> (await (await p.request.get(url+'/api/dag')).json()).runs[0];
     const r=await snapshot();
+    const search=p.getByLabel('Search executions',{exact:true});
+    const filter=p.getByLabel('Filter executions',{exact:true});
+    await search.fill('#'+r.id.toUpperCase());
+    await filter.selectOption('failover');
+    const selected=p.locator('.dag-workspace .run[aria-pressed=true]');
+    await selected.waitFor();
+    await filter.selectOption('failed');
+    assert.equal(await selected.count(),0);
+    assert.equal(await button('Approve human step').isVisible(),true);
+    await filter.selectOption('review');
+    await selected.waitFor();
     assert.equal(await button('Execution status').getAttribute('aria-pressed'),'true');
     assert.equal(await p.locator('.dag-flow-preview').count(),0);
     assert.ok(await p.locator('.dag-edge.edge-waiting').count()>0);
@@ -193,6 +204,10 @@ try {
     p.once('dialog',d=>d.accept()); await button('Approve human step').click();
     await p.getByText('succeeded · 1 simulated effects recorded',{exact:true}).waitFor();
     assert.equal((await snapshot()).effects.length,1);
+    assert.equal(await selected.count(),0);
+    assert.equal(await search.inputValue(),'#'+r.id.toUpperCase());
+    await button('Clear filters').click();
+    await selected.waitFor();
   }
   const views=await p.locator('nav button').evaluateAll(els=>els.map(e=>e.dataset.view));
   assert.equal(views.length,16);
