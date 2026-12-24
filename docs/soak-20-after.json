@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-24T17:35:37.267Z",
+  "node": "v26.14.0",
+  "sqlite": "3.54.1",
+  "os": "Darwin Kernel Version 25.5.0: Tue Jun  9 22:28:14 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8140",
+  "cpu": "Apple A18 Pro",
+  "cores": 6,
+  "ram": 8589934592,
+  "load": [
+    6.7216796875,
+    12.95654296875,
+    10.1728515625
+  ],
+  "phases": [
+    {
+      "name": "normal",
+      "width": 1,
+      "waves": 6,
+      "period": 500,
+      "offeredMs": 2508.61,
+      "ms": 2572.08,
+      "n": 6,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 6,
+      "perSec": 2.33,
+      "http": [
+        7.52,
+        15.06,
+        15.06
+      ],
+      "e2e": [
+        80.41,
+        89.41,
+        89.41
+      ],
+      "startWall": 1798133737509,
+      "maxHttp": 15.06,
+      "maxE2e": 89.41,
+      "maxClaim": 3,
+      "maxQueue": 23,
+      "maxMerge": 24,
+      "overOneSecond": 0,
+      "toQueue": [
+        21,
+        23,
+        23
+      ],
+      "toClaim": [
+        2,
+        3,
+        3
+      ],
+      "toComplete": [
+        2,
+        4,
+        4
+      ],
+      "toMerge": [
+        22,
+        24,
+        24
+      ],
+      "peak": 1,
+      "queue": 0,
+      "cpuPct": 6.22,
+      "rssMiB": 239.5
+    },
+    {
+      "name": "ramp",
+      "width": 1,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2770.87,
+      "ms": 2834.6,
+      "n": 12,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 12,
+      "perSec": 4.23,
+      "http": [
+        6.9,
+        66.82,
+        66.82
+      ],
+      "e2e": [
+        78.29,
+        144.1,
+        144.1
+      ],
+      "startWall": 1798133740116,
+      "maxHttp": 66.82,
+      "maxE2e": 144.1,
+      "maxClaim": 47,
+      "maxQueue": 58,
+      "maxMerge": 23,
+      "overOneSecond": 0,
+      "toQueue": [
+        22,
+        58,
+        58
+      ],
+      "toClaim": [
+        2,
+        47,
+        47
+      ],
+      "toComplete": [
+        2,
+        12,
+        12
+      ],
+      "toMerge": [
+        21,
+        23,
+        23
+      ],
+      "peak": 1,
+      "queue": 1,
+      "cpuPct": 5.64,
+      "rssMiB": 193.45
+    },
+    {
+      "name": "ramp",
+      "width": 2,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2922.66,
+      "ms": 2984.88,
+      "n": 24,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 24,
+      "perSec": 8.04,
+      "http": [
+        7.12,
+        250.66,
+        250.78
+      ],
+      "e2e": [
+        79.47,
+        325.54,
+        326.08
+      ],
+      "startWall": 1798133742970,
+      "maxHttp": 250.78,
+      "maxE2e": 326.08,
+      "maxClaim": 26,
+      "maxQueue": 194,
+      "maxMerge": 29,
+      "overOneSecond": 0,
+      "toQueue": [
+        22,
+        186,
+        194
+      ],
+      "toClaim": [
+        5,
+        14,
+        26
+      ],
+      "toComplete": [
+        4,
+        33,
+        36
+      ],
+      "toMerge": [
+        20,
+        24,
+        29
+      ],
+      "peak": 4,
+      "queue": 2,
+      "cpuPct": 8.38,
+      "rssMiB": 103.22
+    },
+    {
+      "name": "ramp",
+      "width": 4,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2769.16,
+      "ms": 2832.25,
+      "n": 48,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 48,
+      "perSec": 16.95,
+      "http": [
+        8.84,
+        14.6,
+        14.71
+      ],
+      "e2e": [
+        84.73,
+        123.3,
+        123.71
+      ],
+      "startWall": 1798133746003,
+      "maxHttp": 14.71,
+      "maxE2e": 123.71,
+      "maxClaim": 59,
+      "maxQueue": 31,
+      "maxMerge": 44,
+      "overOneSecond": 0,
+      "toQueue": [
+        23,
+        24,
+        31
+      ],
+      "toClaim": [
+        6,
+        29,
+        59
+      ],
+      "toComplete": [
+        2,
+        9,
+        14
+      ],
+      "toMerge": [
+        19,
+        28,
+        44
+      ],
+      "peak": 4,
+      "queue": 4,
+      "cpuPct": 10.59,
+      "rssMiB": 113.61
+    },
+    {
+      "name": "soak",
+      "width": 5,
+      "waves": 240,
+      "period": 250,
+      "offeredMs": 60170.8,
+      "ms": 60234.21,
+      "n": 1200,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 1200,
+      "perSec": 19.92,
+      "http": [
+        10.2,
+        29.62,
+        59.24
+      ],
+      "e2e": [
+        83.46,
+        134.05,
+        172.22
+      ],
+      "startWall": 1798133748850,
+      "maxHttp": 98.41,
+      "maxE2e": 354.9,
+      "maxClaim": 294,
+      "maxQueue": 86,
+      "maxMerge": 79,
+      "overOneSecond": 0,
+      "toQueue": [
+        22,
+        30,
+        43
+      ],
+      "toClaim": [
+        7,
+        24,
+        72
+      ],
+      "toComplete": [
+        2,
+        6,
+        13
+      ],
+      "toMerge": [
+        18,
+        22,
+        31
+      ],
+      "peak": 10,
+      "queue": 5,
+      "cpuPct": 10.39,
+      "rssMiB": 150.31
+    }
+  ],
+  "minFreePct": 26,
+  "target": 20,
+  "finished": true,
+  "diagnostics": [
+    {
+      "role": "/bin/ps",
+      "at": 1798133741191,
+      "ms": 127.59
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133742724,
+      "ms": 53.72
+    },
+    {
+      "role": "driver",
+      "at": 1798133744127,
+      "gap": 170.69
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133744127,
+      "gap": 182.64
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133744196,
+      "ms": 250.44
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133744376,
+      "op": "commit",
+      "ms": 167.52
+    },
+    {
+      "role": "http",
+      "at": 1798133744377,
+      "ms": 250.78
+    },
+    {
+      "role": "http",
+      "at": 1798133744378,
+      "ms": 250.66
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133744376,
+      "gap": 249.27
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133769136,
+      "op": "commit",
+      "ms": 61.31
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133769625,
+      "op": "commit",
+      "ms": 274.93
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133769628,
+      "gap": 286.6
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133771721,
+      "op": "commit",
+      "ms": 66.72
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133775950,
+      "ms": 57.66
+    }
+  ],
+  "tickErrors": 0,
+  "metrics": [
+    "relayforge_capacity_rejections_total 0",
+    "relayforge_sqlite_busy_retries_total 0",
+    "relayforge_sqlite_busy_timeouts_total 0"
+  ],
+  "requests": 1293,
+  "durationMs": 71895.32
+}

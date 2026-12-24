@@ -96,7 +96,7 @@ export function monitor({ db, mode, instance, clock, health, jobs, capacity }) {
     return pending;
   };
 }
-export function prometheus(m) {
+export function prometheus(m, counters = {}) {
   const values = {
     leader: Number(m.leader),
     epoch: m.epoch,
@@ -110,7 +110,10 @@ export function prometheus(m) {
     uncertain: m.counts.find((x) => x.status === 'uncertain')?.n || 0,
   };
   if (m.mode === 'postgres' && m.database.streaming != null) values.streaming_replicas = m.database.streaming;
-  return Object.entries(values)
-    .map(([key, value]) => '# TYPE relayforge_' + key + ' gauge\nrelayforge_' + key + ' ' + value + '\n')
+  return Object.entries({ ...values, ...counters })
+    .map(([key, value]) => {
+      const type = Object.hasOwn(counters, key) ? 'counter' : 'gauge';
+      return '# TYPE relayforge_' + key + ' ' + type + '\nrelayforge_' + key + ' ' + value + '\n';
+    })
     .join('');
 }

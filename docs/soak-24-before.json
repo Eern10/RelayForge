@@ -1,0 +1,1022 @@
+{
+  "date": "2026-12-24T17:30:51.710Z",
+  "node": "v26.14.0",
+  "sqlite": "3.54.1",
+  "os": "Darwin Kernel Version 25.5.0: Tue Jun  9 22:28:14 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8140",
+  "cpu": "Apple A18 Pro",
+  "cores": 6,
+  "ram": 8589934592,
+  "load": [
+    9.09423828125,
+    6.37646484375,
+    6.00634765625
+  ],
+  "phases": [
+    {
+      "name": "normal",
+      "width": 1,
+      "waves": 6,
+      "period": 500,
+      "offeredMs": 2518.48,
+      "ms": 2774.35,
+      "n": 6,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 6,
+      "perSec": 2.16,
+      "http": [
+        3.68,
+        12.06,
+        12.06
+      ],
+      "e2e": [
+        262.29,
+        308.83,
+        308.83
+      ],
+      "startWall": 1798133451921,
+      "maxHttp": 12.06,
+      "maxE2e": 308.83,
+      "maxClaim": 9,
+      "maxQueue": 141,
+      "maxMerge": 147,
+      "overOneSecond": 0,
+      "toQueue": [
+        88,
+        141,
+        141
+      ],
+      "toClaim": [
+        4,
+        9,
+        9
+      ],
+      "toComplete": [
+        3,
+        12,
+        12
+      ],
+      "toMerge": [
+        140,
+        147,
+        147
+      ],
+      "peak": 1,
+      "queue": 1,
+      "cpuPct": 6.49,
+      "rssMiB": 244.45
+    },
+    {
+      "name": "ramp",
+      "width": 1,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2782.5,
+      "ms": 3023.92,
+      "n": 12,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 12,
+      "perSec": 3.97,
+      "http": [
+        3.67,
+        41.97,
+        41.97
+      ],
+      "e2e": [
+        237.45,
+        304.31,
+        304.31
+      ],
+      "startWall": 1798133454698,
+      "maxHttp": 41.97,
+      "maxE2e": 304.31,
+      "maxClaim": 13,
+      "maxQueue": 129,
+      "maxMerge": 147,
+      "overOneSecond": 0,
+      "toQueue": [
+        67,
+        129,
+        129
+      ],
+      "toClaim": [
+        4,
+        13,
+        13
+      ],
+      "toComplete": [
+        4,
+        69,
+        69
+      ],
+      "toMerge": [
+        141,
+        147,
+        147
+      ],
+      "peak": 2,
+      "queue": 1,
+      "cpuPct": 6.94,
+      "rssMiB": 226.33
+    },
+    {
+      "name": "ramp",
+      "width": 2,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2770.22,
+      "ms": 3015.16,
+      "n": 24,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 24,
+      "perSec": 7.96,
+      "http": [
+        3.78,
+        27.05,
+        32.44
+      ],
+      "e2e": [
+        244.07,
+        302.27,
+        360.48
+      ],
+      "startWall": 1798133457728,
+      "maxHttp": 32.44,
+      "maxE2e": 360.48,
+      "maxClaim": 19,
+      "maxQueue": 149,
+      "maxMerge": 147,
+      "overOneSecond": 0,
+      "toQueue": [
+        73,
+        125,
+        149
+      ],
+      "toClaim": [
+        4,
+        8,
+        19
+      ],
+      "toComplete": [
+        3,
+        11,
+        17
+      ],
+      "toMerge": [
+        143,
+        147,
+        147
+      ],
+      "peak": 4,
+      "queue": 2,
+      "cpuPct": 10.28,
+      "rssMiB": 206.56
+    },
+    {
+      "name": "ramp",
+      "width": 4,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2776.59,
+      "ms": 3018.98,
+      "n": 48,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 48,
+      "perSec": 15.9,
+      "http": [
+        7.48,
+        18.13,
+        19.05
+      ],
+      "e2e": [
+        243.72,
+        306.55,
+        307.44
+      ],
+      "startWall": 1798133460752,
+      "maxHttp": 19.05,
+      "maxE2e": 307.44,
+      "maxClaim": 25,
+      "maxQueue": 125,
+      "maxMerge": 155,
+      "overOneSecond": 0,
+      "toQueue": [
+        65,
+        123,
+        125
+      ],
+      "toClaim": [
+        9,
+        21,
+        25
+      ],
+      "toComplete": [
+        2,
+        7,
+        7
+      ],
+      "toMerge": [
+        139,
+        149,
+        155
+      ],
+      "peak": 8,
+      "queue": 4,
+      "cpuPct": 11.92,
+      "rssMiB": 212.44
+    },
+    {
+      "name": "soak",
+      "width": 6,
+      "waves": 99,
+      "period": 250,
+      "offeredMs": 29082.93,
+      "ms": 29553.06,
+      "n": 594,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 2,
+      "hints": 2,
+      "completed": 592,
+      "perSec": 20.03,
+      "http": [
+        9.22,
+        69.51,
+        580.13
+      ],
+      "e2e": [
+        270.7,
+        793.72,
+        1840.34
+      ],
+      "startWall": 1798133463779,
+      "maxHttp": 862.22,
+      "maxE2e": 2284.1,
+      "maxClaim": 2150,
+      "maxQueue": 621,
+      "maxMerge": 240,
+      "overOneSecond": 12,
+      "toQueue": [
+        82,
+        147,
+        187
+      ],
+      "toClaim": [
+        14,
+        171,
+        613
+      ],
+      "toComplete": [
+        3,
+        18,
+        144
+      ],
+      "toMerge": [
+        136,
+        156,
+        184
+      ],
+      "peak": 12,
+      "queue": 10,
+      "cpuPct": 9.31,
+      "rssMiB": 196.34
+    }
+  ],
+  "minFreePct": 26,
+  "target": 24,
+  "finished": false,
+  "diagnostics": [
+    {
+      "role": "/bin/ps",
+      "at": 1798133457189,
+      "ms": 90.7
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133466416,
+      "ms": 190.63
+    },
+    {
+      "role": "driver",
+      "at": 1798133466427,
+      "gap": 200.12
+    },
+    {
+      "role": "driver",
+      "at": 1798133467337,
+      "gap": 179.55
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133471918,
+      "op": "commit",
+      "ms": 129.33
+    },
+    {
+      "role": "http",
+      "at": 1798133471924,
+      "ms": 151.49
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133472177,
+      "op": "commit",
+      "ms": 254.18
+    },
+    {
+      "role": "http",
+      "at": 1798133472178,
+      "ms": 405.22
+    },
+    {
+      "role": "http",
+      "at": 1798133472181,
+      "ms": 408.55
+    },
+    {
+      "role": "http",
+      "at": 1798133472183,
+      "ms": 410.02
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133472183,
+      "gap": 443.36
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133472338,
+      "op": "commit",
+      "ms": 154.34
+    },
+    {
+      "role": "http",
+      "at": 1798133472348,
+      "ms": 575.44
+    },
+    {
+      "role": "http",
+      "at": 1798133472353,
+      "ms": 580.13
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133472511,
+      "ms": 151.42
+    },
+    {
+      "role": "driver",
+      "at": 1798133472530,
+      "gap": 211.02
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133472356,
+      "gap": 172.96
+    },
+    {
+      "role": "workflow",
+      "at": 1798133472567,
+      "ms": 793.72,
+      "created": 1798133471773,
+      "queued": 1798133472183,
+      "claimed": 1798133472353,
+      "completed": 1798133472357,
+      "merged": 1798133472506
+    },
+    {
+      "role": "workflow",
+      "at": 1798133472573,
+      "ms": 800.07,
+      "created": 1798133471923,
+      "queued": 1798133472183,
+      "claimed": 1798133472354,
+      "completed": 1798133472359,
+      "merged": 1798133472506
+    },
+    {
+      "role": "workflow",
+      "at": 1798133472573,
+      "ms": 800.08,
+      "created": 1798133472178,
+      "queued": 1798133472183,
+      "claimed": 1798133472360,
+      "completed": 1798133472364,
+      "merged": 1798133472506
+    },
+    {
+      "role": "workflow",
+      "at": 1798133472573,
+      "ms": 800.07,
+      "created": 1798133472181,
+      "queued": 1798133472183,
+      "claimed": 1798133472361,
+      "completed": 1798133472369,
+      "merged": 1798133472506
+    },
+    {
+      "role": "worker",
+      "at": 1798133472534,
+      "gap": 159.51
+    },
+    {
+      "role": "workflow",
+      "at": 1798133472689,
+      "ms": 916.07,
+      "created": 1798133472339,
+      "queued": 1798133472356,
+      "claimed": 1798133472376,
+      "completed": 1798133472520,
+      "merged": 1798133472656
+    },
+    {
+      "role": "workflow",
+      "at": 1798133472689,
+      "ms": 916.1,
+      "created": 1798133472348,
+      "queued": 1798133472356,
+      "claimed": 1798133472418,
+      "completed": 1798133472562,
+      "merged": 1798133472656
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133474474,
+      "ms": 50.49
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133475552,
+      "ms": 54.33
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133475516,
+      "gap": 174.33
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133477173,
+      "ms": 147.81
+    },
+    {
+      "role": "driver",
+      "at": 1798133477309,
+      "gap": 346.91
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133477081,
+      "op": "commit",
+      "ms": 56.54
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133477308,
+      "op": "commit",
+      "ms": 135.47
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133477311,
+      "gap": 156.62
+    },
+    {
+      "role": "workflow",
+      "at": 1798133477339,
+      "ms": 522.3,
+      "created": 1798133476820,
+      "queued": 1798133476987,
+      "claimed": 1798133477084,
+      "completed": 1798133477155,
+      "merged": 1798133477311
+    },
+    {
+      "role": "workflow",
+      "at": 1798133477339,
+      "ms": 521.3,
+      "created": 1798133476822,
+      "queued": 1798133476987,
+      "claimed": 1798133477100,
+      "completed": 1798133477172,
+      "merged": 1798133477311
+    },
+    {
+      "role": "workflow",
+      "at": 1798133477486,
+      "ms": 668.07,
+      "created": 1798133476824,
+      "queued": 1798133476987,
+      "claimed": 1798133477309,
+      "completed": 1798133477315,
+      "merged": 1798133477463
+    },
+    {
+      "role": "workflow",
+      "at": 1798133477487,
+      "ms": 668.83,
+      "created": 1798133476825,
+      "queued": 1798133476987,
+      "claimed": 1798133477312,
+      "completed": 1798133477339,
+      "merged": 1798133477463
+    },
+    {
+      "role": "workflow",
+      "at": 1798133477487,
+      "ms": 668.84,
+      "created": 1798133476826,
+      "queued": 1798133476987,
+      "claimed": 1798133477340,
+      "completed": 1798133477345,
+      "merged": 1798133477463
+    },
+    {
+      "role": "workflow",
+      "at": 1798133477487,
+      "ms": 668.84,
+      "created": 1798133476827,
+      "queued": 1798133476987,
+      "claimed": 1798133477341,
+      "completed": 1798133477396,
+      "merged": 1798133477463
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133478253,
+      "ms": 596.87
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 944.5,
+      "created": 1798133477320,
+      "queued": 1798133477463,
+      "claimed": 1798133477479,
+      "completed": 1798133477483,
+      "merged": 1798133477614
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 942.63,
+      "created": 1798133477324,
+      "queued": 1798133477463,
+      "claimed": 1798133477482,
+      "completed": 1798133477488,
+      "merged": 1798133477614
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 942.63,
+      "created": 1798133477328,
+      "queued": 1798133477463,
+      "claimed": 1798133477488,
+      "completed": 1798133477501,
+      "merged": 1798133477614
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 942.63,
+      "created": 1798133477329,
+      "queued": 1798133477463,
+      "claimed": 1798133477491,
+      "completed": 1798133477504,
+      "merged": 1798133477614
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 942.63,
+      "created": 1798133477331,
+      "queued": 1798133477463,
+      "claimed": 1798133477514,
+      "completed": 1798133477522,
+      "merged": 1798133477614
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 942.66,
+      "created": 1798133477337,
+      "queued": 1798133477463,
+      "claimed": 1798133477528,
+      "completed": 1798133477529,
+      "merged": 1798133477614
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 674.54,
+      "created": 1798133477586,
+      "queued": 1798133477614,
+      "claimed": 1798133477627,
+      "completed": 1798133477630,
+      "merged": 1798133477765
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 673.66,
+      "created": 1798133477607,
+      "queued": 1798133477614,
+      "claimed": 1798133477628,
+      "completed": 1798133477633,
+      "merged": 1798133477765
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 673.62,
+      "created": 1798133477608,
+      "queued": 1798133477614,
+      "claimed": 1798133477638,
+      "completed": 1798133477644,
+      "merged": 1798133477765
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478255,
+      "ms": 673.6,
+      "created": 1798133477609,
+      "queued": 1798133477614,
+      "claimed": 1798133477642,
+      "completed": 1798133477645,
+      "merged": 1798133477765
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478256,
+      "ms": 673.66,
+      "created": 1798133477611,
+      "queued": 1798133477614,
+      "claimed": 1798133477659,
+      "completed": 1798133477672,
+      "merged": 1798133477765
+    },
+    {
+      "role": "workflow",
+      "at": 1798133478256,
+      "ms": 673.75,
+      "created": 1798133477612,
+      "queued": 1798133477614,
+      "claimed": 1798133477671,
+      "completed": 1798133477674,
+      "merged": 1798133477765
+    },
+    {
+      "role": "driver",
+      "at": 1798133478256,
+      "gap": 649.66
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133479403,
+      "ms": 661.33
+    },
+    {
+      "role": "workflow",
+      "at": 1798133479404,
+      "ms": 892.87,
+      "created": 1798133478543,
+      "queued": 1798133478685,
+      "claimed": 1798133478691,
+      "completed": 1798133478696,
+      "merged": 1798133478836
+    },
+    {
+      "role": "workflow",
+      "at": 1798133479404,
+      "ms": 891.27,
+      "created": 1798133478545,
+      "queued": 1798133478685,
+      "claimed": 1798133478694,
+      "completed": 1798133478698,
+      "merged": 1798133478836
+    },
+    {
+      "role": "workflow",
+      "at": 1798133479404,
+      "ms": 887.88,
+      "created": 1798133478548,
+      "queued": 1798133478685,
+      "claimed": 1798133478702,
+      "completed": 1798133478711,
+      "merged": 1798133478836
+    },
+    {
+      "role": "workflow",
+      "at": 1798133479404,
+      "ms": 869.68,
+      "created": 1798133478548,
+      "queued": 1798133478685,
+      "claimed": 1798133478705,
+      "completed": 1798133478715,
+      "merged": 1798133478836
+    },
+    {
+      "role": "workflow",
+      "at": 1798133479404,
+      "ms": 869.64,
+      "created": 1798133478553,
+      "queued": 1798133478685,
+      "claimed": 1798133478719,
+      "completed": 1798133478725,
+      "merged": 1798133478836
+    },
+    {
+      "role": "workflow",
+      "at": 1798133479404,
+      "ms": 869.64,
+      "created": 1798133478554,
+      "queued": 1798133478685,
+      "claimed": 1798133478721,
+      "completed": 1798133478728,
+      "merged": 1798133478836
+    },
+    {
+      "role": "driver",
+      "at": 1798133479405,
+      "gap": 688.71
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133480260,
+      "ms": 376.02
+    },
+    {
+      "role": "workflow",
+      "at": 1798133480262,
+      "ms": 605.73,
+      "created": 1798133479659,
+      "queued": 1798133479739,
+      "claimed": 1798133479743,
+      "completed": 1798133479744,
+      "merged": 1798133479890
+    },
+    {
+      "role": "workflow",
+      "at": 1798133480262,
+      "ms": 605.03,
+      "created": 1798133479660,
+      "queued": 1798133479739,
+      "claimed": 1798133479744,
+      "completed": 1798133479745,
+      "merged": 1798133479890
+    },
+    {
+      "role": "workflow",
+      "at": 1798133480264,
+      "ms": 606.56,
+      "created": 1798133479661,
+      "queued": 1798133479739,
+      "claimed": 1798133479746,
+      "completed": 1798133479753,
+      "merged": 1798133479890
+    },
+    {
+      "role": "workflow",
+      "at": 1798133480266,
+      "ms": 608.49,
+      "created": 1798133479663,
+      "queued": 1798133479739,
+      "claimed": 1798133479749,
+      "completed": 1798133479755,
+      "merged": 1798133479890
+    },
+    {
+      "role": "workflow",
+      "at": 1798133480266,
+      "ms": 608.46,
+      "created": 1798133479664,
+      "queued": 1798133479739,
+      "claimed": 1798133479757,
+      "completed": 1798133479759,
+      "merged": 1798133479890
+    },
+    {
+      "role": "workflow",
+      "at": 1798133480266,
+      "ms": 607.74,
+      "created": 1798133479665,
+      "queued": 1798133479739,
+      "claimed": 1798133479758,
+      "completed": 1798133479760,
+      "merged": 1798133479890
+    },
+    {
+      "role": "driver",
+      "at": 1798133480266,
+      "gap": 403.4
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798133480569,
+      "ms": 122.54
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133481780,
+      "ms": 96.49
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133483852,
+      "ms": 68.43
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798133484635,
+      "ms": 148.69
+    },
+    {
+      "role": "driver",
+      "at": 1798133484636,
+      "gap": 171.3
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133484746,
+      "op": "commit",
+      "ms": 53.09
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133484913,
+      "ms": 87.71
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798133486605,
+      "ms": 99.12
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133487039,
+      "ms": 161.26
+    },
+    {
+      "role": "driver",
+      "at": 1798133487039,
+      "gap": 178.86
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133488015,
+      "ms": 54.5
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133490082,
+      "ms": 142.78
+    },
+    {
+      "role": "driver",
+      "at": 1798133490083,
+      "gap": 172.46
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133490315,
+      "gap": 209.59
+    },
+    {
+      "role": "worker",
+      "at": 1798133490320,
+      "gap": 171.21
+    },
+    {
+      "role": "workflow",
+      "at": 1798133491057,
+      "ms": 716.42,
+      "created": 1798133490346,
+      "queued": 1798133490475,
+      "claimed": 1798133490483,
+      "completed": 1798133490484,
+      "merged": 1798133490633
+    },
+    {
+      "role": "workflow",
+      "at": 1798133491057,
+      "ms": 716.58,
+      "created": 1798133490347,
+      "queued": 1798133490475,
+      "claimed": 1798133490484,
+      "completed": 1798133490534,
+      "merged": 1798133490633
+    },
+    {
+      "role": "workflow",
+      "at": 1798133491057,
+      "ms": 716.57,
+      "created": 1798133490347,
+      "queued": 1798133490475,
+      "claimed": 1798133490531,
+      "completed": 1798133490536,
+      "merged": 1798133490633
+    },
+    {
+      "role": "workflow",
+      "at": 1798133491057,
+      "ms": 716.59,
+      "created": 1798133490348,
+      "queued": 1798133490475,
+      "claimed": 1798133490539,
+      "completed": 1798133490540,
+      "merged": 1798133490633
+    },
+    {
+      "role": "workflow",
+      "at": 1798133491057,
+      "ms": 716.63,
+      "created": 1798133490348,
+      "queued": 1798133490475,
+      "claimed": 1798133490538,
+      "completed": 1798133490540,
+      "merged": 1798133490633
+    },
+    {
+      "role": "driver",
+      "at": 1798133491058,
+      "gap": 397.7
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133490760,
+      "op": "run",
+      "ms": 97.26
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798133491385,
+      "ms": 292.11
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133491117,
+      "gap": 463.38
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133491358,
+      "op": "all",
+      "ms": 149.14
+    },
+    {
+      "role": "worker",
+      "at": 1798133490829,
+      "gap": 162.98
+    },
+    {
+      "role": "worker",
+      "at": 1798133491065,
+      "gap": 271
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133491383,
+      "gap": 265.8
+    },
+    {
+      "role": "worker",
+      "at": 1798133491394,
+      "gap": 328.63
+    },
+    {
+      "role": "driver",
+      "at": 1798133491465,
+      "gap": 407.41
+    },
+    {
+      "role": "driver",
+      "at": 1798133491641,
+      "gap": 173.92
+    },
+    {
+      "role": "http",
+      "at": 1798133492010,
+      "ms": 618.19
+    }
+  ],
+  "tickErrors": 0,
+  "metrics": [
+    "relayforge_capacity_rejections_total 2",
+    "relayforge_sqlite_busy_retries_total 0",
+    "relayforge_sqlite_busy_timeouts_total 0"
+  ],
+  "requests": 687,
+  "durationMs": 41932.52
+}

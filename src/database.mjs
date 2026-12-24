@@ -1,8 +1,14 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
+
+export function isSqliteBusy(error) {
+  // SQLite extended result codes retain the primary code in the low byte.
+  return error.code === 'ERR_SQLITE_ERROR' && (error.errcode & 255) === 5;
+}
 
 // Translate only the fixed SQL used by RelayForge, never request data.
 export function postgresSQL(sql) {
@@ -42,10 +48,39 @@ export async function database(env = process.env) {
       db.close();throw Error('Restored database is quarantined. Verify offline before cutover.');
     }
     db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000');
+    const contention = { sqlite_busy_retries_total: 0, sqlite_busy_timeouts_total: 0 };
+    // A native busy wait would freeze HTTP, probes and worker RPCs together.
+    // Only retry lock acquisition. Never replay a transaction body or COMMIT.
+    function tryBegin() {
+      try {
+        db.exec('PRAGMA busy_timeout=0; BEGIN IMMEDIATE');
+      } finally {
+        // Restore the connection setting before yielding to other callers.
+        db.exec('PRAGMA busy_timeout=5000');
+      }
+    }
+    async function begin(deadline) {
+      for (let delay = 5; ; delay = Math.min(delay * 2, 50)) {
+        try {
+          tryBegin();
+          return;
+        } catch (error) {
+          if (!isSqliteBusy(error)) throw error;
+          const remaining = deadline - performance.now();
+          if (remaining <= 0) {
+            contention.sqlite_busy_timeouts_total++;
+            throw error;
+          }
+          contention.sqlite_busy_retries_total++;
+          await sleep(Math.min(delay, remaining));
+        }
+      }
+    }
     let tail = Promise.resolve();
     function tx(fn) {
+      const deadline = performance.now() + 5000;
       const task = tail.then(async () => {
-        db.exec('BEGIN IMMEDIATE');
+        await begin(deadline);
         try {
           const result = await fn();
           db.exec('COMMIT');
@@ -63,6 +98,7 @@ export async function database(env = process.env) {
       tx,
       instance,
       mode: 'sqlite',
+      contention,
       owns: async () => true,
       lead: async () => true,
       health: async () => ({ leader: true, epoch: 1 }),

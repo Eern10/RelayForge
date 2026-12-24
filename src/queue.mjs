@@ -72,6 +72,36 @@ export async function queue({ db, saveDag, findDag }) {
     if (j.attempt >= 2) return now >= j.available;
     return now >= (j.reserveDeadline ?? j.available + 45000);
   }
+  // Supervisor-only, inside the SQLite writer transaction. A completed,
+  // cancelled or backed-off attempt has no lease and must stay untouched.
+  async function localExit(worker, now) {
+    await db.prepare('DELETE FROM worker_presence WHERE worker=?').run(worker);
+    touched.delete(worker);
+    const rows = await db.prepare(`SELECT d.state, l.token FROM dag_runs d
+      JOIN leases l ON l.id=d.id
+      WHERE json_extract(d.state,'$.status')='waiting_worker'
+        AND json_extract(d.state,'$.job.worker')=?`).all(worker);
+    for (const row of rows) {
+      const r = JSON.parse(row.state);
+      const j = r.job;
+      const n = r.graph.nodes.find(node => node.id === j.node);
+      if (j.available <= now || n?.type !== j.type || r.steps[j.node]?.status !== 'waiting_worker') continue;
+      // Only computations guaranteed to die with the process qualify.
+      // A native model subprocess or a provider request may still be running.
+      const testAgent = j.type === 'agent' && n.provider === 'deterministic-test';
+      if (j.type !== 'summary' && !testAgent) continue;
+      const revoked = await db.prepare('DELETE FROM leases WHERE id=? AND token=?').run(r.id, row.token);
+      if (!revoked.changes) continue;
+      log(r, 'worker_exit', 'Local worker exited. Lease revoked for ' + worker, now);
+      if (j.attempt >= (testAgent ? 2 : (n.maxAttempts ?? 3))) {
+        fail(r, now, 'Local worker exited on the final attempt');
+      } else {
+        j.available = now;
+        if (testAgent) j.reserveDeadline = now + 45000;
+      }
+      await saveDag(r);
+    }
+  }
   async function reap(now) {
     for await (const r of candidates(now)) {
       const job = r.job;
@@ -225,6 +255,7 @@ export async function queue({ db, saveDag, findDag }) {
   await db.exec('CREATE TABLE IF NOT EXISTS leases(id TEXT PRIMARY KEY, token TEXT NOT NULL)');
   return {
     claim,
+    localExit,
     complete,
     reap,
     renew,

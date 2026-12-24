@@ -1,0 +1,5494 @@
+{
+  "date": "2026-12-24T18:38:12.407Z",
+  "node": "v26.14.0",
+  "sqlite": "3.54.1",
+  "os": "Darwin Kernel Version 25.5.0: Tue Jun  9 22:28:14 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8140",
+  "cpu": "Apple A18 Pro",
+  "cores": 6,
+  "ram": 8589934592,
+  "load": [
+    4.2138671875,
+    5.29345703125,
+    5.36083984375
+  ],
+  "phases": [
+    {
+      "name": "normal",
+      "width": 1,
+      "waves": 6,
+      "period": 500,
+      "offeredMs": 2509.23,
+      "ms": 2540.5,
+      "n": 6,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 6,
+      "perSec": 2.36,
+      "http": [
+        8.17,
+        11.26,
+        11.26
+      ],
+      "e2e": [
+        44.68,
+        81.39,
+        81.39
+      ],
+      "startWall": 1798137492819,
+      "maxHttp": 11.26,
+      "maxE2e": 81.39,
+      "maxClaim": 8,
+      "maxQueue": 31,
+      "maxMerge": 0,
+      "overOneSecond": 0,
+      "toQueue": [
+        23,
+        31,
+        31
+      ],
+      "toClaim": [
+        3,
+        8,
+        8
+      ],
+      "toComplete": [
+        4,
+        6,
+        6
+      ],
+      "toMerge": [
+        0,
+        0,
+        0
+      ],
+      "peak": 1,
+      "queue": 1,
+      "cpuPct": 7.87,
+      "rssMiB": 239.38
+    },
+    {
+      "name": "ramp",
+      "width": 1,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2766.62,
+      "ms": 2797.08,
+      "n": 12,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 12,
+      "perSec": 4.29,
+      "http": [
+        9.44,
+        14.48,
+        14.48
+      ],
+      "e2e": [
+        45.87,
+        50.84,
+        50.84
+      ],
+      "startWall": 1798137495377,
+      "maxHttp": 14.48,
+      "maxE2e": 50.84,
+      "maxClaim": 8,
+      "maxQueue": 24,
+      "maxMerge": 0,
+      "overOneSecond": 0,
+      "toQueue": [
+        22,
+        24,
+        24
+      ],
+      "toClaim": [
+        4,
+        8,
+        8
+      ],
+      "toComplete": [
+        3,
+        12,
+        12
+      ],
+      "toMerge": [
+        0,
+        0,
+        0
+      ],
+      "peak": 1,
+      "queue": 0,
+      "cpuPct": 8.22,
+      "rssMiB": 220.55
+    },
+    {
+      "name": "ramp",
+      "width": 2,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2777.6,
+      "ms": 2810.22,
+      "n": 24,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 24,
+      "perSec": 8.54,
+      "http": [
+        7.93,
+        16.28,
+        17.32
+      ],
+      "e2e": [
+        46.89,
+        94.51,
+        101.58
+      ],
+      "startWall": 1798137498181,
+      "maxHttp": 17.32,
+      "maxE2e": 101.58,
+      "maxClaim": 13,
+      "maxQueue": 29,
+      "maxMerge": 0,
+      "overOneSecond": 0,
+      "toQueue": [
+        22,
+        27,
+        29
+      ],
+      "toClaim": [
+        5,
+        12,
+        13
+      ],
+      "toComplete": [
+        4,
+        20,
+        24
+      ],
+      "toMerge": [
+        0,
+        0,
+        0
+      ],
+      "peak": 2,
+      "queue": 2,
+      "cpuPct": 11.39,
+      "rssMiB": 165.83
+    },
+    {
+      "name": "ramp",
+      "width": 4,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2767.49,
+      "ms": 2797.94,
+      "n": 48,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 48,
+      "perSec": 17.16,
+      "http": [
+        10.14,
+        15.97,
+        17.28
+      ],
+      "e2e": [
+        48.09,
+        57.37,
+        81.67
+      ],
+      "startWall": 1798137501007,
+      "maxHttp": 17.28,
+      "maxE2e": 81.67,
+      "maxClaim": 18,
+      "maxQueue": 26,
+      "maxMerge": 0,
+      "overOneSecond": 0,
+      "toQueue": [
+        22,
+        25,
+        26
+      ],
+      "toClaim": [
+        7,
+        17,
+        18
+      ],
+      "toComplete": [
+        2,
+        7,
+        8
+      ],
+      "toMerge": [
+        0,
+        0,
+        0
+      ],
+      "peak": 4,
+      "queue": 1,
+      "cpuPct": 11.79,
+      "rssMiB": 126.95
+    },
+    {
+      "name": "soak",
+      "width": 5,
+      "waves": 1200,
+      "period": 250,
+      "offeredMs": 303092.14,
+      "ms": 303132.59,
+      "n": 6000,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 6000,
+      "perSec": 19.79,
+      "http": [
+        13.46,
+        30.32,
+        117.22
+      ],
+      "e2e": [
+        52.67,
+        111.83,
+        355.28
+      ],
+      "startWall": 1798137503820,
+      "maxHttp": 443.16,
+      "maxE2e": 968.06,
+      "maxClaim": 672,
+      "maxQueue": 318,
+      "maxMerge": 0,
+      "overOneSecond": 0,
+      "toQueue": [
+        23,
+        32,
+        84
+      ],
+      "toClaim": [
+        8,
+        28,
+        133
+      ],
+      "toComplete": [
+        2,
+        7,
+        38
+      ],
+      "toMerge": [
+        0,
+        0,
+        0
+      ],
+      "wavesWithBacklog": 18,
+      "maxCarry": 8,
+      "activeSlotSeconds": 399.28,
+      "peak": 10,
+      "queue": 8,
+      "cpuPct": 11.24,
+      "rssMiB": 201.95
+    }
+  ],
+  "minFreePct": 15,
+  "sqliteSettings": {
+    "synchronous": 2,
+    "journal_mode": "wal",
+    "wal_autocheckpoint": 1000,
+    "page_size": 4096
+  },
+  "target": 20,
+  "finished": true,
+  "windows": [
+    {
+      "seconds": 60.86,
+      "sent": 1200,
+      "done": 1200,
+      "pending": 0,
+      "p95": 138.45,
+      "maxMs": 968.06,
+      "dbMiB": 2.93,
+      "walMiB": 3.98
+    },
+    {
+      "seconds": 121.86,
+      "sent": 1200,
+      "done": 1200,
+      "pending": 0,
+      "p95": 99.39,
+      "maxMs": 749,
+      "dbMiB": 5.52,
+      "walMiB": 4.01
+    },
+    {
+      "seconds": 182.77,
+      "sent": 1200,
+      "done": 1200,
+      "pending": 0,
+      "p95": 163.26,
+      "maxMs": 817.39,
+      "dbMiB": 8.18,
+      "walMiB": 4.01
+    },
+    {
+      "seconds": 243.06,
+      "sent": 1200,
+      "done": 1200,
+      "pending": 0,
+      "p95": 96.94,
+      "maxMs": 200.12,
+      "dbMiB": 10.78,
+      "walMiB": 4.01
+    },
+    {
+      "seconds": 303.13,
+      "sent": 1200,
+      "done": 1200,
+      "pending": 0,
+      "p95": 90.47,
+      "maxMs": 309.66,
+      "dbMiB": 13.41,
+      "walMiB": 4.01
+    }
+  ],
+  "drainAt": 1798137807016,
+  "memory": [
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137494443,
+      "rss": 73.33,
+      "heap": 12.03,
+      "external": 4.57
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137494591,
+      "rss": 79.75,
+      "heap": 9.8,
+      "external": 4.52
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137494594,
+      "rss": 78.3,
+      "heap": 10.21,
+      "external": 4.51
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137496443,
+      "rss": 69.69,
+      "heap": 11.5,
+      "external": 4.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137496591,
+      "rss": 67.94,
+      "heap": 10.41,
+      "external": 4.53
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137496594,
+      "rss": 67.14,
+      "heap": 10.66,
+      "external": 4.52
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137498443,
+      "rss": 57.5,
+      "heap": 10.94,
+      "external": 4.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137498593,
+      "rss": 51.72,
+      "heap": 11.82,
+      "external": 4.54
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137498595,
+      "rss": 51.56,
+      "heap": 10.6,
+      "external": 4.53
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137500443,
+      "rss": 45.8,
+      "heap": 14.06,
+      "external": 4.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137500593,
+      "rss": 43.08,
+      "heap": 11.05,
+      "external": 4.55
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137500596,
+      "rss": 41.09,
+      "heap": 11.61,
+      "external": 4.55
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137502444,
+      "rss": 42.02,
+      "heap": 13.18,
+      "external": 4.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137502594,
+      "rss": 40.36,
+      "heap": 12.17,
+      "external": 4.64
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137502596,
+      "rss": 39.47,
+      "heap": 13.09,
+      "external": 4.64
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137504444,
+      "rss": 38.33,
+      "heap": 13.64,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137504598,
+      "rss": 36.02,
+      "heap": 13.84,
+      "external": 4.66
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137504599,
+      "rss": 36.61,
+      "heap": 14.41,
+      "external": 4.67
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137506445,
+      "rss": 53.61,
+      "heap": 12.4,
+      "external": 4.69
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137506599,
+      "rss": 45.92,
+      "heap": 9.83,
+      "external": 4.58
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137506599,
+      "rss": 40.64,
+      "heap": 14.24,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137508446,
+      "rss": 42.77,
+      "heap": 12.85,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137508598,
+      "rss": 37.08,
+      "heap": 13.66,
+      "external": 4.62
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137508600,
+      "rss": 35.55,
+      "heap": 12.54,
+      "external": 4.61
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137510448,
+      "rss": 42.94,
+      "heap": 12.94,
+      "external": 4.76
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137510600,
+      "rss": 38.67,
+      "heap": 13.51,
+      "external": 4.64
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137510600,
+      "rss": 35.44,
+      "heap": 13.95,
+      "external": 4.63
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137512452,
+      "rss": 44.86,
+      "heap": 12.98,
+      "external": 4.76
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137512602,
+      "rss": 43.58,
+      "heap": 13.98,
+      "external": 4.67
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137512602,
+      "rss": 43.23,
+      "heap": 13.38,
+      "external": 4.66
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137514449,
+      "rss": 45.94,
+      "heap": 13.02,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137514602,
+      "rss": 45.25,
+      "heap": 14.62,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137514611,
+      "rss": 38.59,
+      "heap": 16.47,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137516449,
+      "rss": 42.05,
+      "heap": 13.03,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137516603,
+      "rss": 50.33,
+      "heap": 9.76,
+      "external": 4.73
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137516612,
+      "rss": 47.08,
+      "heap": 16.39,
+      "external": 4.72
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137518450,
+      "rss": 40.53,
+      "heap": 13.02,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137518603,
+      "rss": 33.38,
+      "heap": 13.34,
+      "external": 4.61
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137518614,
+      "rss": 46.61,
+      "heap": 10.59,
+      "external": 4.58
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137520517,
+      "rss": 37.78,
+      "heap": 11.34,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137520605,
+      "rss": 29.27,
+      "heap": 16.23,
+      "external": 4.64
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137520616,
+      "rss": 29.53,
+      "heap": 12.77,
+      "external": 4.6
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137522518,
+      "rss": 46.75,
+      "heap": 12.52,
+      "external": 4.95
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137522606,
+      "rss": 31.98,
+      "heap": 20.47,
+      "external": 4.69
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137522615,
+      "rss": 45.45,
+      "heap": 10.39,
+      "external": 4.63
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137524519,
+      "rss": 39.95,
+      "heap": 12.39,
+      "external": 5.01
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137524607,
+      "rss": 35.19,
+      "heap": 10.04,
+      "external": 4.57
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137524616,
+      "rss": 31.34,
+      "heap": 13.69,
+      "external": 4.61
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137526519,
+      "rss": 46.31,
+      "heap": 12.69,
+      "external": 5.01
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137526611,
+      "rss": 35.97,
+      "heap": 10.3,
+      "external": 4.59
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137526617,
+      "rss": 33.22,
+      "heap": 17.55,
+      "external": 4.65
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137528544,
+      "rss": 31.17,
+      "heap": 12.41,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137528608,
+      "rss": 27.55,
+      "heap": 11.6,
+      "external": 4.62
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137528617,
+      "rss": 27.31,
+      "heap": 20.96,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137530543,
+      "rss": 36,
+      "heap": 12.53,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137530609,
+      "rss": 30.53,
+      "heap": 14.09,
+      "external": 4.65
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137530618,
+      "rss": 48.72,
+      "heap": 15.19,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137532545,
+      "rss": 41.53,
+      "heap": 12.6,
+      "external": 5.13
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137532612,
+      "rss": 35.78,
+      "heap": 13.44,
+      "external": 4.74
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137532618,
+      "rss": 33.27,
+      "heap": 10.49,
+      "external": 4.65
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137534545,
+      "rss": 45.83,
+      "heap": 12.5,
+      "external": 5.13
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137534616,
+      "rss": 33.36,
+      "heap": 14.93,
+      "external": 4.77
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137534620,
+      "rss": 31.92,
+      "heap": 12.02,
+      "external": 4.68
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137536546,
+      "rss": 44.28,
+      "heap": 12.25,
+      "external": 5.19
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137536614,
+      "rss": 40.97,
+      "heap": 12.04,
+      "external": 4.6
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137536620,
+      "rss": 34.36,
+      "heap": 12.39,
+      "external": 4.71
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137538591,
+      "rss": 44.06,
+      "heap": 11.6,
+      "external": 5.19
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137538616,
+      "rss": 34.17,
+      "heap": 15.34,
+      "external": 4.64
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137538620,
+      "rss": 37.06,
+      "heap": 13.69,
+      "external": 4.74
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137540595,
+      "rss": 41.69,
+      "heap": 11.67,
+      "external": 5.26
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137540619,
+      "rss": 32.03,
+      "heap": 13.51,
+      "external": 4.65
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137540620,
+      "rss": 33.64,
+      "heap": 15.79,
+      "external": 4.77
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137542595,
+      "rss": 34.8,
+      "heap": 14.52,
+      "external": 5.32
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137542619,
+      "rss": 40.11,
+      "heap": 13.85,
+      "external": 4.68
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137542621,
+      "rss": 39.94,
+      "heap": 8.31,
+      "external": 4.57
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137544596,
+      "rss": 32.73,
+      "heap": 14,
+      "external": 5.32
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137544620,
+      "rss": 29.61,
+      "heap": 17.32,
+      "external": 4.72
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137544626,
+      "rss": 28.39,
+      "heap": 11.49,
+      "external": 4.61
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137546597,
+      "rss": 38.05,
+      "heap": 13.4,
+      "external": 5.38
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137546622,
+      "rss": 33.3,
+      "heap": 16.86,
+      "external": 4.74
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137546625,
+      "rss": 36.25,
+      "heap": 10.41,
+      "external": 4.63
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137548598,
+      "rss": 38.69,
+      "heap": 12.97,
+      "external": 5.38
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137548621,
+      "rss": 44.45,
+      "heap": 8.85,
+      "external": 4.58
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137548626,
+      "rss": 26.89,
+      "heap": 13.72,
+      "external": 4.67
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137550599,
+      "rss": 43.36,
+      "heap": 12.15,
+      "external": 5.44
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137550622,
+      "rss": 30.66,
+      "heap": 12.29,
+      "external": 4.62
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137550627,
+      "rss": 40.06,
+      "heap": 13.49,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137552600,
+      "rss": 42.44,
+      "heap": 14.79,
+      "external": 5.45
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137552621,
+      "rss": 29.44,
+      "heap": 15.53,
+      "external": 4.65
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137552626,
+      "rss": 42.48,
+      "heap": 13.26,
+      "external": 4.72
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137554605,
+      "rss": 46.52,
+      "heap": 13.94,
+      "external": 5.51
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137554622,
+      "rss": 30.53,
+      "heap": 17.94,
+      "external": 4.68
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137554628,
+      "rss": 40.09,
+      "heap": 16.65,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137556606,
+      "rss": 43.45,
+      "heap": 13.12,
+      "external": 5.51
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137556623,
+      "rss": 31.69,
+      "heap": 21.37,
+      "external": 4.72
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137556628,
+      "rss": 43.97,
+      "heap": 9.56,
+      "external": 4.58
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137558606,
+      "rss": 42.03,
+      "heap": 12.17,
+      "external": 5.57
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137558622,
+      "rss": 48.84,
+      "heap": 15.1,
+      "external": 4.72
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137558630,
+      "rss": 43.22,
+      "heap": 13.14,
+      "external": 4.62
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137560606,
+      "rss": 42.38,
+      "heap": 14.55,
+      "external": 5.64
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137560623,
+      "rss": 49.05,
+      "heap": 17.85,
+      "external": 4.75
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137560632,
+      "rss": 34.42,
+      "heap": 17,
+      "external": 4.66
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137562610,
+      "rss": 41.89,
+      "heap": 13.7,
+      "external": 5.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137562623,
+      "rss": 34.55,
+      "heap": 21.14,
+      "external": 4.85
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137562633,
+      "rss": 34.69,
+      "heap": 20.29,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137564613,
+      "rss": 40.33,
+      "heap": 12.84,
+      "external": 5.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137564622,
+      "rss": 49.58,
+      "heap": 17.79,
+      "external": 4.87
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137564634,
+      "rss": 45.11,
+      "heap": 13.85,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137566625,
+      "rss": 33.84,
+      "heap": 14.23,
+      "external": 5.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137566625,
+      "rss": 28.19,
+      "heap": 20.3,
+      "external": 4.9
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137566633,
+      "rss": 27.42,
+      "heap": 16.1,
+      "external": 4.79
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137568632,
+      "rss": 33.38,
+      "heap": 13.57,
+      "external": 5.76
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137568625,
+      "rss": 29,
+      "heap": 23.49,
+      "external": 4.93
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137568634,
+      "rss": 29.19,
+      "heap": 19.38,
+      "external": 4.83
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137570625,
+      "rss": 51.78,
+      "heap": 19.11,
+      "external": 4.94
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137570640,
+      "rss": 39.02,
+      "heap": 12.88,
+      "external": 5.76
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137570634,
+      "rss": 50.55,
+      "heap": 15.7,
+      "external": 4.83
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137572627,
+      "rss": 28.95,
+      "heap": 22.13,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137572636,
+      "rss": 28.83,
+      "heap": 18.94,
+      "external": 4.88
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137572642,
+      "rss": 38.86,
+      "heap": 12.22,
+      "external": 5.82
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137574628,
+      "rss": 29.5,
+      "heap": 25.54,
+      "external": 5.02
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137574638,
+      "rss": 29.75,
+      "heap": 21.74,
+      "external": 4.91
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137574643,
+      "rss": 35.48,
+      "heap": 14.61,
+      "external": 5.82
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137576629,
+      "rss": 30.48,
+      "heap": 11.15,
+      "external": 4.59
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137576639,
+      "rss": 31.3,
+      "heap": 24.79,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137576643,
+      "rss": 41.23,
+      "heap": 13.54,
+      "external": 5.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137578630,
+      "rss": 30.31,
+      "heap": 13.81,
+      "external": 4.63
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137578640,
+      "rss": 50.81,
+      "heap": 20.25,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137578642,
+      "rss": 42.34,
+      "heap": 12.06,
+      "external": 5.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137580632,
+      "rss": 28.53,
+      "heap": 17.02,
+      "external": 4.67
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137580641,
+      "rss": 29.06,
+      "heap": 23.18,
+      "external": 4.99
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137580643,
+      "rss": 38.89,
+      "heap": 14.41,
+      "external": 5.95
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137582632,
+      "rss": 30.27,
+      "heap": 20.33,
+      "external": 4.71
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137582642,
+      "rss": 44.89,
+      "heap": 8.61,
+      "external": 4.56
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137582642,
+      "rss": 37.83,
+      "heap": 13.64,
+      "external": 6.01
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137584633,
+      "rss": 50.67,
+      "heap": 10.33,
+      "external": 4.58
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137584643,
+      "rss": 39.44,
+      "heap": 12.77,
+      "external": 6.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137584643,
+      "rss": 27.56,
+      "heap": 11.53,
+      "external": 4.6
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137586635,
+      "rss": 33.63,
+      "heap": 13.52,
+      "external": 4.62
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137586643,
+      "rss": 41.13,
+      "heap": 15.09,
+      "external": 6.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137586644,
+      "rss": 33.55,
+      "heap": 14.46,
+      "external": 4.64
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137588637,
+      "rss": 29.05,
+      "heap": 16.57,
+      "external": 4.66
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137588644,
+      "rss": 39.11,
+      "heap": 14.27,
+      "external": 6.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137588644,
+      "rss": 30.88,
+      "heap": 17.51,
+      "external": 4.68
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137590637,
+      "rss": 30.5,
+      "heap": 19.63,
+      "external": 4.7
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137590644,
+      "rss": 41.08,
+      "heap": 13.43,
+      "external": 6.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137590644,
+      "rss": 31.61,
+      "heap": 20.57,
+      "external": 4.72
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137592638,
+      "rss": 31.95,
+      "heap": 22.46,
+      "external": 4.8
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137592644,
+      "rss": 39.52,
+      "heap": 12.67,
+      "external": 6.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137592644,
+      "rss": 49.53,
+      "heap": 10.42,
+      "external": 4.59
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137594639,
+      "rss": 30.38,
+      "heap": 25.69,
+      "external": 4.84
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137594644,
+      "rss": 28.2,
+      "heap": 13.34,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137594645,
+      "rss": 36.23,
+      "heap": 15.03,
+      "external": 6.2
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137596639,
+      "rss": 34.13,
+      "heap": 28.94,
+      "external": 4.88
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137596645,
+      "rss": 39,
+      "heap": 14.15,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137596645,
+      "rss": 30.27,
+      "heap": 16.15,
+      "external": 4.72
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137598639,
+      "rss": 33.63,
+      "heap": 32.08,
+      "external": 4.92
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137598645,
+      "rss": 29.95,
+      "heap": 19.23,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137598645,
+      "rss": 39.55,
+      "heap": 13.38,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137600640,
+      "rss": 27.3,
+      "heap": 35.01,
+      "external": 4.96
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137600646,
+      "rss": 26.88,
+      "heap": 22.44,
+      "external": 4.8
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137600646,
+      "rss": 32.83,
+      "heap": 12.61,
+      "external": 6.32
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137602639,
+      "rss": 30.75,
+      "heap": 19.56,
+      "external": 4.91
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137602646,
+      "rss": 43.09,
+      "heap": 14.99,
+      "external": 6.32
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137602646,
+      "rss": 30.08,
+      "heap": 25.78,
+      "external": 4.84
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137604639,
+      "rss": 33.03,
+      "heap": 22.43,
+      "external": 4.94
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137604646,
+      "rss": 44.92,
+      "heap": 14.21,
+      "external": 6.39
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137604647,
+      "rss": 37.05,
+      "heap": 29.01,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137606638,
+      "rss": 36.44,
+      "heap": 25.45,
+      "external": 4.98
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137606647,
+      "rss": 45.06,
+      "heap": 13.4,
+      "external": 6.38
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137606647,
+      "rss": 42.06,
+      "heap": 31.85,
+      "external": 4.92
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137608640,
+      "rss": 33.91,
+      "heap": 28.6,
+      "external": 5.02
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137608647,
+      "rss": 40.58,
+      "heap": 12.31,
+      "external": 6.44
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137608646,
+      "rss": 38.33,
+      "heap": 34.41,
+      "external": 4.95
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137610641,
+      "rss": 36.16,
+      "heap": 31.89,
+      "external": 5.07
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137610647,
+      "rss": 41.36,
+      "heap": 14.39,
+      "external": 6.45
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137610647,
+      "rss": 65.38,
+      "heap": 18.76,
+      "external": 4.9
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137612642,
+      "rss": 39.92,
+      "heap": 35.4,
+      "external": 5.11
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137612648,
+      "rss": 67.78,
+      "heap": 21.3,
+      "external": 4.93
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137612650,
+      "rss": 46.55,
+      "heap": 11.46,
+      "external": 4.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137614643,
+      "rss": 75.75,
+      "heap": 10.86,
+      "external": 4.59
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137614650,
+      "rss": 68.03,
+      "heap": 24.72,
+      "external": 4.97
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137614650,
+      "rss": 51.84,
+      "heap": 11.4,
+      "external": 4.69
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137616644,
+      "rss": 75.95,
+      "heap": 14.22,
+      "external": 4.63
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137616650,
+      "rss": 52.05,
+      "heap": 12.39,
+      "external": 4.69
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137616650,
+      "rss": 69.91,
+      "heap": 27.39,
+      "external": 5.01
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137618646,
+      "rss": 75.98,
+      "heap": 17.56,
+      "external": 4.68
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137618652,
+      "rss": 72.44,
+      "heap": 30.07,
+      "external": 5.04
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137618652,
+      "rss": 51.88,
+      "heap": 11.96,
+      "external": 4.76
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137620649,
+      "rss": 70.56,
+      "heap": 20.65,
+      "external": 4.72
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137620654,
+      "rss": 52.13,
+      "heap": 11.54,
+      "external": 4.75
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137620654,
+      "rss": 75.33,
+      "heap": 33,
+      "external": 5.08
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137622651,
+      "rss": 69.7,
+      "heap": 23.79,
+      "external": 4.82
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137622656,
+      "rss": 51.38,
+      "heap": 12.75,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137622657,
+      "rss": 90.14,
+      "heap": 8.37,
+      "external": 5.05
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137624653,
+      "rss": 67.55,
+      "heap": 26.8,
+      "external": 4.86
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137624657,
+      "rss": 50.78,
+      "heap": 12.2,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137624659,
+      "rss": 73.83,
+      "heap": 11.4,
+      "external": 4.6
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137626655,
+      "rss": 68.19,
+      "heap": 30.05,
+      "external": 4.9
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137626660,
+      "rss": 50.81,
+      "heap": 11.66,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137626661,
+      "rss": 72.14,
+      "heap": 14.15,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137628658,
+      "rss": 43.73,
+      "heap": 33.3,
+      "external": 4.94
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137628662,
+      "rss": 41.31,
+      "heap": 12.89,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137628663,
+      "rss": 63.09,
+      "heap": 16.91,
+      "external": 4.73
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137630659,
+      "rss": 67.97,
+      "heap": 18.23,
+      "external": 4.89
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137630663,
+      "rss": 41.39,
+      "heap": 12.32,
+      "external": 4.94
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137630665,
+      "rss": 31.81,
+      "heap": 20.04,
+      "external": 4.77
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137632660,
+      "rss": 68.84,
+      "heap": 21.19,
+      "external": 4.93
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137632665,
+      "rss": 42.23,
+      "heap": 11.77,
+      "external": 5
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137632667,
+      "rss": 36.66,
+      "heap": 23.08,
+      "external": 4.81
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137634661,
+      "rss": 59.7,
+      "heap": 24.15,
+      "external": 4.97
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137634667,
+      "rss": 41.06,
+      "heap": 12.85,
+      "external": 5.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137634669,
+      "rss": 42.09,
+      "heap": 26.13,
+      "external": 4.85
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137636662,
+      "rss": 34.73,
+      "heap": 27.11,
+      "external": 5.01
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137636669,
+      "rss": 40.23,
+      "heap": 12.41,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137636670,
+      "rss": 38.28,
+      "heap": 29.17,
+      "external": 4.89
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137638665,
+      "rss": 35.41,
+      "heap": 29.95,
+      "external": 5.04
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137638670,
+      "rss": 40.42,
+      "heap": 12.01,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137638673,
+      "rss": 39.06,
+      "heap": 32.34,
+      "external": 4.93
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137640667,
+      "rss": 39.78,
+      "heap": 33.07,
+      "external": 5.08
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137640670,
+      "rss": 41.33,
+      "heap": 11.62,
+      "external": 5.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137640674,
+      "rss": 67,
+      "heap": 17.03,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137642666,
+      "rss": 75.92,
+      "heap": 9.13,
+      "external": 4.56
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137642671,
+      "rss": 41.38,
+      "heap": 12.57,
+      "external": 5.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137642675,
+      "rss": 68.16,
+      "heap": 19.66,
+      "external": 4.91
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137644668,
+      "rss": 76.05,
+      "heap": 12.45,
+      "external": 4.61
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137644672,
+      "rss": 41.7,
+      "heap": 12.07,
+      "external": 5.19
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137644686,
+      "rss": 68.47,
+      "heap": 22.29,
+      "external": 4.95
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137646670,
+      "rss": 66.2,
+      "heap": 15.53,
+      "external": 4.65
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137646672,
+      "rss": 42.3,
+      "heap": 13.15,
+      "external": 5.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137646687,
+      "rss": 64.34,
+      "heap": 25.18,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137648671,
+      "rss": 63.89,
+      "heap": 18.61,
+      "external": 4.69
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137648673,
+      "rss": 43.36,
+      "heap": 12.46,
+      "external": 5.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137648689,
+      "rss": 41.89,
+      "heap": 28.06,
+      "external": 5.02
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137650674,
+      "rss": 42.67,
+      "heap": 11.75,
+      "external": 5.32
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137650674,
+      "rss": 34.17,
+      "heap": 21.45,
+      "external": 4.79
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137650690,
+      "rss": 40.94,
+      "heap": 31.22,
+      "external": 5.06
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137652676,
+      "rss": 38.86,
+      "heap": 12.7,
+      "external": 5.32
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137652676,
+      "rss": 30.45,
+      "heap": 24.57,
+      "external": 4.83
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137652691,
+      "rss": 30.81,
+      "heap": 34.14,
+      "external": 5.1
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137654677,
+      "rss": 36.61,
+      "heap": 12.01,
+      "external": 5.38
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137654678,
+      "rss": 28.75,
+      "heap": 27.57,
+      "external": 4.87
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137654693,
+      "rss": 27.02,
+      "heap": 9.76,
+      "external": 4.57
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137656679,
+      "rss": 36.13,
+      "heap": 12.84,
+      "external": 5.38
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137656679,
+      "rss": 28.14,
+      "heap": 30.69,
+      "external": 4.91
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137656695,
+      "rss": 28.75,
+      "heap": 12.64,
+      "external": 4.67
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137658679,
+      "rss": 36.03,
+      "heap": 12.11,
+      "external": 5.44
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137658680,
+      "rss": 31.56,
+      "heap": 33.57,
+      "external": 4.95
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137658696,
+      "rss": 28.94,
+      "heap": 15.77,
+      "external": 4.71
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137660680,
+      "rss": 37.83,
+      "heap": 12.9,
+      "external": 5.51
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137660681,
+      "rss": 65.17,
+      "heap": 18.52,
+      "external": 4.9
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137660697,
+      "rss": 29.02,
+      "heap": 18.9,
+      "external": 4.75
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137662680,
+      "rss": 39.98,
+      "heap": 12.19,
+      "external": 5.51
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137662682,
+      "rss": 29.58,
+      "heap": 21.49,
+      "external": 4.93
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137662699,
+      "rss": 30.31,
+      "heap": 21.92,
+      "external": 4.79
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137664681,
+      "rss": 40.84,
+      "heap": 12.36,
+      "external": 5.57
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137664683,
+      "rss": 27.94,
+      "heap": 24.4,
+      "external": 4.97
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137664698,
+      "rss": 31.38,
+      "heap": 24.32,
+      "external": 4.82
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137666682,
+      "rss": 37.08,
+      "heap": 13.12,
+      "external": 5.57
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137666686,
+      "rss": 27.09,
+      "heap": 27.67,
+      "external": 5.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137666700,
+      "rss": 29.3,
+      "heap": 27.09,
+      "external": 4.86
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137668682,
+      "rss": 37.75,
+      "heap": 12.3,
+      "external": 5.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137668686,
+      "rss": 31.13,
+      "heap": 30.66,
+      "external": 5.05
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137668701,
+      "rss": 31.13,
+      "heap": 30.14,
+      "external": 4.9
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137670683,
+      "rss": 38.59,
+      "heap": 13.01,
+      "external": 5.63
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137670687,
+      "rss": 33.36,
+      "heap": 33.78,
+      "external": 5.09
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137670702,
+      "rss": 31.14,
+      "heap": 33.06,
+      "external": 4.93
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137672685,
+      "rss": 38.16,
+      "heap": 12.16,
+      "external": 5.69
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137672688,
+      "rss": 74.14,
+      "heap": 9.21,
+      "external": 4.57
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137672703,
+      "rss": 66.73,
+      "heap": 17.89,
+      "external": 4.89
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137674753,
+      "rss": 32.06,
+      "heap": 13.39,
+      "external": 5.69
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137674728,
+      "rss": 25.8,
+      "heap": 20.01,
+      "external": 4.91
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137674728,
+      "rss": 26.7,
+      "heap": 11.18,
+      "external": 4.59
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137676708,
+      "rss": 29.31,
+      "heap": 23.68,
+      "external": 4.96
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137676721,
+      "rss": 28.8,
+      "heap": 14.57,
+      "external": 4.64
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137676751,
+      "rss": 37.53,
+      "heap": 13.07,
+      "external": 5.76
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137678709,
+      "rss": 29.38,
+      "heap": 26.19,
+      "external": 4.99
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137678725,
+      "rss": 31.52,
+      "heap": 18.04,
+      "external": 4.68
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137678753,
+      "rss": 39.2,
+      "heap": 12.18,
+      "external": 5.76
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137680709,
+      "rss": 32.72,
+      "heap": 29.09,
+      "external": 5.03
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137680726,
+      "rss": 32.66,
+      "heap": 21.14,
+      "external": 4.79
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137680756,
+      "rss": 37.39,
+      "heap": 12.89,
+      "external": 5.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137682714,
+      "rss": 28.81,
+      "heap": 31.56,
+      "external": 5.06
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137682788,
+      "rss": 29.63,
+      "heap": 23.97,
+      "external": 4.82
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137682806,
+      "rss": 36.48,
+      "heap": 13.34,
+      "external": 5.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137684712,
+      "rss": 27.63,
+      "heap": 34.3,
+      "external": 5.1
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137684729,
+      "rss": 31.69,
+      "heap": 28.03,
+      "external": 4.88
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137684822,
+      "rss": 35.7,
+      "heap": 12.88,
+      "external": 5.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137686713,
+      "rss": 75.3,
+      "heap": 8.75,
+      "external": 5.06
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137686730,
+      "rss": 29.13,
+      "heap": 31.1,
+      "external": 4.92
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137686822,
+      "rss": 34.98,
+      "heap": 12.99,
+      "external": 5.94
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137688714,
+      "rss": 32.42,
+      "heap": 11.51,
+      "external": 4.66
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137688730,
+      "rss": 32.42,
+      "heap": 34.35,
+      "external": 4.96
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137688823,
+      "rss": 37.84,
+      "heap": 12.07,
+      "external": 5.95
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137690715,
+      "rss": 29.28,
+      "heap": 14.54,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137690735,
+      "rss": 27.72,
+      "heap": 19.36,
+      "external": 4.91
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137690824,
+      "rss": 36.17,
+      "heap": 12.79,
+      "external": 6.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137692716,
+      "rss": 31.34,
+      "heap": 17.55,
+      "external": 4.74
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137692736,
+      "rss": 29.19,
+      "heap": 22.32,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137692826,
+      "rss": 37.55,
+      "heap": 13.49,
+      "external": 6.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137694716,
+      "rss": 35.69,
+      "heap": 20.68,
+      "external": 4.78
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137694737,
+      "rss": 32.77,
+      "heap": 25.16,
+      "external": 4.99
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137694828,
+      "rss": 38.41,
+      "heap": 12.53,
+      "external": 6.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137696719,
+      "rss": 36.55,
+      "heap": 23.15,
+      "external": 4.81
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137696736,
+      "rss": 35.27,
+      "heap": 28.3,
+      "external": 5.03
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137696832,
+      "rss": 38.38,
+      "heap": 13.22,
+      "external": 6.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137698723,
+      "rss": 30.56,
+      "heap": 25.75,
+      "external": 4.84
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137698736,
+      "rss": 30.95,
+      "heap": 31.48,
+      "external": 5.07
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137698833,
+      "rss": 37.91,
+      "heap": 12.41,
+      "external": 6.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137700723,
+      "rss": 32.23,
+      "heap": 29.06,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137700739,
+      "rss": 33.22,
+      "heap": 34.76,
+      "external": 5.11
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137700833,
+      "rss": 39.27,
+      "heap": 13.26,
+      "external": 6.2
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137702723,
+      "rss": 34.45,
+      "heap": 32.12,
+      "external": 4.92
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137702740,
+      "rss": 73.22,
+      "heap": 9.97,
+      "external": 4.58
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137702834,
+      "rss": 38.13,
+      "heap": 12.41,
+      "external": 6.19
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137704725,
+      "rss": 36.22,
+      "heap": 35,
+      "external": 4.96
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137704741,
+      "rss": 68.31,
+      "heap": 13.05,
+      "external": 4.62
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137704835,
+      "rss": 38.55,
+      "heap": 13.13,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137706726,
+      "rss": 64.88,
+      "heap": 19.82,
+      "external": 4.91
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137706741,
+      "rss": 32.91,
+      "heap": 16.01,
+      "external": 4.66
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137706836,
+      "rss": 39.47,
+      "heap": 12.31,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137708726,
+      "rss": 63.83,
+      "heap": 22.66,
+      "external": 4.95
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137708742,
+      "rss": 36.2,
+      "heap": 19.09,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137708836,
+      "rss": 39.78,
+      "heap": 13.07,
+      "external": 6.32
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137710728,
+      "rss": 36.47,
+      "heap": 25.15,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137710742,
+      "rss": 37.36,
+      "heap": 22.56,
+      "external": 4.8
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137710837,
+      "rss": 38.86,
+      "heap": 12.29,
+      "external": 6.32
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137712730,
+      "rss": 29,
+      "heap": 28,
+      "external": 5.02
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137712754,
+      "rss": 32.09,
+      "heap": 25.69,
+      "external": 4.84
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137712838,
+      "rss": 36.64,
+      "heap": 12.95,
+      "external": 6.38
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137714732,
+      "rss": 28.83,
+      "heap": 30.63,
+      "external": 5.05
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137714748,
+      "rss": 29.13,
+      "heap": 29.06,
+      "external": 4.89
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137714844,
+      "rss": 38.02,
+      "heap": 13.14,
+      "external": 6.38
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137716733,
+      "rss": 30.84,
+      "heap": 34,
+      "external": 5.1
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137716749,
+      "rss": 28.52,
+      "heap": 31.69,
+      "external": 4.92
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137716845,
+      "rss": 37.91,
+      "heap": 12.76,
+      "external": 6.44
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137718733,
+      "rss": 76.03,
+      "heap": 8.88,
+      "external": 4.56
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137718750,
+      "rss": 30.52,
+      "heap": 34.95,
+      "external": 4.96
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137718845,
+      "rss": 49.59,
+      "heap": 12.17,
+      "external": 4.69
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137720734,
+      "rss": 28.44,
+      "heap": 11.72,
+      "external": 4.66
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137720751,
+      "rss": 31.16,
+      "heap": 20.11,
+      "external": 4.92
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137720845,
+      "rss": 40.27,
+      "heap": 11.71,
+      "external": 4.69
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137722735,
+      "rss": 28.98,
+      "heap": 14.79,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137722752,
+      "rss": 29.34,
+      "heap": 22.95,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137722846,
+      "rss": 39.98,
+      "heap": 11.2,
+      "external": 4.75
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137724736,
+      "rss": 29.05,
+      "heap": 17.63,
+      "external": 4.74
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137724754,
+      "rss": 30.5,
+      "heap": 26.04,
+      "external": 4.99
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137724847,
+      "rss": 38.92,
+      "heap": 12.29,
+      "external": 4.76
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137726736,
+      "rss": 30.14,
+      "heap": 20.72,
+      "external": 4.78
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137726756,
+      "rss": 35.56,
+      "heap": 28.91,
+      "external": 5.03
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137726847,
+      "rss": 39.63,
+      "heap": 11.32,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137728737,
+      "rss": 35.31,
+      "heap": 23.85,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137728755,
+      "rss": 38.06,
+      "heap": 31.79,
+      "external": 5.07
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137728848,
+      "rss": 40.13,
+      "heap": 12.24,
+      "external": 4.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137730744,
+      "rss": 33.66,
+      "heap": 26.48,
+      "external": 4.86
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137730757,
+      "rss": 34.94,
+      "heap": 35.15,
+      "external": 5.11
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137730849,
+      "rss": 38.98,
+      "heap": 11.76,
+      "external": 4.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137732739,
+      "rss": 28.63,
+      "heap": 29.72,
+      "external": 4.9
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137732758,
+      "rss": 30.33,
+      "heap": 10.68,
+      "external": 4.58
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137732848,
+      "rss": 38.52,
+      "heap": 11.27,
+      "external": 4.94
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137734740,
+      "rss": 33.33,
+      "heap": 32.72,
+      "external": 4.94
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137734758,
+      "rss": 32.36,
+      "heap": 13.63,
+      "external": 4.62
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137734848,
+      "rss": 41.16,
+      "heap": 12.31,
+      "external": 4.94
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137736740,
+      "rss": 68.91,
+      "heap": 17.97,
+      "external": 4.89
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137736759,
+      "rss": 34.91,
+      "heap": 16.21,
+      "external": 4.66
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137736849,
+      "rss": 41.38,
+      "heap": 11.79,
+      "external": 5.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137738741,
+      "rss": 71.41,
+      "heap": 20.56,
+      "external": 4.93
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137738761,
+      "rss": 37.22,
+      "heap": 19.52,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137738850,
+      "rss": 41.03,
+      "heap": 11.24,
+      "external": 5
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137740742,
+      "rss": 33.55,
+      "heap": 23.27,
+      "external": 4.96
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137740762,
+      "rss": 36.66,
+      "heap": 22.75,
+      "external": 4.81
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137740850,
+      "rss": 39.53,
+      "heap": 12.28,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137742744,
+      "rss": 35.36,
+      "heap": 25.87,
+      "external": 4.99
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137742764,
+      "rss": 38.89,
+      "heap": 26.12,
+      "external": 4.85
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137742851,
+      "rss": 39.42,
+      "heap": 11.81,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137744746,
+      "rss": 38.75,
+      "heap": 28.85,
+      "external": 5.03
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137744764,
+      "rss": 41.98,
+      "heap": 29.13,
+      "external": 4.89
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137744853,
+      "rss": 42.48,
+      "heap": 11.34,
+      "external": 5.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137746746,
+      "rss": 42.86,
+      "heap": 31.84,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137746764,
+      "rss": 45.97,
+      "heap": 32.14,
+      "external": 4.93
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137746853,
+      "rss": 43.02,
+      "heap": 12.36,
+      "external": 5.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137748747,
+      "rss": 43.3,
+      "heap": 34.95,
+      "external": 5.11
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137748765,
+      "rss": 44.27,
+      "heap": 35.02,
+      "external": 4.96
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137748853,
+      "rss": 43.5,
+      "heap": 11.81,
+      "external": 5.19
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137750748,
+      "rss": 78.16,
+      "heap": 10.47,
+      "external": 4.58
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137750765,
+      "rss": 67.94,
+      "heap": 20.23,
+      "external": 4.92
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137750855,
+      "rss": 41.22,
+      "heap": 12.94,
+      "external": 5.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137752748,
+      "rss": 71.72,
+      "heap": 13.29,
+      "external": 4.62
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137752766,
+      "rss": 66.94,
+      "heap": 23.32,
+      "external": 4.96
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137752855,
+      "rss": 42.42,
+      "heap": 12.23,
+      "external": 5.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137754749,
+      "rss": 33.91,
+      "heap": 16.5,
+      "external": 4.66
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137754767,
+      "rss": 34.81,
+      "heap": 26.04,
+      "external": 4.99
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137754856,
+      "rss": 40.16,
+      "heap": 11.49,
+      "external": 5.32
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137756751,
+      "rss": 34.08,
+      "heap": 19.45,
+      "external": 4.7
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137756769,
+      "rss": 32.25,
+      "heap": 29,
+      "external": 5.03
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137756856,
+      "rss": 39.78,
+      "heap": 12.42,
+      "external": 5.32
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137758753,
+      "rss": 38.44,
+      "heap": 22.21,
+      "external": 4.74
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137758769,
+      "rss": 37.98,
+      "heap": 31.99,
+      "external": 5.07
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137758855,
+      "rss": 40.27,
+      "heap": 11.77,
+      "external": 5.38
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137760752,
+      "rss": 42.44,
+      "heap": 25.11,
+      "external": 4.77
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137760770,
+      "rss": 45.06,
+      "heap": 34.88,
+      "external": 5.11
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137760857,
+      "rss": 41.44,
+      "heap": 12.62,
+      "external": 5.38
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137762753,
+      "rss": 45.86,
+      "heap": 28,
+      "external": 4.81
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137762771,
+      "rss": 77.94,
+      "heap": 10.81,
+      "external": 4.59
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137762857,
+      "rss": 41.2,
+      "heap": 11.91,
+      "external": 5.44
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137764753,
+      "rss": 49.17,
+      "heap": 31.02,
+      "external": 4.85
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137764772,
+      "rss": 74.56,
+      "heap": 13.78,
+      "external": 4.62
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137764859,
+      "rss": 41.86,
+      "heap": 12.85,
+      "external": 5.51
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137766754,
+      "rss": 51.31,
+      "heap": 34.1,
+      "external": 4.89
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137766773,
+      "rss": 70.08,
+      "heap": 16.33,
+      "external": 4.66
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137766860,
+      "rss": 46.16,
+      "heap": 12,
+      "external": 5.51
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137768754,
+      "rss": 67.45,
+      "heap": 18.82,
+      "external": 4.84
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137768774,
+      "rss": 53.13,
+      "heap": 19.5,
+      "external": 4.76
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137768861,
+      "rss": 44.84,
+      "heap": 12.77,
+      "external": 5.57
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137770757,
+      "rss": 67.66,
+      "heap": 21.66,
+      "external": 4.87
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137770774,
+      "rss": 36.14,
+      "heap": 22.61,
+      "external": 4.8
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137770863,
+      "rss": 44.34,
+      "heap": 11.87,
+      "external": 5.57
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137772758,
+      "rss": 62.94,
+      "heap": 24.37,
+      "external": 4.91
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137772774,
+      "rss": 40.11,
+      "heap": 25.85,
+      "external": 4.85
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137772866,
+      "rss": 40.09,
+      "heap": 12.53,
+      "external": 5.63
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137774759,
+      "rss": 32.13,
+      "heap": 27.09,
+      "external": 4.94
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137774775,
+      "rss": 32.47,
+      "heap": 29.09,
+      "external": 4.89
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137774865,
+      "rss": 39.13,
+      "heap": 11.75,
+      "external": 5.63
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137776761,
+      "rss": 33.48,
+      "heap": 30.18,
+      "external": 4.99
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137776776,
+      "rss": 33.08,
+      "heap": 31.96,
+      "external": 4.92
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137776865,
+      "rss": 40.06,
+      "heap": 12.41,
+      "external": 5.69
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137778762,
+      "rss": 39.81,
+      "heap": 33.31,
+      "external": 5.03
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137778776,
+      "rss": 38.78,
+      "heap": 34.84,
+      "external": 4.96
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137778867,
+      "rss": 40.45,
+      "heap": 13.14,
+      "external": 5.76
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137780762,
+      "rss": 77.19,
+      "heap": 8.83,
+      "external": 5.07
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137780776,
+      "rss": 68.42,
+      "heap": 19.85,
+      "external": 4.91
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137780867,
+      "rss": 39.58,
+      "heap": 12.32,
+      "external": 5.76
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137782766,
+      "rss": 72.86,
+      "heap": 12.03,
+      "external": 4.6
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137782778,
+      "rss": 66.39,
+      "heap": 22.58,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137782868,
+      "rss": 39.64,
+      "heap": 13.12,
+      "external": 5.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137784767,
+      "rss": 64.48,
+      "heap": 15.1,
+      "external": 4.64
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137784779,
+      "rss": 36.06,
+      "heap": 25.42,
+      "external": 4.98
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137784869,
+      "rss": 39.69,
+      "heap": 12.2,
+      "external": 5.82
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137786768,
+      "rss": 32.66,
+      "heap": 18.18,
+      "external": 4.68
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137786779,
+      "rss": 36.17,
+      "heap": 28.25,
+      "external": 5.02
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137786869,
+      "rss": 39.78,
+      "heap": 12.92,
+      "external": 5.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137788769,
+      "rss": 36.19,
+      "heap": 21.13,
+      "external": 4.72
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137788781,
+      "rss": 39.06,
+      "heap": 31.25,
+      "external": 5.06
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137788869,
+      "rss": 40.45,
+      "heap": 11.99,
+      "external": 5.88
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137790770,
+      "rss": 40.19,
+      "heap": 23.76,
+      "external": 4.76
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137790782,
+      "rss": 41.31,
+      "heap": 34.61,
+      "external": 5.1
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137790869,
+      "rss": 40.58,
+      "heap": 12.65,
+      "external": 5.94
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137792770,
+      "rss": 43.91,
+      "heap": 26.51,
+      "external": 4.79
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137792784,
+      "rss": 78.97,
+      "heap": 10.76,
+      "external": 4.58
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137792870,
+      "rss": 41.13,
+      "heap": 11.88,
+      "external": 5.95
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137794770,
+      "rss": 33.69,
+      "heap": 29.38,
+      "external": 4.83
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137794786,
+      "rss": 29.38,
+      "heap": 13.83,
+      "external": 4.63
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137794871,
+      "rss": 38.28,
+      "heap": 12.27,
+      "external": 6.01
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137796771,
+      "rss": 36.16,
+      "heap": 32.39,
+      "external": 4.87
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137796786,
+      "rss": 34.09,
+      "heap": 16.8,
+      "external": 4.73
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137796873,
+      "rss": 40.94,
+      "heap": 13.15,
+      "external": 6.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137798772,
+      "rss": 33.33,
+      "heap": 34.89,
+      "external": 4.9
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137798787,
+      "rss": 33.52,
+      "heap": 20.24,
+      "external": 4.77
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137798874,
+      "rss": 39.23,
+      "heap": 12.49,
+      "external": 6.07
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137800773,
+      "rss": 67.25,
+      "heap": 19.87,
+      "external": 4.85
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137800788,
+      "rss": 35.88,
+      "heap": 23.23,
+      "external": 4.81
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137800875,
+      "rss": 39.42,
+      "heap": 13.26,
+      "external": 6.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137802773,
+      "rss": 31.94,
+      "heap": 22.7,
+      "external": 4.89
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137802788,
+      "rss": 34.02,
+      "heap": 26.35,
+      "external": 4.85
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137802876,
+      "rss": 39.17,
+      "heap": 12.33,
+      "external": 6.13
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137804775,
+      "rss": 36.59,
+      "heap": 25.67,
+      "external": 4.93
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137804789,
+      "rss": 33.89,
+      "heap": 29.34,
+      "external": 4.89
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137804877,
+      "rss": 38.34,
+      "heap": 13.04,
+      "external": 6.2
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137806775,
+      "rss": 36.95,
+      "heap": 28.51,
+      "external": 4.96
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137806789,
+      "rss": 35.03,
+      "heap": 32.47,
+      "external": 4.93
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137806877,
+      "rss": 38.45,
+      "heap": 12.29,
+      "external": 6.19
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137808776,
+      "rss": 32.67,
+      "heap": 29.04,
+      "external": 4.97
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137808790,
+      "rss": 33.52,
+      "heap": 33.19,
+      "external": 4.94
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137808878,
+      "rss": 36.08,
+      "heap": 13.22,
+      "external": 6.2
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137810777,
+      "rss": 41.28,
+      "heap": 29.7,
+      "external": 4.97
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137810790,
+      "rss": 41.36,
+      "heap": 33.8,
+      "external": 4.94
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137810878,
+      "rss": 34.44,
+      "heap": 13.49,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137812779,
+      "rss": 41.23,
+      "heap": 30.07,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137812791,
+      "rss": 41.03,
+      "heap": 34.16,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137812879,
+      "rss": 33.73,
+      "heap": 12.24,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137814780,
+      "rss": 41.03,
+      "heap": 30.43,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137814792,
+      "rss": 40.7,
+      "heap": 34.54,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137814879,
+      "rss": 33.13,
+      "heap": 12.52,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137816780,
+      "rss": 33.69,
+      "heap": 30.76,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137816793,
+      "rss": 34.06,
+      "heap": 34.93,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137816880,
+      "rss": 31.45,
+      "heap": 12.04,
+      "external": 6.26
+    },
+    {
+      "role": "worker",
+      "pid": 73619,
+      "at": 1798137818781,
+      "rss": 31.48,
+      "heap": 31.02,
+      "external": 4.98
+    },
+    {
+      "role": "worker",
+      "pid": 73618,
+      "at": 1798137818794,
+      "rss": 31.14,
+      "heap": 35.2,
+      "external": 4.95
+    },
+    {
+      "role": "coordinator",
+      "pid": 73616,
+      "at": 1798137818881,
+      "rss": 30.8,
+      "heap": 12.29,
+      "external": 6.26
+    }
+  ],
+  "commits": {
+    "all": {
+      "count": 20393,
+      "ms": [
+        0.12,
+        1.46,
+        6.65
+      ],
+      "totalMs": 11490.08,
+      "maxMs": 314.419,
+      "over10": 152,
+      "over50": 23,
+      "mainFileChanged": 62
+    },
+    "writes": {
+      "count": 14425,
+      "ms": [
+        0.19,
+        1.99,
+        11.03
+      ],
+      "totalMs": 11403.75,
+      "maxMs": 314.419,
+      "over10": 152,
+      "over50": 23,
+      "mainFileChanged": 62
+    },
+    "idle": {
+      "count": 5968,
+      "ms": [
+        0.01,
+        0.03,
+        0.11
+      ],
+      "totalMs": 86.33,
+      "maxMs": 4.823,
+      "over10": 0,
+      "over50": 0,
+      "mainFileChanged": 0
+    },
+    "admit": {
+      "count": 1213,
+      "ms": [
+        0.54,
+        5.62,
+        42.77
+      ],
+      "totalMs": 2770.27,
+      "maxMs": 314.419,
+      "over10": 34,
+      "over50": 12,
+      "mainFileChanged": 10
+    },
+    "advance": {
+      "count": 1205,
+      "ms": [
+        0.32,
+        2.88,
+        21.61
+      ],
+      "totalMs": 1329.18,
+      "maxMs": 68.816,
+      "over10": 18,
+      "over50": 2,
+      "mainFileChanged": 6
+    },
+    "claim": {
+      "count": 6000,
+      "ms": [
+        0.16,
+        1.5,
+        8.03
+      ],
+      "totalMs": 3469.34,
+      "maxMs": 111.156,
+      "over10": 55,
+      "over50": 3,
+      "mainFileChanged": 23
+    },
+    "complete": {
+      "count": 6000,
+      "ms": [
+        0.15,
+        1.64,
+        6.23
+      ],
+      "totalMs": 3832.47,
+      "maxMs": 240.103,
+      "over10": 45,
+      "over50": 6,
+      "mainFileChanged": 23
+    },
+    "other": {
+      "count": 7,
+      "ms": [
+        0.12,
+        1.53,
+        1.53
+      ],
+      "totalMs": 2.49,
+      "maxMs": 1.528,
+      "over10": 0,
+      "over50": 0,
+      "mainFileChanged": 0
+    }
+  },
+  "slowestCommits": [
+    [
+      1798137522213,
+      314419,
+      "admit",
+      false
+    ],
+    [
+      1798137674558,
+      240103,
+      "complete",
+      true
+    ],
+    [
+      1798137565860,
+      120210,
+      "admit",
+      true
+    ],
+    [
+      1798137658611,
+      115618,
+      "complete",
+      true
+    ],
+    [
+      1798137684332,
+      111156,
+      "claim",
+      true
+    ],
+    [
+      1798137599455,
+      110393,
+      "admit",
+      true
+    ],
+    [
+      1798137519778,
+      100966,
+      "admit",
+      false
+    ],
+    [
+      1798137538591,
+      94458,
+      "complete",
+      false
+    ],
+    [
+      1798137576982,
+      88350,
+      "admit",
+      true
+    ],
+    [
+      1798137566526,
+      82775,
+      "admit",
+      false
+    ],
+    [
+      1798137630548,
+      78746,
+      "admit",
+      false
+    ],
+    [
+      1798137566726,
+      75543,
+      "complete",
+      false
+    ],
+    [
+      1798137539736,
+      70085,
+      "admit",
+      true
+    ],
+    [
+      1798137655413,
+      69880,
+      "admit",
+      false
+    ],
+    [
+      1798137539824,
+      68816,
+      "advance",
+      true
+    ],
+    [
+      1798137675038,
+      66927,
+      "complete",
+      false
+    ],
+    [
+      1798137519909,
+      58836,
+      "advance",
+      false
+    ],
+    [
+      1798137566101,
+      58541,
+      "admit",
+      true
+    ],
+    [
+      1798137566587,
+      58372,
+      "complete",
+      false
+    ],
+    [
+      1798137520170,
+      53060,
+      "admit",
+      false
+    ]
+  ],
+  "diagnostics": [
+    {
+      "role": "/bin/ps",
+      "at": 1798137517867,
+      "ms": 101.52
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798137518742,
+      "ms": 94.08
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137519812,
+      "op": "commit",
+      "ms": 100.97
+    },
+    {
+      "role": "http",
+      "at": 1798137519848,
+      "ms": 179.94
+    },
+    {
+      "role": "http",
+      "at": 1798137519848,
+      "ms": 179.84
+    },
+    {
+      "role": "http",
+      "at": 1798137519848,
+      "ms": 180.05
+    },
+    {
+      "role": "http",
+      "at": 1798137519849,
+      "ms": 180.23
+    },
+    {
+      "role": "http",
+      "at": 1798137519850,
+      "ms": 181.27
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137519848,
+      "gap": 196.88
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137519909,
+      "op": "commit",
+      "ms": 58.84
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137520170,
+      "op": "commit",
+      "ms": 53.06
+    },
+    {
+      "role": "http",
+      "at": 1798137520171,
+      "ms": 252.01
+    },
+    {
+      "role": "http",
+      "at": 1798137520171,
+      "ms": 251.99
+    },
+    {
+      "role": "http",
+      "at": 1798137520172,
+      "ms": 252.17
+    },
+    {
+      "role": "http",
+      "at": 1798137520172,
+      "ms": 252.28
+    },
+    {
+      "role": "http",
+      "at": 1798137520172,
+      "ms": 252.33
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520174,
+      "ms": 506.35,
+      "created": 1798137519673,
+      "queued": 1798137519848,
+      "claimed": 1798137519911,
+      "completed": 1798137519965,
+      "merged": 1798137519965
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520206,
+      "ms": 537.64,
+      "created": 1798137519674,
+      "queued": 1798137519848,
+      "claimed": 1798137519932,
+      "completed": 1798137520010,
+      "merged": 1798137520010
+    },
+    {
+      "role": "http",
+      "at": 1798137520421,
+      "ms": 206.21
+    },
+    {
+      "role": "http",
+      "at": 1798137520422,
+      "ms": 206.71
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137520514,
+      "gap": 165.22
+    },
+    {
+      "role": "http",
+      "at": 1798137520551,
+      "ms": 306.88
+    },
+    {
+      "role": "http",
+      "at": 1798137520552,
+      "ms": 306.81
+    },
+    {
+      "role": "http",
+      "at": 1798137520631,
+      "ms": 372.28
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520636,
+      "ms": 967.78,
+      "created": 1798137519676,
+      "queued": 1798137519848,
+      "claimed": 1798137520034,
+      "completed": 1798137520221,
+      "merged": 1798137520221
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520636,
+      "ms": 967.97,
+      "created": 1798137519677,
+      "queued": 1798137519848,
+      "claimed": 1798137520310,
+      "completed": 1798137520421,
+      "merged": 1798137520421
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520637,
+      "ms": 968.06,
+      "created": 1798137519677,
+      "queued": 1798137519848,
+      "claimed": 1798137520171,
+      "completed": 1798137520292,
+      "merged": 1798137520292
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520637,
+      "ms": 717.65,
+      "created": 1798137520116,
+      "queued": 1798137520240,
+      "claimed": 1798137520350,
+      "completed": 1798137520457,
+      "merged": 1798137520457
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520637,
+      "ms": 717.56,
+      "created": 1798137520116,
+      "queued": 1798137520240,
+      "claimed": 1798137520518,
+      "completed": 1798137520551,
+      "merged": 1798137520551
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520637,
+      "ms": 717.56,
+      "created": 1798137520117,
+      "queued": 1798137520240,
+      "claimed": 1798137520539,
+      "completed": 1798137520556,
+      "merged": 1798137520556
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520638,
+      "ms": 718.27,
+      "created": 1798137520117,
+      "queued": 1798137520240,
+      "claimed": 1798137520617,
+      "completed": 1798137520631,
+      "merged": 1798137520631
+    },
+    {
+      "role": "workflow",
+      "at": 1798137520671,
+      "ms": 751.76,
+      "created": 1798137520117,
+      "queued": 1798137520240,
+      "claimed": 1798137520620,
+      "completed": 1798137520638,
+      "merged": 1798137520638
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137522213,
+      "op": "commit",
+      "ms": 314.42
+    },
+    {
+      "role": "http",
+      "at": 1798137522214,
+      "ms": 322.83
+    },
+    {
+      "role": "http",
+      "at": 1798137522214,
+      "ms": 322.12
+    },
+    {
+      "role": "http",
+      "at": 1798137522214,
+      "ms": 322.05
+    },
+    {
+      "role": "http",
+      "at": 1798137522215,
+      "ms": 322.23
+    },
+    {
+      "role": "http",
+      "at": 1798137522215,
+      "ms": 322.22
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137522215,
+      "gap": 317.91
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137531450,
+      "ms": 58.15
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137538591,
+      "op": "commit",
+      "ms": 94.46
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137538752,
+      "ms": 61.01
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137539310,
+      "ms": 84.95
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137539413,
+      "op": "commit",
+      "ms": 50.04
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137539736,
+      "op": "commit",
+      "ms": 70.08
+    },
+    {
+      "role": "workflow",
+      "at": 1798137539873,
+      "ms": 515.23,
+      "created": 1798137539363,
+      "queued": 1798137539427,
+      "claimed": 1798137539577,
+      "completed": 1798137539633,
+      "merged": 1798137539633
+    },
+    {
+      "role": "workflow",
+      "at": 1798137539964,
+      "ms": 605.82,
+      "created": 1798137539363,
+      "queued": 1798137539427,
+      "claimed": 1798137539649,
+      "completed": 1798137539858,
+      "merged": 1798137539858
+    },
+    {
+      "role": "driver",
+      "at": 1798137540020,
+      "gap": 270.09
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137539824,
+      "op": "commit",
+      "ms": 68.82
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137539895,
+      "gap": 262.65
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137540001,
+      "op": "commit",
+      "ms": 50.45
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137540023,
+      "ms": 109.78
+    },
+    {
+      "role": "workflow",
+      "at": 1798137540119,
+      "ms": 509.99,
+      "created": 1798137539666,
+      "queued": 1798137539753,
+      "claimed": 1798137539924,
+      "completed": 1798137540106,
+      "merged": 1798137540106
+    },
+    {
+      "role": "worker",
+      "at": 1798137540106,
+      "gap": 207.29
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137540571,
+      "ms": 93.78
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137547821,
+      "ms": 51.53
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137565619,
+      "ms": 61.66
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137565860,
+      "op": "commit",
+      "ms": 120.21
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137566101,
+      "op": "commit",
+      "ms": 58.54
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566237,
+      "ms": 502.07,
+      "created": 1798137565740,
+      "queued": 1798137565860,
+      "claimed": 1798137566122,
+      "completed": 1798137566198,
+      "merged": 1798137566198
+    },
+    {
+      "role": "driver",
+      "at": 1798137566239,
+      "gap": 185.78
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137566252,
+      "ms": 148.04
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137566526,
+      "op": "commit",
+      "ms": 82.77
+    },
+    {
+      "role": "http",
+      "at": 1798137566528,
+      "ms": 290.36
+    },
+    {
+      "role": "http",
+      "at": 1798137566528,
+      "ms": 290.84
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137566587,
+      "op": "commit",
+      "ms": 58.37
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137566622,
+      "gap": 222.99
+    },
+    {
+      "role": "http",
+      "at": 1798137566650,
+      "ms": 412.02
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566727,
+      "ms": 741.21,
+      "created": 1798137566042,
+      "queued": 1798137566147,
+      "claimed": 1798137566251,
+      "completed": 1798137566335,
+      "merged": 1798137566335
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566734,
+      "ms": 748.24,
+      "created": 1798137566042,
+      "queued": 1798137566147,
+      "claimed": 1798137566174,
+      "completed": 1798137566212,
+      "merged": 1798137566212
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566734,
+      "ms": 748.05,
+      "created": 1798137566042,
+      "queued": 1798137566147,
+      "claimed": 1798137566238,
+      "completed": 1798137566265,
+      "merged": 1798137566265
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566735,
+      "ms": 749,
+      "created": 1798137566043,
+      "queued": 1798137566147,
+      "claimed": 1798137566400,
+      "completed": 1798137566527,
+      "merged": 1798137566527
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566735,
+      "ms": 748.92,
+      "created": 1798137566043,
+      "queued": 1798137566147,
+      "claimed": 1798137566353,
+      "completed": 1798137566428,
+      "merged": 1798137566428
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566737,
+      "ms": 500.13,
+      "created": 1798137566291,
+      "queued": 1798137566385,
+      "claimed": 1798137566626,
+      "completed": 1798137566650,
+      "merged": 1798137566650
+    },
+    {
+      "role": "driver",
+      "at": 1798137566793,
+      "gap": 181.72
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137566726,
+      "op": "commit",
+      "ms": 75.54
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137566821,
+      "ms": 80.17
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566841,
+      "ms": 603.53,
+      "created": 1798137566441,
+      "queued": 1798137566622,
+      "claimed": 1798137566727,
+      "completed": 1798137566760,
+      "merged": 1798137566760
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566841,
+      "ms": 603.47,
+      "created": 1798137566443,
+      "queued": 1798137566622,
+      "claimed": 1798137566741,
+      "completed": 1798137566794,
+      "merged": 1798137566794
+    },
+    {
+      "role": "workflow",
+      "at": 1798137566879,
+      "ms": 641.36,
+      "created": 1798137566645,
+      "queued": 1798137566735,
+      "claimed": 1798137566811,
+      "completed": 1798137566836,
+      "merged": 1798137566836
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137576984,
+      "ms": 113.89
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137577030,
+      "op": "commit",
+      "ms": 88.35
+    },
+    {
+      "role": "workflow",
+      "at": 1798137577413,
+      "ms": 524.44,
+      "created": 1798137576894,
+      "queued": 1798137577031,
+      "claimed": 1798137577284,
+      "completed": 1798137577303,
+      "merged": 1798137577303
+    },
+    {
+      "role": "workflow",
+      "at": 1798137577459,
+      "ms": 572.18,
+      "created": 1798137576892,
+      "queued": 1798137577031,
+      "claimed": 1798137577081,
+      "completed": 1798137577117,
+      "merged": 1798137577117
+    },
+    {
+      "role": "workflow",
+      "at": 1798137577489,
+      "ms": 601.33,
+      "created": 1798137576893,
+      "queued": 1798137577031,
+      "claimed": 1798137577185,
+      "completed": 1798137577235,
+      "merged": 1798137577235
+    },
+    {
+      "role": "workflow",
+      "at": 1798137577505,
+      "ms": 616.56,
+      "created": 1798137576893,
+      "queued": 1798137577031,
+      "claimed": 1798137577218,
+      "completed": 1798137577253,
+      "merged": 1798137577253
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137577031,
+      "gap": 165.5
+    },
+    {
+      "role": "driver",
+      "at": 1798137577511,
+      "gap": 493.09
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798137577563,
+      "ms": 149.93
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137577566,
+      "ms": 122.26
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137596598,
+      "ms": 72.6
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137599460,
+      "op": "commit",
+      "ms": 110.39
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137630551,
+      "op": "commit",
+      "ms": 78.75
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137654471,
+      "gap": 159.4
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137655413,
+      "op": "commit",
+      "ms": 69.88
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137655699,
+      "op": "commit",
+      "ms": 52.96
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137657774,
+      "ms": 54.04
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137658613,
+      "op": "commit",
+      "ms": 115.62
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137658613,
+      "gap": 167.7
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798137665983,
+      "ms": 74.98
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798137674018,
+      "ms": 52.01
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137674308,
+      "ms": 113.49
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137674559,
+      "op": "commit",
+      "ms": 240.1
+    },
+    {
+      "role": "http",
+      "at": 1798137674646,
+      "ms": 364.59
+    },
+    {
+      "role": "http",
+      "at": 1798137674721,
+      "ms": 435.02
+    },
+    {
+      "role": "http",
+      "at": 1798137674725,
+      "ms": 439.87
+    },
+    {
+      "role": "http",
+      "at": 1798137674726,
+      "ms": 439.71
+    },
+    {
+      "role": "http",
+      "at": 1798137674729,
+      "ms": 443.16
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674735,
+      "ms": 707.97,
+      "created": 1798137674059,
+      "queued": 1798137674118,
+      "claimed": 1798137674263,
+      "completed": 1798137674308,
+      "merged": 1798137674308
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674735,
+      "ms": 698.58,
+      "created": 1798137674060,
+      "queued": 1798137674118,
+      "claimed": 1798137674283,
+      "completed": 1798137674317,
+      "merged": 1798137674317
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137674618,
+      "gap": 347.85
+    },
+    {
+      "role": "driver",
+      "at": 1798137674769,
+      "gap": 166.25
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674855,
+      "ms": 817.39,
+      "created": 1798137674061,
+      "queued": 1798137674118,
+      "claimed": 1798137674706,
+      "completed": 1798137674753,
+      "merged": 1798137674753
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674855,
+      "ms": 817.26,
+      "created": 1798137674062,
+      "queued": 1798137674118,
+      "claimed": 1798137674735,
+      "completed": 1798137674764,
+      "merged": 1798137674764
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674855,
+      "ms": 816.17,
+      "created": 1798137674064,
+      "queued": 1798137674118,
+      "claimed": 1798137674790,
+      "completed": 1798137674816,
+      "merged": 1798137674816
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674855,
+      "ms": 573.83,
+      "created": 1798137674600,
+      "queued": 1798137674618,
+      "claimed": 1798137674799,
+      "completed": 1798137674834,
+      "merged": 1798137674834
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674855,
+      "ms": 569.41,
+      "created": 1798137674602,
+      "queued": 1798137674618,
+      "claimed": 1798137674837,
+      "completed": 1798137674838,
+      "merged": 1798137674838
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674892,
+      "ms": 606.51,
+      "created": 1798137674604,
+      "queued": 1798137674618,
+      "claimed": 1798137674837,
+      "completed": 1798137674852,
+      "merged": 1798137674852
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674892,
+      "ms": 606.17,
+      "created": 1798137674608,
+      "queued": 1798137674618,
+      "claimed": 1798137674857,
+      "completed": 1798137674861,
+      "merged": 1798137674861
+    },
+    {
+      "role": "workflow",
+      "at": 1798137674892,
+      "ms": 606.15,
+      "created": 1798137674611,
+      "queued": 1798137674618,
+      "claimed": 1798137674858,
+      "completed": 1798137674865,
+      "merged": 1798137674865
+    },
+    {
+      "role": "driver",
+      "at": 1798137675115,
+      "gap": 157.16
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137675038,
+      "op": "commit",
+      "ms": 66.93
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137675428,
+      "ms": 90.12
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137676001,
+      "ms": 100.08
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798137676041,
+      "ms": 63.15
+    },
+    {
+      "role": "http",
+      "at": 1798137682780,
+      "ms": 157.61
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137682802,
+      "gap": 178.46
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137684335,
+      "op": "commit",
+      "ms": 111.16
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137685203,
+      "gap": 180.99
+    },
+    {
+      "role": "driver",
+      "at": 1798137685302,
+      "gap": 179.79
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137685394,
+      "ms": 90.3
+    },
+    {
+      "role": "worker",
+      "at": 1798137685357,
+      "gap": 276.19
+    },
+    {
+      "role": "http",
+      "at": 1798137685536,
+      "ms": 196.82
+    },
+    {
+      "role": "http",
+      "at": 1798137685536,
+      "ms": 189.98
+    },
+    {
+      "role": "http",
+      "at": 1798137685537,
+      "ms": 189.2
+    },
+    {
+      "role": "http",
+      "at": 1798137685538,
+      "ms": 188.33
+    },
+    {
+      "role": "http",
+      "at": 1798137685538,
+      "ms": 187.38
+    },
+    {
+      "role": "workflow",
+      "at": 1798137685539,
+      "ms": 646.23,
+      "created": 1798137684924,
+      "queued": 1798137684986,
+      "claimed": 1798137685041,
+      "completed": 1798137685349,
+      "merged": 1798137685349
+    },
+    {
+      "role": "workflow",
+      "at": 1798137685541,
+      "ms": 647.41,
+      "created": 1798137684927,
+      "queued": 1798137684986,
+      "claimed": 1798137685284,
+      "completed": 1798137685346,
+      "merged": 1798137685346
+    },
+    {
+      "role": "workflow",
+      "at": 1798137685541,
+      "ms": 647.44,
+      "created": 1798137684928,
+      "queued": 1798137684986,
+      "claimed": 1798137685351,
+      "completed": 1798137685389,
+      "merged": 1798137685389
+    },
+    {
+      "role": "coordinator",
+      "at": 1798137685593,
+      "gap": 156.42
+    },
+    {
+      "role": "workflow",
+      "at": 1798137685653,
+      "ms": 759.4,
+      "created": 1798137684929,
+      "queued": 1798137684986,
+      "claimed": 1798137685530,
+      "completed": 1798137685622,
+      "merged": 1798137685622
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137691195,
+      "ms": 57.91
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137731935,
+      "ms": 114.93
+    },
+    {
+      "role": "driver",
+      "at": 1798137774440,
+      "gap": 172.51
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137774504,
+      "ms": 152.85
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137794562,
+      "ms": 98.06
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798137794699,
+      "ms": 111.77
+    },
+    {
+      "role": "/bin/ps",
+      "at": 1798137797577,
+      "ms": 137.48
+    },
+    {
+      "role": "sqlite",
+      "at": 1798137819396,
+      "op": "all",
+      "ms": 110.79
+    }
+  ],
+  "tickErrors": 0,
+  "metrics": [
+    "relayforge_capacity_rejections_total 0",
+    "relayforge_sqlite_busy_retries_total 0",
+    "relayforge_sqlite_busy_timeouts_total 0",
+    "relayforge_sqlite_background_checkpoints_total 161",
+    "relayforge_sqlite_checkpoint_errors_total 0"
+  ],
+  "requests": 6093,
+  "durationMs": 326981.92
+}

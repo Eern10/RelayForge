@@ -1,0 +1,450 @@
+{
+  "date": "2026-12-24T17:33:15.278Z",
+  "node": "v26.14.0",
+  "sqlite": "3.54.1",
+  "os": "Darwin Kernel Version 25.5.0: Tue Jun  9 22:28:14 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8140",
+  "cpu": "Apple A18 Pro",
+  "cores": 6,
+  "ram": 8589934592,
+  "load": [
+    18.22607421875,
+    17.01708984375,
+    10.8466796875
+  ],
+  "phases": [
+    {
+      "name": "normal",
+      "width": 1,
+      "waves": 6,
+      "period": 500,
+      "offeredMs": 2521.6,
+      "ms": 2776.71,
+      "n": 6,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 6,
+      "perSec": 2.16,
+      "http": [
+        8.96,
+        12.76,
+        12.76
+      ],
+      "e2e": [
+        234.45,
+        305,
+        305
+      ],
+      "startWall": 1798133595490,
+      "maxHttp": 12.76,
+      "maxE2e": 305,
+      "maxClaim": 11,
+      "maxQueue": 116,
+      "maxMerge": 148,
+      "overOneSecond": 0,
+      "toQueue": [
+        57,
+        116,
+        116
+      ],
+      "toClaim": [
+        3,
+        11,
+        11
+      ],
+      "toComplete": [
+        3,
+        10,
+        10
+      ],
+      "toMerge": [
+        139,
+        148,
+        148
+      ],
+      "peak": 1,
+      "queue": 0,
+      "cpuPct": 6.48,
+      "rssMiB": 245.42
+    },
+    {
+      "name": "ramp",
+      "width": 1,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2776.65,
+      "ms": 3060.7,
+      "n": 12,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 12,
+      "perSec": 3.92,
+      "http": [
+        7.31,
+        14.04,
+        14.04
+      ],
+      "e2e": [
+        251.14,
+        296.92,
+        296.92
+      ],
+      "startWall": 1798133598346,
+      "maxHttp": 14.04,
+      "maxE2e": 296.92,
+      "maxClaim": 9,
+      "maxQueue": 133,
+      "maxMerge": 149,
+      "overOneSecond": 0,
+      "toQueue": [
+        81,
+        133,
+        133
+      ],
+      "toClaim": [
+        3,
+        9,
+        9
+      ],
+      "toComplete": [
+        3,
+        13,
+        13
+      ],
+      "toMerge": [
+        143,
+        149,
+        149
+      ],
+      "peak": 2,
+      "queue": 1,
+      "cpuPct": 6.53,
+      "rssMiB": 194.45
+    },
+    {
+      "name": "ramp",
+      "width": 2,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2775.96,
+      "ms": 3042.65,
+      "n": 24,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 24,
+      "perSec": 7.89,
+      "http": [
+        6.38,
+        12.98,
+        13.11
+      ],
+      "e2e": [
+        249.61,
+        301.38,
+        301.56
+      ],
+      "startWall": 1798133601422,
+      "maxHttp": 13.11,
+      "maxE2e": 301.56,
+      "maxClaim": 11,
+      "maxQueue": 130,
+      "maxMerge": 151,
+      "overOneSecond": 0,
+      "toQueue": [
+        75,
+        130,
+        130
+      ],
+      "toClaim": [
+        3,
+        9,
+        11
+      ],
+      "toComplete": [
+        3,
+        12,
+        12
+      ],
+      "toMerge": [
+        144,
+        150,
+        151
+      ],
+      "peak": 4,
+      "queue": 2,
+      "cpuPct": 8.87,
+      "rssMiB": 108.31
+    },
+    {
+      "name": "ramp",
+      "width": 4,
+      "waves": 12,
+      "period": 250,
+      "offeredMs": 2769.44,
+      "ms": 2961.32,
+      "n": 48,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 48,
+      "perSec": 16.21,
+      "http": [
+        8.39,
+        17.63,
+        17.73
+      ],
+      "e2e": [
+        250.63,
+        319.99,
+        321.74
+      ],
+      "startWall": 1798133604484,
+      "maxHttp": 17.73,
+      "maxE2e": 321.74,
+      "maxClaim": 18,
+      "maxQueue": 140,
+      "maxMerge": 147,
+      "overOneSecond": 0,
+      "toQueue": [
+        83,
+        139,
+        140
+      ],
+      "toClaim": [
+        7,
+        17,
+        18
+      ],
+      "toComplete": [
+        2,
+        5,
+        7
+      ],
+      "toMerge": [
+        140,
+        147,
+        147
+      ],
+      "peak": 8,
+      "queue": 4,
+      "cpuPct": 10.13,
+      "rssMiB": 111.8
+    },
+    {
+      "name": "soak",
+      "width": 5,
+      "waves": 240,
+      "period": 250,
+      "offeredMs": 60171.01,
+      "ms": 60454.59,
+      "n": 1200,
+      "unexpectedErrors": 0,
+      "timeouts": 0,
+      "rejected": 0,
+      "hints": 0,
+      "completed": 1200,
+      "perSec": 19.85,
+      "http": [
+        10.05,
+        22.51,
+        98.17
+      ],
+      "e2e": [
+        249.88,
+        337.77,
+        489.43
+      ],
+      "startWall": 1798133607475,
+      "maxHttp": 177,
+      "maxE2e": 525.68,
+      "maxClaim": 277,
+      "maxQueue": 149,
+      "maxMerge": 161,
+      "overOneSecond": 0,
+      "toQueue": [
+        79,
+        141,
+        148
+      ],
+      "toClaim": [
+        9,
+        26,
+        95
+      ],
+      "toComplete": [
+        2,
+        7,
+        15
+      ],
+      "toMerge": [
+        139,
+        147,
+        148
+      ],
+      "peak": 10,
+      "queue": 10,
+      "cpuPct": 11.38,
+      "rssMiB": 162.91
+    }
+  ],
+  "minFreePct": 27,
+  "target": 20,
+  "finished": true,
+  "diagnostics": [
+    {
+      "role": "/bin/ps",
+      "at": 1798133598346,
+      "ms": 64.85
+    },
+    {
+      "role": "http",
+      "at": 1798133613163,
+      "ms": 152.34
+    },
+    {
+      "role": "http",
+      "at": 1798133613164,
+      "ms": 152.05
+    },
+    {
+      "role": "http",
+      "at": 1798133613164,
+      "ms": 152.07
+    },
+    {
+      "role": "http",
+      "at": 1798133613164,
+      "ms": 152.21
+    },
+    {
+      "role": "http",
+      "at": 1798133613165,
+      "ms": 152.79
+    },
+    {
+      "role": "http",
+      "at": 1798133637589,
+      "ms": 177
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637649,
+      "ms": 505.14,
+      "created": 1798133637149,
+      "queued": 1798133637256,
+      "claimed": 1798133637261,
+      "completed": 1798133637263,
+      "merged": 1798133637411
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637652,
+      "ms": 507.99,
+      "created": 1798133637150,
+      "queued": 1798133637256,
+      "claimed": 1798133637264,
+      "completed": 1798133637266,
+      "merged": 1798133637411
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637652,
+      "ms": 507.97,
+      "created": 1798133637150,
+      "queued": 1798133637256,
+      "claimed": 1798133637265,
+      "completed": 1798133637267,
+      "merged": 1798133637411
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637652,
+      "ms": 507.91,
+      "created": 1798133637150,
+      "queued": 1798133637256,
+      "claimed": 1798133637267,
+      "completed": 1798133637270,
+      "merged": 1798133637411
+    },
+    {
+      "role": "/usr/bin/memory_pressure",
+      "at": 1798133637703,
+      "ms": 113.95
+    },
+    {
+      "role": "coordinator",
+      "at": 1798133637707,
+      "gap": 159.36
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637936,
+      "ms": 525.68,
+      "created": 1798133637434,
+      "queued": 1798133637574,
+      "claimed": 1798133637708,
+      "completed": 1798133637796,
+      "merged": 1798133637933
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637936,
+      "ms": 524.73,
+      "created": 1798133637449,
+      "queued": 1798133637574,
+      "claimed": 1798133637710,
+      "completed": 1798133637793,
+      "merged": 1798133637933
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637936,
+      "ms": 524.7,
+      "created": 1798133637459,
+      "queued": 1798133637574,
+      "claimed": 1798133637797,
+      "completed": 1798133637798,
+      "merged": 1798133637933
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637936,
+      "ms": 524.69,
+      "created": 1798133637466,
+      "queued": 1798133637574,
+      "claimed": 1798133637797,
+      "completed": 1798133637799,
+      "merged": 1798133637933
+    },
+    {
+      "role": "workflow",
+      "at": 1798133637937,
+      "ms": 524.67,
+      "created": 1798133637471,
+      "queued": 1798133637574,
+      "claimed": 1798133637801,
+      "completed": 1798133637806,
+      "merged": 1798133637933
+    },
+    {
+      "role": "sqlite",
+      "at": 1798133666235,
+      "op": "commit",
+      "ms": 54.58
+    }
+  ],
+  "tickErrors": 0,
+  "metrics": [
+    "relayforge_capacity_rejections_total 0",
+    "relayforge_sqlite_busy_retries_total 0",
+    "relayforge_sqlite_busy_timeouts_total 0"
+  ],
+  "requests": 1293,
+  "durationMs": 72724.83
+}

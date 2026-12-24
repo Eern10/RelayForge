@@ -1,3 +1,4 @@
+import { idleWait } from './worker-wakeup.mjs';
 import { remoteClient } from './transport.mjs';
 import { modelCapabilities } from './models.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -41,13 +42,14 @@ let draining = false;
 process.on('SIGTERM', () => {
   draining = true;
 });
+const waitForWork = process.send && !process.env.RELAY_COORDINATOR ? idleWait(process) : sleep;
 let offline = false;
 while (!draining) {
   try {
     const job = await rpc('claim', { worker, capabilities });
     offline = false;
     if (!job) {
-      await sleep(300 + Math.random() * 200);
+      await waitForWork(300 + Math.random() * 200);
       continue;
     }
     const result = { id: job.id, lease: job.lease, worker };

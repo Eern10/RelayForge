@@ -17,18 +17,21 @@ function tls() {
   };
 }
 
-export function workerServer({ jobs, token, body, json, tx, clock = Date.now, secure = false, identities = null }) {
+export function workerServer({ jobs, token, body, json, tx, clock = Date.now, secure = false, identities = null, onComplete }) {
   const expected = Buffer.from('Bearer ' + token);
   async function handler(req, res) {
     try {
       const given = Buffer.from(req.headers.authorization || '');
       const matches=candidate=>given.length===candidate.length && timingSafeEqual(given,candidate);
-      let boundWorker;
+      let boundWorker, boundCredential;
       if(identities){
         // Small, process-local registry; each automatically launched worker has its own
         // randomly generated token, not the shared remote-worker credential.
         for(const [credential,identity] of identities)
-          if(matches(Buffer.from('Bearer '+credential)))boundWorker=identity;
+          if (matches(Buffer.from('Bearer ' + credential))) {
+            boundWorker = identity;
+            boundCredential = credential;
+          }
       }
       if (req.headers.origin || (identities ? !boundWorker : !matches(expected)))
         return json(res, 403, { error: 'Worker authentication required' });
@@ -41,7 +44,16 @@ export function workerServer({ jobs, token, body, json, tx, clock = Date.now, se
       const data = await body(req);
       if(boundWorker && data.worker!==boundWorker)
         return json(res,403,{error:'Worker identity does not match credential'});
-      return json(res, 200, await tx(async () => jobs[req.url.slice(10)](data, await clock())));
+      const result = await tx(async () => {
+        const now = await clock();
+        // An exit may have revoked this credential while we read the body
+        // or waited for the writer. Never grant a new lease after cleanup.
+        if (boundWorker && identities.get(boundCredential) !== boundWorker)
+          throw new InputError(403, 'Worker credential expired');
+        return jobs[req.url.slice(10)](data, now);
+      });
+      if (boundWorker && req.url === '/internal/complete') onComplete?.();
+      return json(res, 200, result);
     } catch(e) {
       if(e instanceof InputError){
         res.setHeader('Connection','close');req.resume();

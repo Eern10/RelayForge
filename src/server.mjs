@@ -14,6 +14,7 @@ import { dispatcher } from './outbox.mjs';
 import {humanGmailReview,approveHumanGmail} from './human-write.mjs';
 import {listAttachments,validateMailAttachments,prepareMailReview} from './attachments.mjs';
 import { providers, vault } from './providers.mjs';
+import { notifyWorkers } from './worker-wakeup.mjs';
 import { workerServer } from './transport.mjs';
 import { fork } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -22,7 +23,8 @@ import { workflowStore } from './versions.mjs';
 import { createServer } from 'node:http';
 import { httpOptions, responseHeaders, checkDeclaredSize, readJson, InputError, ingressLimiter } from './http-security.mjs';
 import { readFileSync, mkdirSync, existsSync, lstatSync } from 'node:fs';
-import { database } from './database.mjs';
+import { admissionWriter } from './admission.mjs';
+import { database, isSqliteBusy } from './database.mjs';
 import {
   BASE_GRAPH,
   newRun,
@@ -41,7 +43,7 @@ process.umask(0o077);
 const stage=settings(process.env);
 const allows = accessPolicy(process.env);
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
-const { db, tx, writable = async () => true, lead, clock, owns, instance, mode, health } = await database();
+const { db, tx, contention, writable = async () => true, lead, clock, owns, instance, mode, health } = await database();
 if(mode==='sqlite' && db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='revisions'").get()
     && !db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='rf_space'").get()){
   db.close();
@@ -118,6 +120,8 @@ const capacity = Number(process.env.RELAY_MAX_ACTIVE || 500);
 if (!Number.isSafeInteger(capacity) || capacity < 1) throw Error('Invalid queue limit');
 
 await tx(() => db.exec('CREATE INDEX IF NOT EXISTS dag_recent ON dag_runs(created)'));
+const admit = admissionWriter({ mode, db, tx });
+const overload = { capacity_rejections_total: 0 };
 const snapshot = monitor({ db, mode, instance, clock, health, jobs, capacity });
 const workerToken = process.env.RELAY_WORKER_TOKEN || randomBytes(32).toString('hex');
 const count = Number(process.env.RELAY_WORKERS ?? 2);
@@ -151,8 +155,15 @@ function launch() {
   workers.add(child);
   child.on('exit', () => {
     workers.delete(child);
-    localWorkerIdentities?.delete(credential);
-    if (!stopping) setTimeout(launch, 2000);
+    const bound = localWorkerIdentities?.delete(credential);
+    if (stopping) return;
+    setTimeout(launch, 2000);
+    // Only this supervisor can attest to the death of a uniquely bound child.
+    // A shared remote listener could also claim work under the same worker ID.
+    if (bound && !remote) {
+      tx(async () => jobs.localExit(workerId, await clock()))
+        .catch(() => console.error('Worker exit cleanup failed. Normal lease expiry still applies.'));
+    }
   });
 }
 const files = {
@@ -217,7 +228,7 @@ const server = createServer(httpOptions, async (req, res) => {
     if (req.method === 'GET' && req.url === '/metrics') {
       if (!allows('/metrics', req.headers.authorization))
         return json(res, 401, { error: 'Metrics token required' });
-      const text = prometheus(await snapshot());
+      const text = prometheus(await snapshot(), { ...overload, ...contention });
       res.writeHead(200, { ...headers, 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' });
       return res.end(text);
     }
@@ -432,7 +443,7 @@ const server = createServer(httpOptions, async (req, res) => {
     if (req.method === 'POST' && path === '/api/canary') {
       const key = req.headers['idempotency-key'];
       if (!key || !/^[a-z0-9-]{12,64}$/.test(key)) throw Error('Invalid probe identifier');
-      const result = await tx(async () => {
+      const result = await admit(async () => {
         const prior = await versions.prior('probe:' + key);
         if (prior) return { id: prior, duplicate: true };
         if ((await active.get()).n >= Math.ceil(capacity * 0.75)) throw Error('Run capacity reached');
@@ -441,6 +452,7 @@ const server = createServer(httpOptions, async (req, res) => {
         await versions.remember('probe:' + key, r.id);
         return { id: r.id, duplicate: false };
       });
+      if (!result.duplicate) requestTick();
       return json(res, result.duplicate ? 200 : 201, result);
     }
     if (req.method === 'GET' && /^\/api\/canary\/[a-f0-9-]{36}$/.test(path)) {
@@ -556,7 +568,7 @@ const server = createServer(httpOptions, async (req, res) => {
         throw Error(
           'Supply an Idempotency-Key header (1–100 letters, digits, dots, underscores or hyphens).',
         );
-      const result = await tx(async () => {
+      const result = await admit(async () => {
         const version = hook ? await get('published', null) : input.base;
         if (hook && !version) throw Error('Webhook disabled');
         const previous = event && (await versions.prior(event));
@@ -584,6 +596,7 @@ const server = createServer(httpOptions, async (req, res) => {
         return { run, duplicate: false };
       });
       const { run, duplicate } = result;
+      if (!duplicate) requestTick();
       res.setHeader('X-Relay-Run',run.id);
       return json(
         res,
@@ -676,8 +689,16 @@ const server = createServer(httpOptions, async (req, res) => {
       req.resume();
       return json(res,e.status,{error:e.message});
     }
-    if (e.code || e.severity) return json(res, 503, { error: 'Storage temporarily unavailable' });
-    return json(res, e.message === 'Run capacity reached' ? 429 : 400, {
+    if (e.code || e.severity) {
+      if (isSqliteBusy(e)) res.setHeader('Retry-After', '1');
+      return json(res, 503, { error: 'Storage temporarily unavailable' });
+    }
+    if (e.message === 'Run capacity reached') {
+      overload.capacity_rejections_total++;
+      res.setHeader('Retry-After', '1');
+      return json(res, 429, { error: e.message });
+    }
+    return json(res, 400, {
       error: e instanceof SyntaxError ? 'Invalid JSON' : e.message,
     });
   }
@@ -692,6 +713,7 @@ let ticking = false,
 async function tick() {
   if (ticking || stopping) return;
   ticking = true;
+  let queuedWork = false;
   try {
     leader = await tx(async () => {
       if (!(await lead())) return false;
@@ -716,9 +738,12 @@ async function tick() {
           if (r.status !== 'queued') break;
         }
         await saveDag(r);
+        if (r.status === 'waiting_worker') queuedWork = true;
       }
       return true;
     });
+    // One hint per child per committed batch, never from an open transaction.
+    if (queuedWork && localWorkerIdentities && !stopping) notifyWorkers(workers);
   } catch {
     leader = false;
     console.error('Coordinator tick failed');
@@ -726,9 +751,19 @@ async function tick() {
     ticking = false;
   }
 }
+// A committed local admission or completion need not wait a full polling
+// interval. Coalesce the wave, retain the periodic fallback and tick guard.
+let earlyTick;
+function requestTick() {
+  if (stopping || !localWorkerIdentities || earlyTick) return;
+  earlyTick = setTimeout(() => {
+    earlyTick = undefined;
+    tick();
+  }, 20);
+}
 const timer = setInterval(tick, 150);
 
-const pool = workerServer({ jobs, token: workerToken, body, json, tx, clock, identities:localWorkerIdentities });
+const pool = workerServer({ jobs, token: workerToken, body, json, tx, clock, identities:localWorkerIdentities, onComplete:requestTick });
 const remote = process.env.RELAY_TLS_PORT
   ? workerServer({ jobs, token: workerToken, body, json, tx, clock, secure: true })
   : null;
@@ -777,6 +812,7 @@ async function shutdown() {
   stopping = true;
   pendingAuth?.close?.();
   clearInterval(timer);
+  clearTimeout(earlyTick);
   clearInterval(mailTimer);
   clearInterval(intakeTimer);
   clearInterval(deliveryTimer);
