@@ -213,3 +213,7 @@ A visual index of the technologies behind RelayForge. The [detailed stack](#tech
 | **Infrastructure — prepared, not production-deployed** | ![Docker, Kubernetes, AWS](https://skillicons.dev/icons?i=docker,kubernetes,aws&theme=light&perline=5) |
 
 **Design:** [Editable RelayForge Figma board](https://www.figma.com/design/i9A7YGaYyhaxc94fwROtX9?node-id=11-231) · Icon artwork: [Skill Icons](https://github.com/tandpfun/skill-icons) and [Shields.io](https://shields.io/).
+
+## Licensing
+
+RelayForge is source-visible, not distributed under an open-source license. Rights in the owner's original material are reserved; reuse, modification, redistribution and commercial use require prior written permission, except where applicable law, GitHub's terms or an existing license permit otherwise. See [LICENSE](LICENSE) for the scope and how to request a license. Third-party material retains its own terms.
