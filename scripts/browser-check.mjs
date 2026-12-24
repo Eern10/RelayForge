@@ -174,6 +174,16 @@ try {
     assert.equal((await snapshot()).effects.length,0);
     assert.equal(r.events.filter(e=>e.kind==='failover').length,5);
     assert.equal(r.steps.agent4.agent.completedBy,'Captain America');
+    // A reserve worker must never replace the configured primary's picture or title.
+    for(const [i,primary,reserve] of [[0,'Wanda','Doctor Strange'],[1,'Stark','Shuri'],[2,'Vision','Black Panther'],[3,'Banner','Spider-Man'],[4,'Thor','Captain America']]){
+      const card=p.locator('.dag-node[data-node-id="agent'+i+'"]');
+      assert.equal(await card.locator('.dag-icon').getAttribute('data-agent-identity'),primary);
+      assert.equal(await card.locator('.dag-node-text strong').innerText(),primary);
+      assert.equal(await card.locator('.dag-node-text small').innerText(),'Reserve: '+reserve);
+      assert.equal(r.steps['agent'+i].agent.completedBy,reserve);
+    }
+    assert.match(await p.locator('.dag-node[data-node-id="start"] .dag-node-text small').innerText(),/Wanda/);
+    assert.match(await p.locator('.dag-node[data-node-id="ticket"] .dag-node-text small').innerText(),/Iron Man/);
     assert.equal(r.effects.length,0);
     if(process.env.RF_WORKSHOP_APPROVAL_SHOT){
       await p.getByRole('button',{name:'Approve human step',exact:true}).scrollIntoViewIfNeeded();

@@ -285,3 +285,19 @@ body.command.rf-product:not(.rf-dark) :is(.dag-template-panel,.command-managemen
 body.command.rf-product:not(.rf-dark) .command-management>summary{color:var(--ink)}
 body.command.rf-product.rf-dark :is(.dag-template-panel,.command-management,.rf-copilot){background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:none}
 body.command.rf-product.rf-dark .command-management>summary{color:var(--ink)}
+
+/* Evidence is derived from stored run events, not decorative animation. */
+.dag-agent-evidence{display:grid;gap:9px;margin:12px 0}
+.dag-agent-evidence h3,.dag-agent-evidence p{margin:0}
+.dag-agent-evidence-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-bottom:1px solid var(--border);padding:9px 0}
+.dag-agent-evidence-row:last-child{border-bottom:0}
+.dag-agent-evidence-role{display:flex;align-items:center;gap:9px;min-width:0}
+.dag-agent-evidence-role>div{display:grid;gap:4px;min-width:0}
+.dag-agent-evidence-role strong{font-size:13px}
+.dag-agent-evidence-role small{font-size:11px}
+
+.dag-delivery-badge{display:inline-flex;width:fit-content;align-items:center;padding:5px 9px;border:1px solid currentColor;border-radius:6px;font-size:12px;font-weight:750;letter-spacing:.035em}
+.dag-delivery-confirmed{color:#246942;background:#edf6e9}
+.dag-delivery-negative{color:#9c3630;background:#fff1eb}
+body.rf-dark .dag-delivery-confirmed{color:#a6e2a8;background:#102619}
+body.rf-dark .dag-delivery-negative{color:#ffaaa3;background:#2b1212}

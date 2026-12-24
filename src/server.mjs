@@ -467,6 +467,7 @@ const server = createServer(httpOptions, async (req, res) => {
       const runs=(await listDag()).filter(r=>actor.role==='owner'||(!r.mail&&!r.graph.nodes.some(n=>n.type==='mail_intake')));
       if(actor.role==='owner'&&localAuth&&managed&&!disposable){const binding=await store.binding('gmail');for(const r of runs){try{const review=humanGmailReview(r,binding);if(review)r.humanGmailReview=review;}catch{}}}
       return json(res, 200, {
+        canConfirmRecipientReceipt: actor.role==='owner'&&localAuth&&!disposable,
         agentReleases: actor.role==='owner'?publishedReleases(await get('agent_library',[])):[],
         securedHook: !!process.env.RELAY_WEBHOOK_TOKEN,
         connections: actor.role==='owner'?(await db.prepare('SELECT provider FROM oauth ORDER BY provider').all()).map(
@@ -483,6 +484,15 @@ const server = createServer(httpOptions, async (req, res) => {
         published: await get('published', null),
         runs,
       });
+    }
+    if(req.method==='POST'&&path==='/api/dag/delivery/confirm-receipt'){
+      if(actor.role!=='owner'||!localAuth||disposable)return json(res,403,{error:'Local Owner required'});
+      if(!limitRequest(req,res,agentChatLimit))return;
+      const {id,node,receipt,confirmed}=await body(req);
+      try{
+        const {confirmRecipientReceipt}=await import('./mail-delivery.mjs');
+        return json(res,200,await confirmRecipientReceipt({db,tx,findDag,saveDag,actor:actor.name,runId:id,node,receipt,confirmed}));
+      }catch{return json(res,400,{error:'Receipt acknowledgement unavailable. Select the exact accepted message. No email sent.'});}
     }
     if(req.method==='POST'&&path==='/api/dag/delivery/reconcile'){
       if(actor.role!=='owner'||!localAuth||disposable)return json(res,403,{error:'Local Owner required'});

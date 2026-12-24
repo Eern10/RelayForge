@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchingBounce,inspectDelivery,reconcileDelivery} from '../src/mail-delivery.mjs';
+import {matchingBounce,inspectDelivery,reconcileDelivery,confirmRecipientReceipt} from '../src/mail-delivery.mjs';
 const recipient='person@example.invalid',account='sender@example.invalid',sentId='123456789abc',threadId='123456789abc',noticeId='0123456789ab',orig='<original@example.invalid>',time=Date.now();
 const head=values=>Object.entries(values).map(([name,value])=>({name,value}));
 const encoded=Buffer.from('Final-Recipient: rfc822; '+recipient+'\r\nAction: failed\r\nStatus: 5.1.1\r\nDiagnostic-Code: smtp; 550 recipient not found\r\n').toString('base64url');
@@ -49,4 +49,25 @@ test('ambiguous sent metadata fails closed before reading a candidate notice',as
   return Response.json(url.pathname.endsWith('/profile')?{emailAddress:account}:ambiguous);
  }}),/could not be correlated/);
  assert.equal(calls,2);
+});
+
+test('recipient acknowledgement binds exact accepted receipt, is audited and idempotent, cannot override bounce',async()=>{
+ const r=structuredClone(run);let saves=0,audits=0;
+ const args={db:{prepare:()=>({run:()=>{audits++}})},tx:async f=>f(),findDag:async()=>r,saveDag:async()=>{saves++},actor:'owner',runId:r.id,node:'delivery',receipt:sentId,confirmed:true};
+ await assert.rejects(confirmRecipientReceipt({...args,confirmed:false}));
+ await assert.rejects(confirmRecipientReceipt({...args,receipt:'ffffffffffff'}));
+ const evidence=await confirmRecipientReceipt(args);assert.equal(evidence.source,'operator_attestation');assert.equal(evidence.receipt,sentId);
+ assert.equal(r.steps.delivery.status,'succeeded');assert.equal(r.steps.delivery.recipientConfirmation.receipt,sentId);
+ assert.deepEqual(await confirmRecipientReceipt(args),evidence);assert.equal(saves,1);assert.equal(audits,1);
+ r.steps.delivery.delivery={status:'bounced'};await assert.rejects(confirmRecipientReceipt(args));
+});
+
+test('exact message in authorized same-account inbox confirms receipt; SENT alone or cross-account INBOX does not',async()=>{
+ const r=structuredClone(run);r.graph.nodes[0].target=account;
+ const mail=structuredClone(sent);mail.payload.headers.find(x=>x.name==='To').value=account;mail.labelIds=['SENT','INBOX'];
+ const request=async(url)=>{const p=url.pathname.split('/users/me/').at(-1);return Response.json(p==='profile'?{emailAddress:account}:p==='messages/'+sentId?mail:{id:threadId,messages:[mail]});};
+ assert.equal((await inspectDelivery({run:r,node:'delivery',store,account,request})).status,'recipient_inbox_confirmed');
+ mail.labelIds=['SENT'];assert.equal((await inspectDelivery({run:r,node:'delivery',store,account,request})).status,'accepted_unverified');
+ mail.labelIds=['SENT','INBOX'];mail.payload.headers.find(x=>x.name==='To').value=recipient;
+ assert.equal((await inspectDelivery({run,node:'delivery',store,account,request})).status,'accepted_unverified');
 });

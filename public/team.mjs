@@ -58,3 +58,23 @@ export function planWorkflow(prompt,provider='apple'){
   if(!missing.length)validateDag(graph);
   return {supported:true,title,graph,missing,method:'Local rules (not model-generated)',safe:'Review before saving. No automatic publishing, execution or external write.'};
 }
+
+// Branching incident-review template: every primary contributes, the engine merges the
+// two independent analysis lanes, and only a human can authorize the simulated effect.
+export function advancedTeamWorkflow(provider='apple'){
+ const agent=(id,agentRole,task,x,y)=>({id,type:'agent',agentRole,label:agentRole,task,provider,tool:'upstream',memory:0,x,y});
+ const nodes=[
+  {id:'start',type:'trigger',label:'Incident received',x:36,y:190},
+  {id:'prepare',type:'transform',label:'Normalize ticket',x:216,y:190},
+  agent('triage','Wanda','Classify the supplied incident priority and identify missing evidence.',396,190),
+  agent('diagnose','Stark','Analyze only the supplied incident evidence and identify a bounded diagnostic plan.',586,75),
+  agent('verify','Vision','Verify claims against the supplied evidence and flag uncertainty.',586,305),
+  {id:'merge',type:'merge',label:'Merge evidence',x:780,y:190},
+  agent('recover','Banner','Suggest a reversible recovery action. Do not perform a live write.',970,190),
+  agent('policy','Thor','Check the proposed recovery for safety and authorization requirements. Abstain if unsupported.',970,400),
+  {id:'approve',type:'approval',label:'Human approval',x:780,y:400},
+  {id:'result',type:'effect',label:'Record result',x:586,y:505}
+ ];
+ const edges=[['start','prepare'],['prepare','triage'],['triage','diagnose'],['triage','verify'],['diagnose','merge'],['verify','merge'],['merge','recover'],['recover','policy'],['policy','approve'],['approve','result']].map(([from,to],i)=>({id:'advanced'+i,from,to,when:'always'}));
+ const graph={nodes,edges};validateDag(graph);return graph;
+}

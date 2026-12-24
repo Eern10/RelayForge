@@ -1,5 +1,5 @@
 import {mountConnections} from '/connections.mjs';
-import { teamWorkflow, planWorkflow } from '/team.mjs';
+import { teamWorkflow, advancedTeamWorkflow, planWorkflow } from '/team.mjs';
 import { writes, DAG_TYPES, WATCH_DAG, DEFAULT_DAG, validateDag, previewNode, AGENT_ROUTES, agentRoute } from '/dag.mjs';
 const aliases = {
   summary: 'Worker pool',
@@ -126,7 +126,7 @@ export async function mountDag(content) {
           for(const c of Array.from(card.classList))if(c.startsWith('state-'))card.classList.remove(c);
           const n=graph.nodes.find(v=>v.id===card.dataset.nodeId);
           const detail=card.querySelector('.dag-node-text small');
-          if(n&&detail)detail.textContent=connectorMarks[n.type]?(n.label||DAG_TYPES[n.type].title):aliases[n.type];
+          if(n&&detail){detail.textContent=n.type==='agent'?agentRoute(n)+' · ready':connectorMarks[n.type]?(n.label||DAG_TYPES[n.type].title):aliases[n.type];detail.removeAttribute('title');}
         }
       }
       edges();
@@ -213,7 +213,9 @@ export async function mountDag(content) {
     boardSize();
     const run = activeRun();
     if(graphMeta)graphMeta.textContent=graph.nodes.length+' nodes · '+graph.edges.length+' connections · v'+base;
-    if(canvasTitle)canvasTitle.textContent=graph.nodes.some(n=>n.id==='triage'&&n.type==='agent')?'Customer support routing':'Workflow canvas';
+    const advanced=graph.nodes.some(n=>n.id==='diagnose'&&n.type==='agent')&&graph.nodes.some(n=>n.id==='merge'&&n.type==='merge');
+    const support=graph.nodes.some(n=>n.id==='triage'&&n.type==='agent')&&graph.nodes.some(n=>n.id==='condition'&&n.type==='route');
+    if(canvasTitle)canvasTitle.textContent=advanced?'Advanced incident review':support?'Customer support routing':'Workflow canvas';
     for (const n of graph.nodes) {
       const def = DAG_TYPES[n.type],
         s = run?.graph.nodes.some((v) => v.id === n.id && v.type === n.type)
@@ -232,19 +234,29 @@ export async function mountDag(content) {
       card.setAttribute('aria-label', (n.label || def.title) + ', ' + def.description);
       card.setAttribute('aria-pressed', String(selected === n.id));
       const icon=el(card,'span',def.icon,'dag-icon');
-      const portraitNames={agent:run?.steps[n.id]?.agent?.completedBy || (run?.job?.node===n.id && run.job.agent) || agentRoute(n),trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',effect:'Vision',summary:'Stark'};
-      const support=graph.nodes.some(v=>v.id==='triage'&&v.type==='agent');
+      // A node's portrait identifies its configured role, not the worker that happened to execute it.
+      // Reserve execution is reported separately so a failover never changes the node's identity.
+      const portraitNames={agent:agentRoute(n),trigger:'Wanda',route:'Stark',transform:'Stark',merge:'Wanda',mock:'Banner',effect:'Vision',summary:'Stark'};
       const brand=connectorMark(n.type);
       if(n.type==='approval'){icon.replaceChildren(humanMark());icon.title='Human operator';}
       else if(brand){icon.replaceChildren(brand);icon.classList.add('dag-brand-icon');icon.title=connectorMarks[n.type].name;}
       else if(support&&n.type!=='agent'){icon.textContent=({trigger:'↯',transform:'{ }',route:'⑂',slack:'#',gmail:'✉'})[n.type]||def.icon;}
       else if(portraitNames[n.type]&&typeof window.relayForgePortrait==='function'){
         icon.replaceChildren(window.relayForgePortrait(portraitNames[n.type],30));icon.classList.add('dag-character-icon');
+        icon.dataset.agentIdentity=portraitNames[n.type];icon.title=portraitNames[n.type]==='Stark'?'Stark (Iron Man)':portraitNames[n.type];
       }
       const body = el(card, 'span', undefined, 'dag-node-text');
       el(body, 'strong', n.type==='mail_intake'?'Gmail intake':n.type==='approval'?(n.label||def.title):connectorMarks[n.type]?.name || n.label || def.title);
       const execution = run?.steps[n.id]?.agent;
-      el(body, 'small', n.type==='approval'?(s==='waiting_approval'?'Waiting for you':s==='succeeded'?'Approved by human':s==='failed'?'Declined / blocked':s==='skipped'?'Skipped':'Human decision'):execution ? execution.completedBy + ' · ' + s : s ? s.replaceAll('_', ' ') : connectorMarks[n.type] ? (n.label || def.title) : aliases[n.type]);
+      const primary=n.type==='agent'?agentRoute(n):null;
+      const executor=primary&&(execution?.completedBy || (run?.job?.node===n.id ? run.job.agent : undefined));
+      const state=s?.replaceAll('_',' ');
+      const identity=icon.dataset.agentIdentity==='Stark'?'Iron Man':icon.dataset.agentIdentity;
+      const detail=n.type==='approval'?(s==='waiting_approval'?'Waiting for you':s==='succeeded'?'Approved by human':s==='failed'?'Declined / blocked':s==='skipped'?'Skipped':'Human decision')
+        :primary ? executor&&executor!==primary?'Reserve: '+executor : primary+' · '+(state||'ready')
+        :identity&&state ? identity+' · '+state : state || (connectorMarks[n.type] ? (n.label || def.title) : aliases[n.type]);
+      const sub=el(body,'small',detail);
+      if(primary)sub.title='Configured primary: '+primary+(executor?' · Executed by: '+executor:'')+(state?' · '+state:'');
       if(n.type==='agent'){
         const attachment=el(card,'span',undefined,'dag-agent-ports');
         for (const port of ['MODEL','MEMORY','TOOLS','RESERVE']) el(attachment,'span',port);
@@ -677,6 +689,7 @@ export async function mountDag(content) {
     const sent=r.graph.nodes.filter(n=>n.type==='gmail'&&r.steps[n.id]?.status==='succeeded');
     if(!sent.length)return '';
     if(sent.some(n=>r.steps[n.id].delivery?.status==='bounced'))return ' · delivery bounced';
+    if(sent.every(n=>r.steps[n.id].delivery?.status==='recipient_inbox_confirmed'||r.steps[n.id].recipientConfirmation?.receipt===r.steps[n.id].receipt))return ' · delivery confirmed';
     return ' · Gmail accepted; delivery unverified';
   }
   function humanReview(container,r){
@@ -735,15 +748,43 @@ export async function mountDag(content) {
       r.status.replaceAll('_', ' ') + ' · ' + r.effects.length + ' simulated effects recorded' + emailOutcome(r),
       emailOutcome(r).includes('bounced')?'danger-text':r.status === 'succeeded' ? 'ok' : 'muted',
     );
+    const agentNodes=r.graph.nodes.filter(n=>n.type==='agent');
+    if(agentNodes.length){
+      const proof=el(details,'section',undefined,'panel dag-agent-evidence');
+      el(proof,'h3','Agent execution evidence');
+      el(proof,'p',agentNodes.some(n=>n.provider==='deterministic-test')?'Synthetic test adapter · recorded attempts, not independent AI models.':'Recorded worker attempts · configured local model.','muted');
+      for(const n of agentNodes){
+        const step=r.steps[n.id],primary=agentRoute(n),reserve=AGENT_ROUTES[primary];
+        const row=el(proof,'div',undefined,'dag-agent-evidence-row');row.dataset.nodeId=n.id;
+        for(const [name,role] of [[primary,'Primary'],[reserve,'Reserve']]){
+          const cell=el(row,'div',undefined,'dag-agent-evidence-role');
+          if(typeof window.relayForgePortrait==='function')cell.append(window.relayForgePortrait(name,36));
+          const labels=el(cell,'div');el(labels,'strong',name);
+          const completed=step?.agent?.completedBy===name,attempted=r.events.some(e=>e.node===n.id&&e.kind==='claimed'&&e.agent===name);
+          el(labels,'small',role+' · '+(completed?'Completed':attempted?'Attempted':role==='Reserve'?'Standby':'Not started'),completed?'ok':'muted');
+        }
+      }
+    }
     for(const n of r.graph.nodes.filter(n=>n.type==='gmail'&&r.steps[n.id]?.status==='succeeded')){
       const step=r.steps[n.id],delivery=step.delivery;
       const card=el(details,'section',undefined,'panel');
       el(card,'h3','Gmail delivery status');
       el(card,'p','Provider submission accepted · receipt '+step.receipt,'muted');
-      el(card,'strong',delivery?.status==='bounced'?'BOUNCED · '+delivery.code:'DELIVERY NOT CONFIRMED',delivery?.status==='bounced'?'danger-text':'muted');
-      el(card,'p',delivery?.reason||'Gmail acceptance does not prove that the recipient exists or received the email.');
+      const operatorConfirmed=step.recipientConfirmation?.receipt===step.receipt;
+      const inboxConfirmed=delivery?.status==='recipient_inbox_confirmed';
+      const confirmed=operatorConfirmed||inboxConfirmed;
+      const bounced=delivery?.status==='bounced';
+      const badge=el(card,'strong',bounced?'✕ BOUNCED · '+delivery.code:confirmed?'✓ DELIVERY CONFIRMED':'✕ DELIVERY NOT CONFIRMED','dag-delivery-badge '+(confirmed&&!bounced?'dag-delivery-confirmed':'dag-delivery-negative'));
+      badge.setAttribute('role','status');
+      el(card,'p',bounced?delivery.reason:inboxConfirmed?delivery.reason:operatorConfirmed?'Recipient receipt confirmed by the local operator. This is a human acknowledgement, not a Gmail provider delivery receipt.':delivery?.reason||'Gmail acceptance alone does not prove receipt.');
+      if(operatorConfirmed&&!bounced)el(card,'small','Receipt acknowledged '+new Date(step.recipientConfirmation.confirmedAt).toLocaleString());
+      if(model.canConfirmRecipientReceipt&&!confirmed&&!bounced)control(card,'Confirm recipient receipt',async()=>{
+        if(!confirm('Confirm that '+n.target+' actually received this exact email (subject: '+n.subject+'). Check the recipient inbox first. This is not a provider delivery receipt.'))return;
+        await api('/api/dag/delivery/confirm-receipt',{id:r.id,node:n.id,receipt:step.receipt,confirmed:true});await poll();paintRuns();
+      },'outline');
       if(delivery?.checkedAt)el(card,'small','Last checked '+new Date(delivery.checkedAt).toLocaleString());
       if(model.connections.includes('gmail_read')&&delivery?.status!=='bounced'){
+        el(card,'p','Verify checks the exact sent receipt and correlated bounce or recipient-inbox evidence; an unconfirmed result is not a failed delivery.','muted');
         control(card,'Verify Gmail delivery',async()=>{
           await api('/api/dag/delivery/reconcile',{id:r.id,node:n.id});
           await poll();paintRuns();
@@ -1101,6 +1142,13 @@ export async function mountDag(content) {
     selected='agent0';
     markDirty(); paint(); paintInspector(); paintRuns();
     notice.textContent = testing ? 'Unsaved · deterministic test team, no AI' : 'Unsaved · Apple Intelligence team';
+  });
+  control(templates,'Advanced agent review',()=>{
+    if(dirty)throw Error('Save or discard edits before loading a template.');
+    const testing=model.workers.some(w=>w.capabilities.includes('agent-test'));
+    graph=advancedTeamWorkflow(testing?'deterministic-test':'apple');selected='triage';
+    markDirty();paint();paintInspector();paintRuns();updateToolbar();
+    notice.textContent=testing?'Unsaved advanced synthetic team · test adapter, no AI or external writes':'Unsaved advanced incident review · local AI and human approval';
   });
   control(templates, 'Repository monitor', () => {
     if (dirty) throw Error('Save or discard edits before loading the template.');

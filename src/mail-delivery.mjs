@@ -66,6 +66,10 @@ export async function inspectDelivery({run,node,store,account,request=fetch}){
   const bounce=matchingBounce(full,{target:n.target,originalId,threadId,acceptedAt});
   if(bounce)return bounce;
  }
+ // A same-account recipient inbox is direct evidence of receipt, not merely acceptance.
+ if(n.target.toLowerCase()===account.toLowerCase()&&sent.labelIds?.includes('INBOX')){
+  return {status:'recipient_inbox_confirmed',reason:'The exact correlated Gmail message is present in the authorized recipient inbox.',checkedAt:Date.now()};
+ }
  return {status:'accepted_unverified',reason:'Gmail accepted the submission; no correlated permanent bounce found. Delivery is not confirmed.',checkedAt:Date.now()};
 }
 export async function reconcileDelivery({db,tx,findDag,saveDag,store,account,actor,runId,node,request}){
@@ -80,9 +84,25 @@ export async function reconcileDelivery({db,tx,findDag,saveDag,store,account,act
   if(!step||step.receipt!==run.steps[node].receipt||step.status!=='succeeded')throw Error('Run changed');
   if(step.delivery?.status==='bounced')return step.delivery;
   step.delivery=result;
-  current.events.push({node,type:'gmail',kind:result.status==='bounced'?'delivery_bounced':'delivery_unverified',message:result.status==='bounced'?'Gmail bounce · '+result.code+' · '+result.reason:'Gmail accepted; final delivery unverified',at:result.checkedAt,attempt:1});
+  const confirmed=result.status==='recipient_inbox_confirmed';
+  current.events.push({node,type:'gmail',kind:result.status==='bounced'?'delivery_bounced':confirmed?'delivery_confirmed':'delivery_unverified',message:result.status==='bounced'?'Gmail bounce · '+result.code+' · '+result.reason:confirmed?'Exact message verified in authorized recipient inbox':'Gmail accepted; provider delivery unverified',at:result.checkedAt,attempt:1});
   await saveDag(current);
-  await audit(db,actor,result.status==='bounced'?'delivery.bounced':'delivery.checked',runId);
+  await audit(db,actor,result.status==='bounced'?'delivery.bounced':confirmed?'delivery.inbox_confirmed':'delivery.checked',runId);
   return result;
+ });
+}
+
+// A human receipt acknowledgement is scoped to one already accepted message.
+// It is not a provider receipt and never performs a send. A correlated bounce remains authoritative.
+export async function confirmRecipientReceipt({db,tx,findDag,saveDag,actor,runId,node,receipt,confirmed}){
+ if(!/^[a-f0-9-]{36}$/i.test(runId)||typeof node!=='string'||node.length>100||!idValid(receipt)||confirmed!==true)throw Error('Explicit receipt acknowledgement required');
+ return tx(async()=>{
+  const run=await findDag(runId),n=run?.graph?.nodes?.find(x=>x.id===node&&x.type==='gmail'),step=run?.steps?.[node];
+  if(!n||!addr(n.target)||step?.status!=='succeeded'||step.receipt!==receipt||step.delivery?.status==='bounced')throw Error('Select the exact accepted, non-bounced Gmail message');
+  if(step.recipientConfirmation?.receipt===receipt)return step.recipientConfirmation;
+  const evidence={receipt,source:'operator_attestation',confirmedAt:Date.now()};
+  step.recipientConfirmation=evidence;
+  run.events.push({node,type:'gmail',kind:'recipient_confirmed',message:'Operator confirmed receipt in the recipient inbox; not a provider delivery receipt',at:evidence.confirmedAt,attempt:1});
+  await saveDag(run);await audit(db,actor,'delivery.recipient_acknowledged',runId);return evidence;
  });
 }

@@ -12,7 +12,7 @@
 
 [See the editable support-routing canvas](docs/media/workshop-editor.png).
 
-The Workshop theme uses paper, ink, clay and olive to distinguish editing, authorization and execution states. These screenshots show the actual local application using a disposable database and synthetic data. The approval screenshot uses the deterministic-test adapter, not eleven independent AI models or a live provider send. No provider connection is implied by a node's logo.
+The Workshop theme uses paper, ink, clay and olive to distinguish editing, authorization and execution states. These screenshots show the actual local application using a disposable database and synthetic data. The approval screenshot uses the deterministic-test adapter with forced primary-worker failures. Each node retains its configured agent portrait and title; the reserve executor is identified separately. It does not show eleven independent AI models or a live provider send. No provider connection is implied by a node's logo.
 
 ### See it work
 
@@ -40,6 +40,18 @@ Both screenshots use an isolated fixture. Portraits, connections and illustrativ
 
 Six lead roles and five standby routes, shown in the existing character-inspired animation. This is the private design illustration, not eleven independent AI models. The backend separately verifies worker-level primary/reserve failover through durable execution events.
 
+### Advanced incident review · recorded failover
+
+![Actual ten-node branched workflow awaiting human approval](docs/media/advanced-workflow-execution.png)
+
+This isolated, deterministic-test run starts with a synthetic incident, normalizes the ticket, branches into independent analysis and verification, merges the evidence, evaluates bounded recovery and policy, and pauses for human authorization. All five primary attempts were deliberately failed to exercise the five compatible standby routes. The simulation recorded one result after approval and made no external writes.
+
+![Recorded primary and reserve identities for the five agent routes](docs/media/advanced-agent-evidence.png)
+
+The agent evidence panel is populated from actual stored workflow events. It shows five deliberately attempted primary roles and five reserve completions, not ten independent LLMs. Doctor Doom remains a design concept, not an active worker. The separate live five-node Gmail run on the local Apple model completed via the standby worker and Gmail accepted the human-approved follow-up; provider acceptance remains distinct from recipient receipt.
+
+The execution trace separates unconfirmed acceptance, confirmed receipt (direct authorized inbox evidence or audited operator acknowledgement), and correlated permanent bounces.
+
 ### What is verified
 
 | Capability | Evidence |
@@ -49,7 +61,7 @@ Six lead roles and five standby routes, shown in the existing character-inspired
 | Gmail | Real provider acceptance for approved sends, separate reader grant, bounded pilot intake, duplicate prevention and correlated permanent-bounce detection |
 | Agent orchestration | Worker-isolated primary/reserve recovery; local Apple model and deterministic test adapter |
 | Inbox intelligence | LangGraph checkpoints, hybrid local vector retrieval, evidence gates, escalation and policy rollback |
-| Validation | **111 automated tests passed**; five-node live Gmail workflow verified; isolated browser checks cover all 16 views |
+| Validation | **113 automated tests passed**; five-node live Gmail workflow verified; isolated browser checks cover all 16 views |
 
 **Boundaries:** local working prototype, not a generally deployed production product. Slack and Sheets are connector implementations with live grants pending. Cloud Kubernetes/AWS configuration is not a live deployment. Learned vector embeddings, broader classification validation and sustained production reliability remain open. The permanent bounce feature distinguishes provider acceptance from confirmed delivery failure.
 
@@ -71,7 +83,7 @@ Each technology is grouped by its actual role in RelayForge. The status column d
 | **Data & persistence** | ![SQLite / WAL](https://img.shields.io/badge/SQLite%20%2F%20WAL-155B83?style=flat-square&logo=sqlite&logoColor=white) ![PostgreSQL / pg](https://img.shields.io/badge/PostgreSQL%20%2F%20pg-336791?style=flat-square&logo=postgresql&logoColor=white) ![JSON](https://img.shields.io/badge/JSON-374151?style=flat-square&logo=json&logoColor=white) | Versioned runs, encrypted grants/cases, audit records, worker claims and outbox effects. Local PostgreSQL adapter and recovery tests; mail pilot currently SQLite only.<br>[database](src/database.mjs) · [mail store](src/mail-store.mjs) | Verified locally |
 | **Integrations** | ![Gmail API](https://img.shields.io/badge/Gmail%20API-D14836?style=flat-square&logo=gmail&logoColor=white) ![OAuth 2.0 / PKCE](https://img.shields.io/badge/OAuth%202.0%20%2F%20PKCE-225C68?style=flat-square) ![Slack API](https://img.shields.io/badge/Slack%20API-4A154B?style=flat-square&logo=slack&logoColor=white) ![Google Sheets API](https://img.shields.io/badge/Google%20Sheets%20API-168B49?style=flat-square&logo=googlesheets&logoColor=white) ![GitHub API](https://img.shields.io/badge/GitHub%20API-24292F?style=flat-square&logo=github&logoColor=white) ![npm registry](https://img.shields.io/badge/npm%20registry-CB3837?style=flat-square&logo=npm&logoColor=white) ![MCP concepts](https://img.shields.io/badge/MCP%20concepts-334155?style=flat-square) | Google Gmail read/send connected and verified; Slack/Sheets adapters implemented but live grants not verified. Fixed-origin GitHub/npm read tools; MCP registry includes local/fixture adapters, not unrestricted remote tool access.<br>[providers](src/providers.mjs) · [OAuth](src/oauth.mjs) · [MCP/agent](public/core.mjs) | Mixed · explicit scope |
 | **Security & reliability** | ![AES-256-GCM](https://img.shields.io/badge/AES-256-GCM-146547?style=flat-square) ![SHA-256 / Ed25519](https://img.shields.io/badge/SHA-256%20%2F%20Ed25519-146547?style=flat-square) ![RBAC / session pairing](https://img.shields.io/badge/RBAC%20%2F%20session%20pairing-146547?style=flat-square) ![Human approval / outbox](https://img.shields.io/badge/Human%20approval%20%2F%20outbox-146547?style=flat-square) ![mTLS](https://img.shields.io/badge/mTLS-225C68?style=flat-square) | Sealed grant storage, audit attestation, local owner pairing, exact-payload review, idempotency and reconciliation. Security controls tested locally; not a comprehensive production audit.<br>[security](SECURITY-HARDENING.md) · [outbox](src/outbox.mjs) · [approval](src/human-write.mjs) | Verified local controls |
-| **Testing & observability** | ![Node test runner](https://img.shields.io/badge/Node%20test%20runner-2D6533?style=flat-square&logo=nodedotjs&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white) ![Prometheus metrics](https://img.shields.io/badge/Prometheus%20metrics-E6522C?style=flat-square&logo=prometheus&logoColor=white) ![AJV](https://img.shields.io/badge/AJV-155B83?style=flat-square) | Automated unit, HTTP, integration, browser and recovery checks; structured telemetry and bounded reports.<br>[tests](test/) · [monitor](src/monitor.mjs) · [verification](docs/portfolio-evidence.md) | 111 tests passed |
+| **Testing & observability** | ![Node test runner](https://img.shields.io/badge/Node%20test%20runner-2D6533?style=flat-square&logo=nodedotjs&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white) ![Prometheus metrics](https://img.shields.io/badge/Prometheus%20metrics-E6522C?style=flat-square&logo=prometheus&logoColor=white) ![AJV](https://img.shields.io/badge/AJV-155B83?style=flat-square) | Automated unit, HTTP, integration, browser and recovery checks; structured telemetry and bounded reports.<br>[tests](test/) · [monitor](src/monitor.mjs) · [verification](docs/portfolio-evidence.md) | 113 tests passed |
 | **Infrastructure & tooling** | ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white) ![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white) ![AWS EKS / ECR](https://img.shields.io/badge/AWS%20EKS%20%2F%20ECR-D47C0C?style=flat-square&logo=amazonwebservices&logoColor=white) ![Git / GitHub](https://img.shields.io/badge/Git%20%2F%20GitHub-24292F?style=flat-square&logo=github&logoColor=white) ![VS Code](https://img.shields.io/badge/VS%20Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white) | Container and cluster manifests, infrastructure plan, source control and editor tasks. AWS/Kubernetes configurations exist, but no live multi-host production deployment is claimed.<br>[deploy](deploy/) · [AWS](aws/) · [operations](CLUSTER.md) | Local tooling; cloud prepared |
 
 ## System architecture
